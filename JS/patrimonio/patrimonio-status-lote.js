@@ -12,7 +12,7 @@
 
   function atualizarBotoes(){
     const pode=bdrModoSelecaoEtiquetas && permitido();
-    const todos=el("bdrBotaoTodosFiltrados"), acao=el("bdrBotaoStatusLote");
+    const todos=el("bdrBotaoTodosFiltrados");
     const quantidade=filtrados.filter(apto).length;
     if(todos){
       todos.style.display=pode?"inline-flex":"none";
@@ -20,11 +20,55 @@
       todos.textContent="Adicionar filtrados ("+quantidade+")";
       todos.title="Adiciona os itens aptos de todas as páginas do filtro atual.";
     }
-    if(acao){
-      acao.style.display=pode?"inline-flex":"none";
-      acao.disabled=ocupado||!bdrEtiquetasSelecionadas.size;
-      acao.textContent="Alterar status em lote ("+bdrEtiquetasSelecionadas.size+")";
+    const ajuda=el("bdrLoteAjuda");
+    if(pode&&ajuda&&bdrEtiquetasSelecionadas.size){
+      ajuda.textContent="Clique no status de um item marcado para alterar toda a seleção.";
     }
+    atualizarStatusLinhas(pode);
+  }
+
+  function atualizarStatusLinhas(pode){
+    const porCodigo=new Map(filtrados.map(p=>[String(p.codigo_qr||""),p]));
+    const total=bdrEtiquetasSelecionadas.size;
+    document.querySelectorAll("#lista .linha-patrimonio").forEach(linha=>{
+      const check=linha.querySelector(".bdr-etiqueta-check"), status=linha.querySelector(".pat-status");
+      if(!check||!status)return;
+      const codigo=String(check.dataset.codigo||"");
+      const p=porCodigo.get(codigo);
+      const habilitado=pode&&bdrEtiquetasSelecionadas.has(codigo)&&apto(p);
+      const jaBotao=status.matches("button.atlas-status-lote-botao");
+      if(habilitado){
+        let botao=status;
+        if(!jaBotao){
+          botao=document.createElement("button");
+          botao.type="button";
+          botao.className=status.className+" atlas-status-lote-botao";
+          botao.dataset.rotulo=status.textContent.trim();
+          botao.textContent=botao.dataset.rotulo;
+          const seta=document.createElement("span");
+          seta.className="atlas-status-lote-seta";
+          seta.setAttribute("aria-hidden","true");
+          seta.textContent="▾";
+          botao.appendChild(seta);
+          botao.addEventListener("click",evento=>{
+            evento.stopPropagation();
+            if(!bdrEtiquetasSelecionadas.has(codigo)||ocupado||!permitido())return;
+            abrir();
+          });
+          status.replaceWith(botao);
+        }
+        botao.disabled=ocupado;
+        botao.title="Alterar status de "+total+" patrimônio(s) selecionado(s)";
+        botao.setAttribute("aria-label",botao.dataset.rotulo+". "+botao.title);
+        botao.setAttribute("aria-haspopup","dialog");
+      }else if(jaBotao){
+        const indicador=document.createElement("div");
+        indicador.className=status.className;
+        indicador.classList.remove("atlas-status-lote-botao");
+        indicador.textContent=status.dataset.rotulo||"";
+        status.replaceWith(indicador);
+      }
+    });
   }
 
   function definirFiltrados(itens){ filtrados=Array.isArray(itens)?itens:[]; }
@@ -90,6 +134,8 @@
     destino.value=origem==="ESTOQUE"?"EM_USO":"ESTOQUE";
     el("atlasStatusLoteMotivo").value="";
     el("atlasStatusLoteErro").textContent="";
+    el("atlasStatusLoteTitulo").textContent=itens.length===1?"Alterar status":"Alterar status em lote";
+    el("atlasStatusLoteConfirmar").textContent="Confirmar alteração ("+itens.length+")";
     if(!modal.open)modal.showModal();
   }
 
@@ -122,7 +168,7 @@
       if(gravado){aviso("Status salvo. Atualize a página para conferir a lista.");}
       else erro.textContent=(e?.message||"Não foi possível concluir.")+" Confira os status antes de tentar novamente.";
     }finally{
-      ocupado=false;btn.disabled=cancelar.disabled=destino.disabled=motivo.disabled=false;btn.textContent="Confirmar alteração";atualizarBotoes();
+      ocupado=false;btn.disabled=cancelar.disabled=destino.disabled=motivo.disabled=false;btn.textContent="Confirmar alteração ("+atual.ids.length+")";atualizarBotoes();
     }
   }
 

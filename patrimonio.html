@@ -171,6 +171,17 @@ html.atlas-embedded .bdr-main{
   font-size:11px!important;
   line-height:1.1!important;
 }
+/* Status da linha selecionada: ação de lote, preservando as cores originais. */
+button.pat-status.atlas-status-lote-botao{
+  appearance:none; -webkit-appearance:none; cursor:pointer;
+  font-family:inherit; border:1px solid currentColor; max-width:100%;
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  min-height:24px; padding:4px 8px; border-radius:999px;
+}
+button.pat-status.atlas-status-lote-botao:hover:not(:disabled){filter:brightness(.92)}
+button.pat-status.atlas-status-lote-botao:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+button.pat-status.atlas-status-lote-botao:disabled{cursor:wait;opacity:.65}
+.atlas-status-lote-seta{flex:none;font-size:10px;line-height:1}
 /* Em trânsito: visual claro e distinto da Manutenção */
 .pat-status.status-EM-TRANSITO{
   background:#fff7ed!important;
@@ -522,7 +533,6 @@ html.atlas-embedded .bdr-main{
 <button class="bdr-lote-selecionar" id="bdrBotaoAcaoRemessa" onclick="bdrEnviarSelecionadosRemessa()" style="display:none" type="button">↔ Transferência</button>
 <button class="bdr-lote-selecionar" id="bdrBotaoAcaoManutencao" onclick="bdrEnviarSelecionadosManutencao()" style="display:none" type="button">🔧 Manutenção</button>
 <button class="bdr-lote-selecionar" id="bdrBotaoTodosFiltrados" onclick="AtlasStatusLote.selecionarFiltrados()" style="display:none" type="button">Adicionar todos filtrados</button>
-<button class="bdr-lote-selecionar" id="bdrBotaoStatusLote" onclick="AtlasStatusLote.abrir()" style="display:none" type="button">Alterar status em lote</button>
 <button class="bdr-lote-cancelar" id="bdrBotaoCancelarSelecao" onclick="bdrCancelarSelecaoEtiquetas()" type="button">Cancelar</button>
 </div>
 </div>
@@ -787,7 +797,7 @@ html.atlas-embedded .bdr-main{
 <script src="./JS/atlasGestorNotificacoes.js?v=20261110-escopo-obra01"></script>
 <script src="./JS/atlasWorkflow.js"></script>
 <script src="./JS/patrimonio/patrimonio.js?v=20261128-status-lote"></script>
-<script src="./JS/patrimonio/patrimonio-status-lote.js?v=20261128-status-lote"></script>
+<script src="./JS/patrimonio/patrimonio-status-lote.js?v=20261128-status-interativo"></script>
 <script src="./JS/patrimonio/patrimonio-remessas.js?v=20261110-escopo-obra01"></script>
 <script src="./JS/patrimonio/patrimonio-etiqueta-individual.js?v=20261116-b1-referencia-git07"></script>
 <script src="./JS/bdrUppercase.js"></script>
