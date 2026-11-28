@@ -470,7 +470,7 @@ button.pat-status.atlas-status-lote-botao:disabled{cursor:wait;opacity:.65}
 <div class="card">
 <h3>🔎 Localizar patrimônio</h3>
 <div class="grid">
-<input id="busca" name="atlas_busca_patrimonio" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" oninput="bdrResetPaginaPatrimonio(); renderizarPatrimonios()" placeholder="Pesquisar PAT, nome, placa, NF-e, CNPJ, fornecedor..." title="Pesquise também por chave de acesso da NF-e">
+<input id="busca" name="atlas_busca_patrimonio" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" oninput="bdrAgendarBuscaPatrimonio()" placeholder="Pesquisar PAT, nome, placa, NF-e, CNPJ, fornecedor..." title="Pesquise também por chave de acesso da NF-e">
 <select id="filtroObra" onchange="bdrResetPaginaPatrimonio(); renderizarPatrimonios()">
 <option value="">Todas as obras/setores</option>
 </select>
@@ -796,7 +796,7 @@ button.pat-status.atlas-status-lote-botao:disabled{cursor:wait;opacity:.65}
 <script src="./JS/patrimonio/patrimonio-etiquetas-lote.js?v=20261116-b1-reuso-shell01"></script>
 <script src="./JS/atlasGestorNotificacoes.js?v=20261110-escopo-obra01"></script>
 <script src="./JS/atlasWorkflow.js"></script>
-<script src="./JS/patrimonio/patrimonio.js?v=20261128-status-lote"></script>
+<script src="./JS/patrimonio/patrimonio.js?v=20261128-filtros-rapidos"></script>
 <script src="./JS/patrimonio/patrimonio-status-lote.js?v=20261128-status-interativo"></script>
 <script src="./JS/patrimonio/patrimonio-remessas.js?v=20261110-escopo-obra01"></script>
 <script src="./JS/patrimonio/patrimonio-etiqueta-individual.js?v=20261116-b1-referencia-git07"></script>

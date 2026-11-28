@@ -2866,6 +2866,8 @@ function bdrMostrarPatrimonioRecemSalvo(obraId){
     antigo.setAttribute('aria-pressed','false');
     antigo.classList.remove('ativo');
   }
+  // O cadastro recém-salvo pode ser de obra que estava oculta pelo filtro de cadastrador.
+  preencherFiltroObraPatrimonio();
   const filtroObra=document.getElementById('filtroObra');
   if(filtroObra){
     const obra=String(obraId||'');
@@ -2929,9 +2931,24 @@ async function atlasAoAlterarFiltroStatus(){
     return;
   }
 
-  atlasMostrarInativos = selecionado === "INATIVO";
+  const novoModo = selecionado === "INATIVO";
+  const mudouModo = atlasMostrarInativos !== novoModo;
+  atlasMostrarInativos = novoModo;
   bdrResetPaginaPatrimonio();
-  await carregarPatrimonios();
+  // Os registros ativos já estão na memória. Status é filtro local.
+  if(!mudouModo){
+    renderizarPatrimonios();
+    return;
+  }
+  // Somente a alternância entre ativos e excluídos exige outra consulta.
+  if(filtroStatus) filtroStatus.disabled = true;
+  bdrCancelarSelecaoEtiquetas();
+  try{
+    await carregarPatrimonios();
+  }finally{
+    if(filtroStatus) filtroStatus.disabled = false;
+    window.atlasSincronizarCombosPatrimonio?.();
+  }
 }
 
 window.atlasAoAlterarFiltroStatus = atlasAoAlterarFiltroStatus;
@@ -3316,11 +3333,10 @@ function bdrAlternarFiltroAntigo(botao){
 }
 
 
-function bdrNomeCadastradorPatrimonio(nome){
+function bdrNomeCadastradorPatrimonio(nome, atual=usuarioAtual()){
   const bruto = String(nome || "").trim();
   if(!bruto) return "";
 
-  const atual = usuarioAtual();
   const nomeAtual = String(atual?.nome || "").trim();
 
   // Compatibilidade com cadastros históricos gravados apenas com o primeiro nome.
@@ -3334,23 +3350,66 @@ function bdrNomeCadastradorPatrimonio(nome){
   return bruto;
 }
 
-function bdrPreencherFiltroUsuariosPatrimonio(){
-  const filtro = document.getElementById("filtroUsuario");
-  if(!filtro) return;
-
-  const valorAtual = filtro.value;
-  const nomes = [...new Set((patrimonios || [])
-    .map(p => bdrNomeCadastradorPatrimonio(p.usuario_cadastro))
-    .filter(Boolean))]
-    .sort((a,b) => a.localeCompare(b, "pt-BR", {sensitivity:"base"}));
-
-  filtro.replaceChildren(new Option("Todos os cadastradores", ""));
-
-  nomes.forEach(nome => filtro.add(new Option(nome, nome)));
-
-  if(nomes.includes(valorAtual)) filtro.value = valorAtual;
+// Atualiza opções somente quando mudam, evitando reconstruir os combos a cada tecla.
+function bdrAplicarOpcoesFiltroPatrimonio(select, opcoes, selecionado){
+  if(!select)return;
+  const iguais=select.options.length===opcoes.length &&
+    opcoes.every((o,i)=>select.options[i].value===o[0]&&select.options[i].textContent===o[1]);
+  if(!iguais)select.replaceChildren(...opcoes.map(([valor,rotulo])=>new Option(rotulo,valor)));
+  const novo=opcoes.some(o=>o[0]===selecionado)?selecionado:"";
+  if(select.value!==novo)select.value=novo;
 }
 
+function bdrPatrimonioAtivoNoFiltro(p){
+  return atlasMostrarInativos ? (atlasPodeVerInativos() && p.ativo===false) :
+    (p.ativo!==false && String(p.status||"").trim().toUpperCase()!=="INATIVO");
+}
+
+function bdrSincronizarFiltrosObraCadastrador(){
+  const campoObra=document.getElementById("filtroObra");
+  const campoUsuario=document.getElementById("filtroUsuario");
+  const usuario=usuarioAtual();
+  const nomesPorObra=new Map(), obrasPorNome=new Map(), nomes=new Set();
+  const permitidas=new Set((obras||[]).map(o=>String(o.id)));
+  for(const p of patrimonios||[]){
+    if(!bdrPatrimonioAtivoNoFiltro(p))continue;
+    const id=String(p.obra_id||"");
+    if(!permitidas.has(id))continue;
+    const nome=bdrNomeCadastradorPatrimonio(p.usuario_cadastro,usuario);
+    if(!nome)continue;
+    nomes.add(nome);
+    if(!nomesPorObra.has(id))nomesPorObra.set(id,new Set());
+    nomesPorObra.get(id).add(nome);
+    if(!obrasPorNome.has(nome))obrasPorNome.set(nome,new Set());
+    obrasPorNome.get(nome).add(id);
+  }
+  const obraAtual=String(campoObra?.value||"");
+  const usuarioAtualFiltro=String(campoUsuario?.value||"");
+  const nomesDisponiveis=obraAtual?(nomesPorObra.get(obraAtual)||new Set()):nomes;
+  // Obra tem prioridade: se o cadastrador anterior não existir nela, limpa só esse filtro.
+  const autor=nomesDisponiveis.has(usuarioAtualFiltro)?usuarioAtualFiltro:"";
+  const listaNomes=[...nomesDisponiveis].sort((a,b)=>a.localeCompare(b,"pt-BR",{sensitivity:"base"}));
+  bdrAplicarOpcoesFiltroPatrimonio(campoUsuario,[["","Todos os cadastradores"],...listaNomes.map(n=>[n,n])],autor);
+  // Sem obra específica, o cadastrador limita as obras em que ele tem patrimônio.
+  // Se há obra selecionada, mantém as outras opções compatíveis com o cadastrador.
+  const idsAutor=autor?obrasPorNome.get(autor):null;
+  const opcoesObras=(obras||[]).filter(o=>!idsAutor||idsAutor.has(String(o.id))).map(o=>[String(o.id),String(o.codigo_obra||"-")+" - "+String(o.nome||"-")]);
+  if(campoObra&&!campoObra.disabled){
+    bdrAplicarOpcoesFiltroPatrimonio(campoObra,[["","Todas as obras/setores"],...opcoesObras],obraAtual);
+  }
+  window.atlasSincronizarCombosPatrimonio?.();
+  return usuario;
+}
+
+let bdrBuscaPatrimonioTimer=null;
+function bdrAgendarBuscaPatrimonio(){
+  clearTimeout(bdrBuscaPatrimonioTimer);
+  bdrBuscaPatrimonioTimer=setTimeout(()=>{
+    bdrBuscaPatrimonioTimer=null;
+    bdrResetPaginaPatrimonio();
+    renderizarPatrimonios();
+  },100);
+}
 
 function bdrPatrimonioFiltroChave(){
   return [
@@ -3379,6 +3438,9 @@ function bdrPatrimonioProximaPagina(totalPaginas){
 }
 
 function renderizarPatrimonios(){
+  clearTimeout(bdrBuscaPatrimonioTimer);
+  bdrBuscaPatrimonioTimer=null;
+  const usuarioFiltro=bdrSincronizarFiltrosObraCadastrador();
 
   const buscaOriginal = valor("busca");
   const busca = normalizarBuscaPatrimonio(buscaOriginal);
@@ -3388,8 +3450,6 @@ function renderizarPatrimonios(){
   const filtroUsuario = valor("filtroUsuario");
   const filtroAntigo = document.getElementById("filtroAntigo")?.getAttribute("aria-pressed") === "true";
 
-  bdrPreencherFiltroUsuariosPatrimonio();
-
   const chaveFiltro = bdrPatrimonioFiltroChave();
   if(chaveFiltro !== bdrPatrimonioUltimaChaveFiltro){
     bdrPatrimonioPaginaAtual = 1;
@@ -3397,32 +3457,30 @@ function renderizarPatrimonios(){
   }
 
   const lista = document.getElementById("lista");
-  lista.innerHTML = "";
-
+  const correspondencias = new Map();
   const filtrados = patrimonios.filter(p => {
-    const estadoAtivoCorreto = atlasMostrarInativos ? (atlasPodeVerInativos() && p.ativo === false) : (p.ativo !== false && String(p.status || "").trim().toUpperCase() !== "INATIVO");
-    return estadoAtivoCorreto &&
+    if(!(bdrPatrimonioAtivoNoFiltro(p) &&
       (!filtroObra || String(p.obra_id || "") === String(filtroObra)) &&
       (!filtroStatus || p.status === filtroStatus) &&
       (!filtroTipo || p.tipo_item === filtroTipo) &&
-      (!filtroUsuario || bdrNomeCadastradorPatrimonio(p.usuario_cadastro) === filtroUsuario) &&
-      (!filtroAntigo || String(p.codigo_antigo || "").trim() !== "") &&
-      (!busca || bdrRelevanciaBuscaPatrimonio(p, buscaOriginal) !== null);
+      (!filtroUsuario || bdrNomeCadastradorPatrimonio(p.usuario_cadastro,usuarioFiltro) === filtroUsuario) &&
+      (!filtroAntigo || String(p.codigo_antigo || "").trim() !== "")))return false;
+    if(!busca)return true;
+    const relevancia=bdrRelevanciaBuscaPatrimonio(p,buscaOriginal);
+    if(!relevancia)return false;
+    correspondencias.set(p,relevancia);
+    return true;
   });
 
   // Listagem padrão: data de cadastro mais recente primeiro, em todas as obras.
   // Nunca usar sequencial/código PAT como indicador de quando foi cadastrado.
   // Caso a data não exista, usa created_at; em empates, o maior ID vem primeiro.
-  const maisRecentesPrimeiro = (a,b)=>{
-    const dataA = Date.parse(String(a.data_cadastro || a.created_at || "").replace(" ","T")) || 0;
-    const dataB = Date.parse(String(b.data_cadastro || b.created_at || "").replace(" ","T")) || 0;
-    return dataB - dataA || (Number(b.id)||0) - (Number(a.id)||0);
-  };
+  const datas=new Map(filtrados.map(p=>[p,Date.parse(String(p.data_cadastro||p.created_at||"").replace(" ","T"))||0]));
+  const maisRecentesPrimeiro = (a,b)=>
+    datas.get(b)-datas.get(a)||(Number(b.id)||0)-(Number(a.id)||0);
 
-  const correspondencias = new Map();
   if(busca){
-    // Em pesquisas, preservar a relevância e desempatar pelo cadastro mais recente.
-    filtrados.forEach(p=>correspondencias.set(p,bdrRelevanciaBuscaPatrimonio(p,buscaOriginal)));
+    // Em pesquisas, preservar a relevância já calculada e desempatar pela data.
     filtrados.sort((a,b)=>
       (correspondencias.get(b)?.pontos||0) - (correspondencias.get(a)?.pontos||0) ||
       maisRecentesPrimeiro(a,b)
@@ -3450,7 +3508,7 @@ function renderizarPatrimonios(){
     return;
   }
 
-  lista.innerHTML = `
+  let htmlLista = `
     <div class="lista-header">
       <div class="bdr-check-etiqueta"><input type="checkbox" aria-label="Selecionar itens desta página" title="Selecionar itens desta página" onchange="bdrSelecionarPaginaEtiquetas(this.checked)"></div>
       <div>Código</div>
@@ -3483,7 +3541,7 @@ function renderizarPatrimonios(){
       encontradoPor
     ].filter(Boolean).join(" | ");
 
-    lista.innerHTML += `
+    htmlLista += `
       <div class="linha-patrimonio" onclick="bdrCliqueLinhaPatrimonio(event,'${p.id}','${p.codigo_qr || ''}')">
 
         <div class="bdr-check-etiqueta" onclick="event.stopPropagation()">
@@ -3519,13 +3577,14 @@ function renderizarPatrimonios(){
     `;
   });
 
-  lista.innerHTML += `
+  htmlLista += `
     <div class="bdr-paginacao">
       <button type="button" onclick="bdrPatrimonioPaginaAnterior()" ${bdrPatrimonioPaginaAtual <= 1 ? "disabled" : ""}>◀ Anterior</button>
       <span class="pagina-info">Página ${bdrPatrimonioPaginaAtual} de ${totalPaginas}</span>
       <button type="button" onclick="bdrPatrimonioProximaPagina(${totalPaginas})" ${bdrPatrimonioPaginaAtual >= totalPaginas ? "disabled" : ""}>Próxima ▶</button>
     </div>
   `;
+  lista.innerHTML=htmlLista;
   bdrAtualizarContadorEtiquetas();
 }
 
@@ -3558,9 +3617,13 @@ function bdrAlternarSelecaoEtiqueta(codigo, marcado){
 
 function bdrSelecionarPaginaEtiquetas(marcado){
   document.querySelectorAll(".bdr-etiqueta-check").forEach(check => {
-    check.checked = marcado;
-    bdrAlternarSelecaoEtiqueta(check.dataset.codigo, marcado);
+    const codigo=String(check.dataset.codigo||"").trim();
+    if(!codigo)return;
+    check.checked=marcado;
+    if(marcado)bdrEtiquetasSelecionadas.add(codigo);
+    else bdrEtiquetasSelecionadas.delete(codigo);
   });
+  bdrAtualizarContadorEtiquetas();
 }
 
 // A selecao visual pode ser restaurada pelo navegador apos atualizar a lista.
