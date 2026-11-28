@@ -3431,6 +3431,7 @@ function renderizarPatrimonios(){
     filtrados.sort(maisRecentesPrimeiro);
   }
 
+  window.AtlasStatusLote?.definirFiltrados(filtrados);
   const total = filtrados.length;
   const porPagina = bdrPatrimonioPorPagina;
   const totalPaginas = Math.max(1, Math.ceil(total / porPagina));
@@ -3445,6 +3446,7 @@ function renderizarPatrimonios(){
       <p>Nenhum patrimônio encontrado.</p>
       ${buscaOriginal ? `<p style="color:#6b7280;font-size:12px;">Busca feita por: <b>${buscaOriginal}</b></p>` : ""}
     `;
+    bdrAtualizarContadorEtiquetas();
     return;
   }
 
@@ -3597,6 +3599,7 @@ function bdrAtualizarContadorEtiquetas(){
   if(btnEtiquetas) btnEtiquetas.textContent = quantidade ? `🏷 Etiquetas (${quantidade})` : "🏷 Etiquetas";
   if(btnRemessa) btnRemessa.textContent = quantidade ? `↔ Transferência (${quantidade})` : "↔ Transferência";
   if(btnManutencao) btnManutencao.textContent = quantidade ? `🔧 Manutenção (${quantidade})` : "🔧 Manutenção";
+  window.AtlasStatusLote?.atualizarBotoes();
 }
 function bdrEntrarModoSelecaoPatrimonios(){
   // Entrar no modo de seleção é uma ação normal: não exibe aviso.

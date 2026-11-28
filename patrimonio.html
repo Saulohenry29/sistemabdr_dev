@@ -521,6 +521,8 @@ html.atlas-embedded .bdr-main{
 <button class="bdr-lote-imprimir" id="bdrBotaoAcaoEtiquetas" onclick="bdrImprimirEtiquetasSelecionadas()" style="display:none" type="button">🏷 Etiquetas</button>
 <button class="bdr-lote-selecionar" id="bdrBotaoAcaoRemessa" onclick="bdrEnviarSelecionadosRemessa()" style="display:none" type="button">↔ Transferência</button>
 <button class="bdr-lote-selecionar" id="bdrBotaoAcaoManutencao" onclick="bdrEnviarSelecionadosManutencao()" style="display:none" type="button">🔧 Manutenção</button>
+<button class="bdr-lote-selecionar" id="bdrBotaoTodosFiltrados" onclick="AtlasStatusLote.selecionarFiltrados()" style="display:none" type="button">Adicionar todos filtrados</button>
+<button class="bdr-lote-selecionar" id="bdrBotaoStatusLote" onclick="AtlasStatusLote.abrir()" style="display:none" type="button">Alterar status em lote</button>
 <button class="bdr-lote-cancelar" id="bdrBotaoCancelarSelecao" onclick="bdrCancelarSelecaoEtiquetas()" type="button">Cancelar</button>
 </div>
 </div>
@@ -784,7 +786,8 @@ html.atlas-embedded .bdr-main{
 <script src="./JS/patrimonio/patrimonio-etiquetas-lote.js?v=20261116-b1-reuso-shell01"></script>
 <script src="./JS/atlasGestorNotificacoes.js?v=20261110-escopo-obra01"></script>
 <script src="./JS/atlasWorkflow.js"></script>
-<script src="./JS/patrimonio/patrimonio.js?v=20261126-filtros-alternancia01"></script>
+<script src="./JS/patrimonio/patrimonio.js?v=20261128-status-lote"></script>
+<script src="./JS/patrimonio/patrimonio-status-lote.js?v=20261128-status-lote"></script>
 <script src="./JS/patrimonio/patrimonio-remessas.js?v=20261110-escopo-obra01"></script>
 <script src="./JS/patrimonio/patrimonio-etiqueta-individual.js?v=20261116-b1-referencia-git07"></script>
 <script src="./JS/bdrUppercase.js"></script>
