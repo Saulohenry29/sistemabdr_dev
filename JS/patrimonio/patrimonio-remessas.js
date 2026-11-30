@@ -254,16 +254,24 @@
     const select=document.getElementById('atlasRemessaDestino');
     const input=document.getElementById('atlasRemessaDestinoBusca');
     const lista=document.getElementById('atlasRemessaDestinoOpcoes');
-    if(!select||!input||!lista)return;
+    const rotulo=document.getElementById('atlasRemessaDestinoConfirmado');
+    const alterar=document.getElementById('atlasRemessaDestinoAlterar');
+    if(!select||!input||!lista||!rotulo||!alterar)return;
+    const normalizar=v=>texto(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
     const opcoes=()=>[...select.options].filter(o=>o.value&&!o.disabled).map(o=>({id:o.value,nome:o.textContent.trim()}));
+    const fechar=()=>{lista.hidden=true;input.setAttribute('aria-expanded','false');};
     const atualizar=()=>{
       const atual=opcoes().find(o=>o.id===select.value);
       input.value=atual?atual.nome:'';
+      input.hidden=!!atual;input.readOnly=!!atual;
+      rotulo.hidden=!atual;rotulo.textContent=atual?atual.nome:'';
+      alterar.hidden=!atual;
+      fechar();
     };
-    const fechar=()=>{lista.hidden=true;input.setAttribute('aria-expanded','false');};
     const mostrar=()=>{
-      const filtro=input.value.trim().toLocaleLowerCase('pt-BR');
-      const filtradas=opcoes().filter(o=>o.nome.toLocaleLowerCase('pt-BR').includes(filtro)).slice(0,70);
+      if(select.value||input.hidden)return;
+      const filtro=normalizar(input.value);
+      const filtradas=opcoes().filter(o=>normalizar(o.nome).includes(filtro)).slice(0,70);
       lista.replaceChildren();
       if(!filtradas.length){
         const vazio=document.createElement('div');vazio.className='atlas-remessa-combo-vazio';vazio.textContent='Nenhuma obra encontrada';lista.append(vazio);
@@ -274,21 +282,28 @@
         botao.setAttribute('role','option');botao.textContent=o.nome;
         botao.addEventListener('mousedown',e=>e.preventDefault());
         botao.addEventListener('click',()=>{
-          select.value=o.id;atualizar();fechar();select.dispatchEvent(new Event('change',{bubbles:true}));input.blur();
+          if(!opcoes().some(x=>x.id===o.id))return;
+          select.value=o.id;atualizar();input.blur();select.dispatchEvent(new Event('change',{bubbles:true}));
         });
         lista.append(botao);
       });
       lista.hidden=false;input.setAttribute('aria-expanded','true');
     };
-    input.onfocus=()=>{input.select();mostrar();};
-    input.oninput=()=>{select.value='';mostrar();};
+    input.onfocus=mostrar;
+    input.oninput=mostrar;
     input.onkeydown=e=>{
-      if(e.key==='Escape'){fechar();atualizar();input.blur();}
+      if(e.key==='Escape'){fechar();input.blur();}
       if(e.key==='Enter'&&!lista.hidden){const primeiro=lista.querySelector('button');if(primeiro){e.preventDefault();primeiro.click();}}
     };
-    input.onblur=()=>{setTimeout(()=>{if(!lista.contains(document.activeElement)){fechar();atualizar();}},120);};
-    select.onchange=()=>{atualizar();fechar();};
-    atualizar();fechar();
+    input.onblur=null;
+    const combo=document.getElementById('atlasRemessaDestinoCombo');
+    if(!combo.dataset.fora){
+      document.addEventListener('pointerdown',e=>{if(!combo.contains(e.target)){lista.hidden=true;input.setAttribute('aria-expanded','false');}});
+      combo.dataset.fora='1';
+    }
+    alterar.onclick=()=>{select.value='';atualizar();mostrar();};
+    select.onchange=atualizar;
+    atualizar();
   }
 
   function prepararModal(){
@@ -296,6 +311,8 @@
     document.getElementById('atlasRemessaCodigo').value=gerarCodigo();
     document.getElementById('atlasRemessaOrigem').innerHTML='<option value="">Origem definida pelos itens selecionados</option>'+opcoesObra(origem);
     document.getElementById('atlasRemessaOrigem').value=origem||'';
+    const origemRotulo=document.getElementById('atlasRemessaOrigemResumo');
+    if(origemRotulo){const o=obra(origem);origemRotulo.textContent=o?((o.codigo_obra?o.codigo_obra+' - ':'')+obraNome(origem)):obraNome(origem);}
     document.getElementById('atlasRemessaDestino').innerHTML='<option value="">Selecione o destino</option>'+opcoesObra(null,destinosTransferencia());
     document.getElementById('atlasRemessaMotorista').value='';
     document.getElementById('atlasRemessaVeiculo').value='';
@@ -357,7 +374,7 @@
       document.getElementById('atlasRemessaObs').value=String(opcoes.observacao);
     }
     // Fecha o detalhe individual apenas após preparar o modal compartilhado.
-    if(opcoes.destinoId != null) document.getElementById('modalBg').style.display='none';
+    if(opcoes.destinoId != null){document.activeElement?.blur?.();document.getElementById('modalBg').style.display='none';}
     modal('atlasNovaRemessaModal',true);
   }
 
@@ -501,10 +518,10 @@
     const destinoObj=destinosTransferencia().find(o=>texto(o.id)===destino);
     if(!destinoObj) return aviso('Obra de destino não autorizada em Obras Expedição.');
     const resumo=document.getElementById('atlasRemessaTransporteResumo');
-    if(resumo) resumo.textContent=`${state.itensSelecionados.size} patrimônio(s) • ${obraNome(origem)} → ${obraNome(destino)}`;
+    if(resumo) resumo.textContent=`${state.itensSelecionados.size} patrimônio(s) • ${obraNome(origem)} → ${destinoObj.nome||destinoObj.setor_obra||obraNome(destino)}`;
+    document.activeElement?.blur?.();
     modal('atlasNovaRemessaModal',false);
     modal('atlasRemessaTransporteModal',true);
-    document.activeElement?.blur?.();
     if(!window.matchMedia('(max-width: 900px), (pointer: coarse)').matches)setTimeout(()=>document.getElementById('atlasRemessaMotorista')?.focus(),30);
   }
   function voltarTransporte(){
@@ -520,6 +537,7 @@
     if(!motorista) return aviso('Informe o motorista ou responsável pelo transporte.');
     if(!/^[A-Z]{3}-?[0-9][A-Z0-9][0-9]{2}$/.test(placa)) return aviso('Informe uma placa válida (ex.: ABC-1234 ou ABC-1D23).');
     document.getElementById('atlasRemessaPlaca').value=placa;
+    document.activeElement?.blur?.();
     const rotulo=btn?.textContent;
     if(btn){btn.disabled=true;btn.textContent='Enviando...';}
     try{await enviar();}
