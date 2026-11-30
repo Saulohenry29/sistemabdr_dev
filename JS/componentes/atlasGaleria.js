@@ -46,7 +46,19 @@
       .atlas-gal-preview img{width:100%;height:100%;max-height:320px;object-fit:contain}
       .atlas-gal-preview .atlas-gal-expand{position:absolute;bottom:8px;right:8px;background:rgba(255,255,255,.94);color:#334155;border:1px solid #e2e8f0;border-radius:8px;padding:7px;display:grid;place-items:center}
       .atlas-gal-preview svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8}
-      .atlas-gal-pat{margin:0 0 10px;display:flex;gap:10px;align-items:center}
+      #modalBg .atlas-gal-pat-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,38%);gap:14px;align-items:start}
+      #modalBg .atlas-gal-pat-grid #modalInfo{min-width:0;overflow-wrap:anywhere}
+      #modalBg .atlas-gal-pat{display:flex;justify-content:center;align-items:flex-start;min-width:0;margin:0}
+      #modalBg .atlas-gal-pat .atlas-gal-pat-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:280px;aspect-ratio:4/3;min-height:0;box-sizing:border-box;padding:9px 9px 26px;border:1px solid #dbe3ec;border-radius:10px;background:#fff;color:#64748b;cursor:zoom-in;overflow:hidden;box-shadow:none;font-family:inherit}
+      #modalBg .atlas-gal-pat-card:hover,#modalBg .atlas-gal-pat-card:focus-visible{border-color:#a4161a;outline:none}
+      #modalBg .atlas-gal-pat-card img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+      #modalBg .atlas-gal-pat-empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:11px;font-weight:700;line-height:1.35}
+      #modalBg .atlas-gal-pat-empty svg{width:38px;height:38px;fill:none;stroke:#94a3b8;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+      #modalBg .atlas-gal-pat-caption{position:absolute;left:8px;bottom:7px;font-size:10px;font-weight:700;color:#64748b;text-align:left;max-width:calc(100% - 46px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      #modalBg .atlas-gal-pat-card .atlas-gal-expand{position:absolute;right:7px;bottom:6px;width:25px;height:25px;display:grid;place-items:center;border-radius:6px;border:1px solid #e2e8f0;background:#f8fafc;color:#334155}
+      #modalBg .atlas-gal-pat-card .atlas-gal-expand svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
+      @media(max-width:760px){#modalBg .atlas-gal-pat-grid{grid-template-columns:minmax(0,1fr);gap:10px}#modalBg .atlas-gal-pat{justify-content:flex-start}#modalBg .atlas-gal-pat .atlas-gal-pat-card{max-width:230px;aspect-ratio:4/3}}
+      #atlasGaleriaDialog [hidden]{display:none!important}
       #atlasGaleriaDialog{padding:0;border:1px solid #e2e8f0;border-left:4px solid #a4161a;border-radius:15px;background:#fff;color:#172033;width:min(920px,calc(100vw - 20px));max-height:92vh;max-height:92dvh;overflow:auto;margin:auto;box-shadow:0 24px 80px #0005;font-family:inherit;box-sizing:border-box}
       #atlasGaleriaDialog::backdrop{background:rgba(15,23,42,.74)}
       #atlasGaleriaDialog button{font:inherit;cursor:pointer}
@@ -82,11 +94,37 @@
     b.addEventListener('click',e=>{e.stopPropagation();void abrir(item,opts);});return b;
   }
   function montarPatrimonio(host,item){
-    if(!host)return;css();host.replaceChildren();host.className='atlas-gal-pat';host.append(botao(item));
-    const v=imagens(item)[0];if(v){
-      const img=document.createElement('img');img.src=v.url;img.alt='Imagem cadastrada';img.style.cssText='width:64px;height:48px;object-fit:contain;border-radius:6px';img.loading='lazy';
-      img.addEventListener('error',()=>img.remove());host.prepend(img);
+    if(!host||!item)return;
+    css();host.replaceChildren();host.className='atlas-gal-pat';
+    const card=document.createElement('button');card.type='button';card.className='atlas-gal-pat-card';
+    card.title='Clique na imagem para ampliar';card.setAttribute('aria-label','Abrir galeria de imagens do patrimônio');
+    card.addEventListener('click',e=>{e.stopPropagation();void abrir(item);});
+    host.append(card);
+    function renderPreview(carregando=false,erro=false){
+      // A consulta anterior não pode substituir a foto de outro patrimônio aberto depois.
+      if(card.parentNode!==host)return;
+      const lista=imagens(item);card.replaceChildren();
+      const expand=document.createElement('span');expand.className='atlas-gal-expand';expand.innerHTML=ampliar;expand.setAttribute('aria-hidden','true');
+      const legenda=document.createElement('span');legenda.className='atlas-gal-pat-caption';
+      function vazio(texto){
+        const box=document.createElement('span');box.className='atlas-gal-pat-empty';box.innerHTML=icone;
+        const t=document.createElement('span');t.textContent=texto;box.append(t);
+        card.replaceChildren(box,expand);
+      }
+      function mostrarImagem(indice){
+        if(card.parentNode!==host)return;
+        const f=lista[indice];
+        if(!f){vazio(carregando?'Carregando imagem…':erro?'Não foi possível carregar a imagem':lista.length?'Imagem indisponível':'Sem imagem cadastrada');return;}
+        const img=document.createElement('img');img.alt=f.tipo;img.decoding='async';
+        legenda.textContent=f.tipo+(lista.length>1?' • '+lista.length+' fotos':'');
+        img.addEventListener('error',()=>{if(img.parentNode===card&&card.parentNode===host)mostrarImagem(indice+1);},{once:true});
+        card.replaceChildren(img,legenda,expand);img.src=f.url;
+      }
+      mostrarImagem(0);
     }
+    const precisaReferencia=!!chave(item)&&!item.imagem_referencia?.foto_url&&!item.foto_referencia_url&&!refs.has(chave(item));
+    renderPreview(precisaReferencia);
+    if(precisaReferencia)void referencias().then(()=>renderPreview(false)).catch(()=>renderPreview(false,true));
   }
   function montarExpedicao(host,item,referencia){
     if(!host)return;css();const img=host.querySelector('img');
