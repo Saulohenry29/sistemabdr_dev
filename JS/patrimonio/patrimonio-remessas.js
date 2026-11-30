@@ -503,16 +503,22 @@
     setTimeout(()=>document.getElementById('atlasRemessaMotorista')?.focus(),30);
   }
   function voltarTransporte(){
+    if(document.getElementById('atlasBtnConfirmarTransporte')?.disabled) return;
     modal('atlasRemessaTransporteModal',false);
     modal('atlasNovaRemessaModal',true);
   }
   async function confirmarTransporte(){
+    const btn=document.getElementById('atlasBtnConfirmarTransporte');
+    if(btn?.disabled) return;
     const motorista=texto(document.getElementById('atlasRemessaMotorista')?.value);
     const placa=texto(document.getElementById('atlasRemessaPlaca')?.value).toUpperCase();
     if(!motorista) return aviso('Informe o motorista ou responsável pelo transporte.');
     if(!/^[A-Z]{3}-?[0-9][A-Z0-9][0-9]{2}$/.test(placa)) return aviso('Informe uma placa válida (ex.: ABC-1234 ou ABC-1D23).');
     document.getElementById('atlasRemessaPlaca').value=placa;
-    await enviar();
+    const rotulo=btn?.textContent;
+    if(btn){btn.disabled=true;btn.textContent='Enviando...';}
+    try{await enviar();}
+    finally{if(btn){btn.disabled=false;btn.textContent=rotulo;}}
   }
 
   async function enviar(){
@@ -541,6 +547,7 @@
       const {data,error}=await db().rpc('atlas_criar_remessa_patrimonial',payload);
       if(error)throw error;
       const remessa={id:data,codigo,empresa_id:payload.p_empresa_id,obra_origem_id:Number(origem),obra_destino_id:Number(destino),obra_origem_nome:payload.p_obra_origem_nome,obra_destino_nome:payload.p_obra_destino_nome,enviado_por_id:payload.p_enviado_por_id,enviado_por_nome:payload.p_enviado_por_nome,total_itens:itens.length,status:'AGUARDANDO_EXPEDICAO'};
+      modal('atlasRemessaTransporteModal',false);
       await notificarExpedicao(remessa);
       modal('atlasNovaRemessaModal',false);
       await api().recarregar?.();
