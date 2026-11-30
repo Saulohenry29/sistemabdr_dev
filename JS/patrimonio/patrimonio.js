@@ -941,6 +941,42 @@ function atlasIniciarComboObras(){
 // Seletor visual de destino. O select original continua sendo a fonte do ID
 // lido pelo fluxo de transferência e mantém somente os destinos autorizados.
 let atlasDestinoUI = null;
+let atlasDestinosEstado = "pendente";
+let atlasDestinosConsulta = null;
+
+function atlasAtualizarOpcoesDestinoTransferencia(destinos){
+  atlasObrasTransferenciaCarregadas=atlasOrdenarObrasPorCodigo(destinos||[]);
+  const select=document.getElementById("novaObraSelect");
+  if(!select)return;
+  const anterior=select.value;
+  select.replaceChildren(new Option("Selecione nova obra/setor",""));
+  atlasObrasTransferenciaCarregadas.forEach(o=>select.add(new Option(`${o.codigo_obra||"-"} - ${o.nome||"-"}`,String(o.id))));
+  if([...select.options].some(o=>o.value===anterior))select.value=anterior;
+}
+
+async function atlasRecarregarDestinosTransferencia(){
+  if(atlasDestinosConsulta)return atlasDestinosConsulta;
+  atlasDestinosEstado="carregando";
+  atlasDestinosConsulta=(async()=>{
+    try{
+      if(!db() || navigator.onLine===false)throw new Error("Sem conexão");
+      const {data,error}=await db().rpc("atlas_obras_destino_expedicao");
+      if(error)throw error;
+      atlasAtualizarOpcoesDestinoTransferencia(data||[]);
+      atlasDestinosEstado="pronto";
+    }catch(e){
+      atlasAtualizarOpcoesDestinoTransferencia([]);
+      atlasDestinosEstado="erro";
+      console.warn("Patrimônio: consulta de destinos indisponível.",e?.message||e);
+    }finally{
+      if(atlasDestinoUI?.aberto)atlasDestinoUI.renderizar?.(false);
+      else if(atlasDestinoUI)atlasDestinoUI.busca.value=atlasDestinoUI.select.selectedOptions[0]?.value?atlasDestinoUI.select.selectedOptions[0].textContent:"";
+    }
+  })();
+  try{await atlasDestinosConsulta;}finally{atlasDestinosConsulta=null;}
+  return atlasDestinosEstado==="pronto";
+}
+
 function atlasSincronizarDestinoTransferencia(){
   const select = document.getElementById("novaObraSelect");
   if(!select) return;
@@ -980,6 +1016,12 @@ function atlasSincronizarDestinoTransferencia(){
     };
     const posicionar = () => {
       if(!atlasDestinoUI.aberto) return;
+      if(window.matchMedia('(max-width: 900px)').matches){
+        if(lista.previousElementSibling!==campo)campo.insertAdjacentElement('afterend',lista);
+        lista.style.cssText='';
+        return;
+      }
+      if(lista.parentElement!==document.body)document.body.appendChild(lista);
       const r = campo.getBoundingClientRect();
       const margem = 8;
       const abaixo = window.innerHeight-r.bottom-margem;
@@ -991,8 +1033,9 @@ function atlasSincronizarDestinoTransferencia(){
       lista.style.maxHeight = altura+"px";
       lista.style.top = (abrirAcima ? Math.max(margem,r.top-altura-4) : Math.min(window.innerHeight-margem,r.bottom+4))+"px";
     };
-    const renderizar = () => {
-      const termo = atlasNormalizarBuscaObra(busca.value);
+    const renderizar = (reconsultar=true) => {
+      const escolhido=select.selectedOptions[0];
+      const termo = escolhido?.value && busca.value===escolhido.textContent ? '' : atlasNormalizarBuscaObra(busca.value);
       lista.replaceChildren();
       const itens = [...select.options].filter(op => op.value && (
         !termo || atlasNormalizarBuscaObra(op.textContent).includes(termo)
@@ -1000,7 +1043,8 @@ function atlasSincronizarDestinoTransferencia(){
       if(!itens.length){
         const vazio = document.createElement("div");
         vazio.className = "atlas-destino-vazio";
-        vazio.textContent = "Nenhuma obra encontrada";
+        vazio.textContent = atlasDestinosEstado==="carregando" ? "Carregando obras..." : atlasDestinosEstado==="erro" ? "Não foi possível consultar as obras. Toque aqui para tentar novamente." : atlasDestinosEstado==="pendente" ? "Consultando obras..." : "Nenhuma obra encontrada";
+        if(atlasDestinosEstado==="erro"){vazio.setAttribute("role","button");vazio.tabIndex=0;vazio.onclick=()=>{atlasRecarregarDestinosTransferencia();renderizar(false);};vazio.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();vazio.click();}};}
         lista.appendChild(vazio);
       }
       itens.slice(0,100).forEach(op => {
@@ -1019,7 +1063,7 @@ function atlasSincronizarDestinoTransferencia(){
           select.dispatchEvent(new Event("change",{bubbles:true}));
           busca.value = op.textContent;
           fechar();
-          busca.focus();
+          busca.blur();
         });
         lista.appendChild(item);
       });
@@ -1027,10 +1071,12 @@ function atlasSincronizarDestinoTransferencia(){
       atlasDestinoUI.aberto = true;
       busca.setAttribute("aria-expanded","true");
       posicionar();
+      if(reconsultar && (atlasDestinosEstado==="erro" || atlasDestinosEstado==="pendente")){atlasRecarregarDestinosTransferencia();renderizar(false);}
     };
-    busca.addEventListener("focus",() => { if(!busca.disabled){busca.value="";renderizar();} });
+    busca.addEventListener("focus",() => { if(!busca.disabled)renderizar(); });
     let pesquisaPendente;
     busca.addEventListener("input",() => {
+      select.value="";
       clearTimeout(pesquisaPendente);
       pesquisaPendente=setTimeout(renderizar,90);
     });
@@ -1058,7 +1104,7 @@ function atlasSincronizarDestinoTransferencia(){
     });
     seta.addEventListener("click",() => {
       if(atlasDestinoUI.aberto){fechar();}
-      else{busca.focus();busca.value="";renderizar();}
+      else{if(!window.matchMedia("(max-width: 900px)").matches)busca.focus();renderizar();}
     });
     document.addEventListener("pointerdown", e => {
       if(!campo.contains(e.target) && !lista.contains(e.target)) fechar();
@@ -1069,6 +1115,7 @@ function atlasSincronizarDestinoTransferencia(){
       busca.value = select.selectedOptions[0]?.value ? select.selectedOptions[0].textContent : "";
     });
     atlasDestinoUI.fechar = fechar;
+    atlasDestinoUI.renderizar = renderizar;
   }
   const ui = atlasDestinoUI;
   ui.fechar();
@@ -1089,7 +1136,7 @@ async function carregarObras(){
   const preencher = (todas, destinosAutorizados=[]) => {
     const permitidas=new Set(idsObrasAtuacaoUsuarioBDR());
     obras=atlasOrdenarObrasPorCodigo(owner ? todas : todas.filter(o=>permitidas.has(String(o.id))));
-    atlasObrasTransferenciaCarregadas=atlasOrdenarObrasPorCodigo(owner ? todas : destinosAutorizados);
+    atlasObrasTransferenciaCarregadas=atlasOrdenarObrasPorCodigo(destinosAutorizados);
     const select=document.getElementById("obraSelect");
     const novaSelect=document.getElementById("novaObraSelect");
     if(!select || !novaSelect) return;
@@ -1107,6 +1154,7 @@ async function carregarObras(){
   try{
     if(!await patrimonioOnlineReal()){
       // Sem sessão autenticada, não inferir destinos a partir do cache administrativo.
+      atlasDestinosEstado="erro";
       preencher(await BDROfflineDB.lerTabela("obras")||[]);
       mostrarAvisoModoOffline();
       return;
@@ -1114,7 +1162,7 @@ async function carregarObras(){
     const cliente=db();
     const [consultaObras, consultaDestinos]=await Promise.all([
       cliente.from("obras").select("*").eq("ativa",true).order("nome"),
-      owner ? Promise.resolve({data:[],error:null}) : cliente.rpc("atlas_obras_destino_expedicao")
+      cliente.rpc("atlas_obras_destino_expedicao")
     ]);
     if(consultaObras.error) throw consultaObras.error;
     // Falha na RPC não deve habilitar destinos por fallback de cache ou empresa.
@@ -1130,8 +1178,10 @@ async function carregarObras(){
       localStorage.removeItem("obraTravada");
     }
     if(window.BDROfflineDB?.salvarTabela) await BDROfflineDB.salvarTabela("obras",todas);
+    atlasDestinosEstado=consultaDestinos.error?"erro":"pronto";
     preencher(todas,consultaDestinos.error ? [] : (consultaDestinos.data||[]));
   }catch(erro){
+    atlasDestinosEstado="erro";
     console.warn("Patrimônio: usando cache de obras; destinos de transferência indisponíveis.",erro);
     preencher(await BDROfflineDB.lerTabela("obras")||[]);
     BDR_PATRIMONIO_ONLINE_REAL=false;
@@ -3576,6 +3626,7 @@ function fecharHistoricoPatrimonioAtual(){
 }
 
 function fecharModal(){
+  atlasDestinoUI?.fechar?.();
   document.getElementById("modalBg").style.display = "none";
   patrimonioSelecionado = null;
 }
@@ -5113,6 +5164,7 @@ async function bdrTentarSincronizarPendenciasPatrimonio(){
       await sincronizarOffline();
     }
 
+    if(atlasDestinosEstado!=="pronto")await atlasRecarregarDestinosTransferencia();
     await carregarPatrimonios();
     await carregarManutencoesPatrimonio();
   }catch(e){
@@ -5136,6 +5188,7 @@ function bdrPatrimonioOnlineLocalRapido(){
 }
 
 window.addEventListener("offline", () => {
+  atlasDestinosEstado="erro";
   BDR_PATRIMONIO_ONLINE_REAL = false;
   window.BDR_PATRIMONIO_ONLINE_REAL = false;
   mostrarAvisoModoOffline();
@@ -5171,6 +5224,7 @@ window.AtlasPatrimonioAPI = Object.freeze({
   listar: () => patrimonios,
   obras: () => obras,
   destinosTransferencia: () => [...atlasObrasTransferenciaCarregadas],
+  atualizarDestinosTransferencia: () => atlasRecarregarDestinosTransferencia(),
   selecionado: () => patrimonioSelecionado,
   recarregar: () => carregarPatrimonios(),
   renderizar: () => renderizarPatrimonios()
