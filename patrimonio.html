@@ -1,6 +1,6 @@
  <!DOCTYPE html>
 
-<html lang="pt-br" data-atlas-build="20261130-mobile-responsivo">
+<html lang="pt-br" data-atlas-build="20261130-transporte-m01">
 <head>
 <!-- =========================================================
      BDR MARCAÇÃO OFFLINE
@@ -558,7 +558,7 @@ html.atlas-embedded .bdr-main{
 </div>
 <div aria-hidden="true" class="atlas-remessa-modal-bg" id="atlasRemessaTransporteModal" onclick="if(event.target===this) AtlasPatrimonioRemessas.voltarTransporte()">
   <div class="atlas-remessa-modal" style="max-width:720px;width:min(720px,calc(100vw - 24px))">
-    <div class="atlas-remessa-head"><div><h2>🚚 Preparar transporte</h2><p>Informe quem transportará os patrimônios antes de confirmar a remessa.</p></div><button type="button" class="atlas-remessa-fechar" onclick="AtlasPatrimonioRemessas.voltarTransporte()">✕</button></div>
+    <div class="atlas-remessa-head"><div><h2>🚚 Preparar transporte <small class="atlas-transporte-build" aria-label="Versão do teste mobile">M01</small></h2><p>Informe quem transportará os patrimônios antes de confirmar a remessa.</p></div><button type="button" class="atlas-remessa-fechar" onclick="AtlasPatrimonioRemessas.voltarTransporte()">✕</button></div>
     <div class="atlas-remessa-corpo"><div class="atlas-remessa-grid">
       <div class="wide"><label>Motorista / responsável *</label><input id="atlasRemessaMotorista" placeholder="Nome completo do motorista" autocomplete="off"></div>
       <div><label>Veículo / transportadora</label><input id="atlasRemessaVeiculo" placeholder="Veículo ou transportadora" autocomplete="off"></div>
@@ -1000,5 +1000,38 @@ html.atlas-embedded .bdr-main{
   }
 })();
 </script>
+<style id="atlasTransporteMobileM01">
+.atlas-transporte-build{display:none}
+@media(max-width:900px), (pointer:coarse) and (max-width:1200px){
+  html body #atlasRemessaTransporteModal.aberto{
+    position:fixed!important;inset:0!important;width:100%!important;height:100%!important;
+    box-sizing:border-box!important;padding:6px!important;display:flex!important;
+    align-items:center!important;justify-content:center!important;overflow:hidden!important;
+  }
+  html body #atlasRemessaTransporteModal > .atlas-remessa-modal{
+    display:grid!important;grid-template-rows:auto minmax(0,1fr) auto!important;
+    width:100%!important;max-width:420px!important;height:auto!important;
+    max-height:100%!important;min-height:0!important;box-sizing:border-box!important;
+    padding:10px!important;margin:0!important;border-radius:12px!important;overflow:hidden!important;
+  }
+  html body #atlasRemessaTransporteModal .atlas-remessa-head{margin:0 0 5px!important;padding:0 0 5px!important;gap:6px!important}
+  html body #atlasRemessaTransporteModal .atlas-remessa-head h2{font-size:15px!important;line-height:1.2!important}
+  html body #atlasRemessaTransporteModal .atlas-remessa-head p{font-size:11px!important;line-height:1.3!important;margin:3px 0 0!important}
+  html body #atlasRemessaTransporteModal .atlas-remessa-fechar{flex:0 0 36px!important;width:36px!important;height:36px!important;min-height:36px!important}
+  html body #atlasRemessaTransporteModal .atlas-transporte-build{display:inline-block!important;font-size:9px!important;font-weight:600;color:#64748b;vertical-align:middle}
+  html body #atlasRemessaTransporteModal .atlas-remessa-corpo{overflow-y:auto!important;overflow-x:hidden!important;min-height:0!important;overscroll-behavior:contain}
+  html body #atlasRemessaTransporteModal .atlas-remessa-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:5px!important;padding:3px 0!important;margin:0!important}
+  html body #atlasRemessaTransporteModal .atlas-remessa-grid label{font-size:10px!important;margin:0 0 3px!important;line-height:1.2!important}
+  html body #atlasRemessaTransporteModal .atlas-remessa-grid input{font-size:16px!important;min-height:40px!important;height:40px!important;line-height:1.25!important;padding:6px 8px!important;margin:0!important;box-sizing:border-box!important}
+  html body #atlasRemessaTransporteModal .atlas-remessa-footer{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;margin:5px 0 0!important;padding:5px 0 0!important;border-top:1px solid #e2e8f0!important}
+  html body #atlasRemessaTransporteModal #atlasRemessaTransporteResumo{font-size:11px!important;line-height:1.25!important;overflow-wrap:anywhere}
+  html body #atlasRemessaTransporteModal .atlas-remessa-acoes{display:grid!important;grid-template-columns:minmax(0,0.8fr) minmax(0,1.6fr)!important;gap:6px!important;width:100%!important;margin:0!important;padding:0!important;border:0!important}
+  html body #atlasRemessaTransporteModal .atlas-remessa-acoes button{width:100%!important;min-width:0!important;min-height:44px!important;height:auto!important;padding:5px 6px!important;margin:0!important;font-size:12px!important;line-height:1.2!important;white-space:normal!important;box-sizing:border-box!important;touch-action:manipulation}
+}
+@media(max-height:250px) and (max-width:1200px){
+  html body #atlasRemessaTransporteModal > .atlas-remessa-modal{display:block!important;overflow-y:auto!important}
+  html body #atlasRemessaTransporteModal .atlas-remessa-corpo{overflow:visible!important}
+}
+</style>
 </body>
 </html>
