@@ -2459,3 +2459,10 @@ html,body{max-width:100%;overflow-x:hidden!important}
     min-height:44px!important;
   }
 }
+
+/* Histórico ao lado dos dados, separado da galeria de imagens. */
+#modalBg .atlas-patrimonio-info-wrap{padding-right:12px!important}
+#modalBg .atlas-pat-dados-com-historico{display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:9px;align-items:start;min-width:0}
+#modalBg .atlas-pat-dados-com-historico .atlas-patrimonio-historico-btn{position:relative!important;top:auto!important;right:auto!important;width:36px!important;height:36px!important;background:#fff!important;border:1px solid #dbe3ec!important;color:#334155!important;border-radius:9px!important;z-index:auto!important;flex-shrink:0}
+#modalBg .atlas-pat-dados-com-historico .atlas-patrimonio-historico-btn:hover,#modalBg .atlas-pat-dados-com-historico .atlas-patrimonio-historico-btn:focus-visible{color:var(--bdr-red,#a4161a)!important;border-color:var(--bdr-red,#a4161a)!important;outline:2px solid #fecaca!important;outline-offset:1px}
+#modalBg .atlas-pat-dados-com-historico .atlas-patrimonio-historico-icone{width:23px;height:23px;stroke-width:1.9}

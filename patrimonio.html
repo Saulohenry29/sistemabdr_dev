@@ -78,7 +78,7 @@ html.atlas-embedded .bdr-main{
 <link href="./CSS/bdr-fix-menu-final.css?v=20260724-padrao-profissional-v1" rel="stylesheet"/>
 <link href="./CSS/atlas-topbar.css?v=20260724-padrao-profissional-v1" rel="stylesheet"/><link href="./CSS/patrimonio-lote.css?v=20260727-alinhamento-dinamico" rel="stylesheet"/>
 <link href="./CSS/patrimonio-etiquetas-lote.css?v=20261114-b1auto02" rel="stylesheet"/>
-<link href="./CSS/patrimonio.css?v=20261126-autocomplete-top-layer01" rel="stylesheet"/>
+<link href="./CSS/patrimonio.css?v=20261130-historico-modal" rel="stylesheet"/>
 <link href="./CSS/patrimonio-remessas.css" rel="stylesheet"/>
 <script src="./JS/atlasDialog.js?v=20260724-padrao-profissional-v1"></script>
 
@@ -630,9 +630,11 @@ button.pat-status.atlas-status-lote-botao:disabled{cursor:wait;opacity:.65}
 <button class="fechar" onclick="fecharModal()">X</button>
 <h2 id="modalTitulo">Patrimônio</h2>
 <div class="modal-info atlas-patrimonio-info-wrap">
-<button class="atlas-patrimonio-historico-btn" id="atlasBtnHistoricoPatrimonio" type="button" title="Ver histórico completo" aria-label="Ver histórico completo" onclick="abrirHistoricoPatrimonioAtual()"><svg class="atlas-patrimonio-historico-icone" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 5h13a4 4 0 0 1 4 4v14H13a4 4 0 0 0-4 4V9a4 4 0 0 0-4-4h4Z"/><path d="M5 5a4 4 0 0 1 4 4v3H5a4 4 0 0 1 0-7Z"/><path d="M9 27a4 4 0 0 1 4-4h14a4 4 0 0 1-4 4H9Z"/><path d="M13 11h9M13 16h9"/></svg></button>
 <div class="atlas-gal-pat-grid">
-  <div id="modalInfo"></div>
+  <div class="atlas-pat-dados-com-historico">
+    <div id="modalInfo"></div>
+    <button class="atlas-patrimonio-historico-btn" id="atlasBtnHistoricoPatrimonio" type="button" title="Ver histórico completo" aria-label="Ver histórico completo" onclick="abrirHistoricoPatrimonioAtual()"><svg class="atlas-patrimonio-historico-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button>
+  </div>
   <div id="atlasGaleriaPatrimonio"></div>
 </div>
 </div>
