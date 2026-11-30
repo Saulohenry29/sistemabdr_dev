@@ -4027,7 +4027,7 @@ async function abrirModal(id){
     ${bdrLinhaInfo("Observação", p.observacao)}
   `;
 
-  window.AtlasGaleria?.montarPatrimonio(document.getElementById("atlasGaleriaPatrimonio"),p);
+  window.AtlasGaleria?.montarPatrimonio(document.getElementById("atlasGaleriaPatrimonio"),p,{editar:usuarioTemPermissao("PATRIMONIO_EDITAR")});
   document.getElementById("observacaoMov").value = "";
   document.getElementById("novaObraSelect").value = "";
   atlasSincronizarDestinoTransferencia();
