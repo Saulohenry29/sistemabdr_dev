@@ -1,6 +1,6 @@
  <!DOCTYPE html>
 
-<html lang="pt-br" data-atlas-build="20261130-transporte-m01">
+<html lang="pt-br" data-atlas-build="20261130-zoom-manual">
 <head>
 <!-- =========================================================
      BDR MARCAÇÃO OFFLINE
@@ -9,6 +9,53 @@
 ========================================================= -->
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script>
+/* iOS: impede ampliação automática de foco, sem alterar a escala do layout. */
+(function atlasZoomSomenteManual(){
+  const ua=navigator.userAgent||'';
+  if(!/iPhone|iPad|iPod/i.test(ua)&&!(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return;
+  const safari=/Version\/[\d.]+.*Safari\//i.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA/i.test(ua);
+  let principal=window;
+  try{if(window.top.document)principal=window.top;}catch(_){}
+  const metas=[...new Set([principal.document.querySelector('meta[name="viewport"]'),document.querySelector('meta[name="viewport"]')].filter(Boolean))];
+  const originais=new Map();
+  const campoEditavel='input:not([readonly]):not([disabled]):not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]):not([type=button]):not([type=submit]):not([type=range]), textarea:not([readonly]):not([disabled]), [contenteditable=true]';
+  let ativo=true;
+  function limitar(){
+    if(!ativo)return;
+    const escala=Math.max(1,principal.visualViewport?.scale||1);
+    for(const meta of metas){
+      if(!originais.has(meta))originais.set(meta,meta.content);
+      const base=originais.get(meta).split(',').map(x=>x.trim()).filter(x=>x&&!/^maximum-scale\s*=/i.test(x));
+      const valor=base.concat('maximum-scale='+escala).join(', ');
+      if(meta.content!==valor)meta.content=valor;
+    }
+  }
+  function liberar(){
+    for(const [meta,valor] of originais)if(meta.content!==valor)meta.content=valor;
+    originais.clear();
+  }
+  function preparar(e){
+    if(!ativo||!e.target?.matches?.(campoEditavel))return;
+    if(parseFloat(getComputedStyle(e.target).fontSize)<16)e.target.style.setProperty('font-size','16px','important');
+    limitar();
+  }
+  function gesto(e){if(e.type==='gesturestart'||e.touches?.length>1)liberar();}
+  document.addEventListener('pointerdown',preparar,true);
+  document.addEventListener('focusin',preparar,true);
+  document.addEventListener('focusout',()=>setTimeout(()=>{
+    if(!document.activeElement?.matches?.(campoEditavel))liberar();
+  },0),true);
+  for(const d of new Set([document,principal.document])){
+    d.addEventListener('gesturestart',gesto,{capture:true,passive:true});
+    d.addEventListener('touchstart',gesto,{capture:true,passive:true});
+  }
+  window.addEventListener('atlas:desativar',()=>{ativo=false;liberar();});
+  window.addEventListener('atlas:ativar',()=>{ativo=true;if(safari)limitar();});
+  window.addEventListener('pagehide',liberar);
+  if(safari)limitar();
+})();
+</script>
 <link href="data:," rel="icon"/>
 <title>BDR Patrimônio</title>
 <script>
