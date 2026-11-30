@@ -62,7 +62,7 @@
   function aviso(msg){ if(typeof window.atlasAvisoPatrimonio==='function') window.atlasAvisoPatrimonio('Atlas Patrimônio',msg); else alert(msg); }
 
   async function schemaOk(){
-    if(state.schemaDisponivel !== null) return state.schemaDisponivel;
+    if(state.schemaDisponivel === true) return true;
     try{
       const {error}=await db().from('atlas_patrimonio_remessas').select('id').limit(1);
       state.schemaDisponivel=!error;
@@ -255,15 +255,15 @@
     const input=document.getElementById('atlasRemessaDestinoBusca');
     const lista=document.getElementById('atlasRemessaDestinoOpcoes');
     if(!select||!input||!lista)return;
-    const opcoes=[...select.options].filter(o=>o.value&&!o.disabled).map(o=>({id:o.value,nome:o.textContent.trim()}));
+    const opcoes=()=>[...select.options].filter(o=>o.value&&!o.disabled).map(o=>({id:o.value,nome:o.textContent.trim()}));
     const atualizar=()=>{
-      const atual=opcoes.find(o=>o.id===select.value);
+      const atual=opcoes().find(o=>o.id===select.value);
       input.value=atual?atual.nome:'';
     };
     const fechar=()=>{lista.hidden=true;input.setAttribute('aria-expanded','false');};
     const mostrar=()=>{
       const filtro=input.value.trim().toLocaleLowerCase('pt-BR');
-      const filtradas=opcoes.filter(o=>o.nome.toLocaleLowerCase('pt-BR').includes(filtro)).slice(0,70);
+      const filtradas=opcoes().filter(o=>o.nome.toLocaleLowerCase('pt-BR').includes(filtro)).slice(0,70);
       lista.replaceChildren();
       if(!filtradas.length){
         const vazio=document.createElement('div');vazio.className='atlas-remessa-combo-vazio';vazio.textContent='Nenhuma obra encontrada';lista.append(vazio);
@@ -274,7 +274,7 @@
         botao.setAttribute('role','option');botao.textContent=o.nome;
         botao.addEventListener('mousedown',e=>e.preventDefault());
         botao.addEventListener('click',()=>{
-          select.value=o.id;atualizar();fechar();select.dispatchEvent(new Event('change',{bubbles:true}));
+          select.value=o.id;atualizar();fechar();select.dispatchEvent(new Event('change',{bubbles:true}));input.blur();
         });
         lista.append(botao);
       });
@@ -309,12 +309,14 @@
     renderItensNova();
   }
 
-  function continuarSelecao(){
+  async function continuarSelecao(){
     if(!state.itensSelecionados.size) return aviso('Selecione pelo menos um patrimônio para continuar.');
     const selecionados=patrimonios().filter(p=>estaSelecionado(p.id));
     const origens=[...new Set(selecionados.map(p=>String(p.obra_id||'')))].filter(Boolean);
     if(origens.length!==1) return aviso('Todos os patrimônios da transferência precisam sair da mesma obra.');
     state.obraOrigemSelecao=origens[0];
+    if(!destinosTransferencia().length)await api().atualizarDestinosTransferencia?.();
+    if(!destinosTransferencia().length)return aviso('Não foi possível obter obras de destino autorizadas. Verifique a conexão e tente novamente.');
     prepararModal();
     modal('atlasNovaRemessaModal',true);
   }
@@ -322,7 +324,7 @@
   function voltarSelecao(){
     modal('atlasNovaRemessaModal',false);
     const busca=document.getElementById('patrimonioBusca');
-    setTimeout(()=>busca?.focus(),40);
+    if(!window.matchMedia('(max-width: 900px), (pointer: coarse)').matches)setTimeout(()=>busca?.focus(),40);
   }
 
   async function abrirComPatrimonios(ids, opcoes={}){
@@ -335,6 +337,8 @@
     limparSelecaoVisual();
     state.modoSelecao=true;
     state.obraOrigemSelecao=lista[0].obra_id;
+    if(!destinosTransferencia().length)await api().atualizarDestinosTransferencia?.();
+    if(!destinosTransferencia().length)return aviso('Não foi possível obter obras de destino autorizadas. Verifique a conexão e tente novamente.');
     lista.forEach(p=>state.itensSelecionados.add(String(p.id)));
     prepararModal();
     renderItensNova();
@@ -500,7 +504,8 @@
     if(resumo) resumo.textContent=`${state.itensSelecionados.size} patrimônio(s) • ${obraNome(origem)} → ${obraNome(destino)}`;
     modal('atlasNovaRemessaModal',false);
     modal('atlasRemessaTransporteModal',true);
-    setTimeout(()=>document.getElementById('atlasRemessaMotorista')?.focus(),30);
+    document.activeElement?.blur?.();
+    if(!window.matchMedia('(max-width: 900px), (pointer: coarse)').matches)setTimeout(()=>document.getElementById('atlasRemessaMotorista')?.focus(),30);
   }
   function voltarTransporte(){
     if(document.getElementById('atlasBtnConfirmarTransporte')?.disabled) return;
