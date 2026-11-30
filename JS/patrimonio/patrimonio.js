@@ -970,7 +970,7 @@ async function atlasRecarregarDestinosTransferencia(){
       console.warn("Patrimônio: consulta de destinos indisponível.",e?.message||e);
     }finally{
       if(atlasDestinoUI?.aberto)atlasDestinoUI.renderizar?.(false);
-      else if(atlasDestinoUI)atlasDestinoUI.busca.value=atlasDestinoUI.select.selectedOptions[0]?.value?atlasDestinoUI.select.selectedOptions[0].textContent:"";
+      else if(atlasDestinoUI)atlasDestinoUI.sincronizar?.();
     }
   })();
   try{await atlasDestinosConsulta;}finally{atlasDestinosConsulta=null;}
@@ -984,7 +984,9 @@ function atlasSincronizarDestinoTransferencia(){
     const campo = document.createElement("div");
     campo.className = "atlas-destino-combo";
     const busca = document.createElement("input");
-    busca.type = "search";
+    busca.type = "text";
+    busca.setAttribute("autocorrect","off");
+    busca.spellcheck=false;
     busca.className = "atlas-destino-busca";
     busca.placeholder = "Pesquisar código ou nome da obra...";
     busca.autocomplete = "off";
@@ -1009,10 +1011,21 @@ function atlasSincronizarDestinoTransferencia(){
     }
     atlasDestinoUI = {select,campo,busca,seta,lista,aberto:false};
 
+    const sincronizar = () => {
+      const op=select.selectedOptions[0];
+      const selecionada=Boolean(op?.value);
+      busca.value=selecionada?op.textContent:"";
+      busca.readOnly=selecionada;
+      campo.classList.toggle("atlas-destino-confirmado",selecionada);
+      seta.textContent=selecionada?"✎":"⌄";
+      seta.setAttribute("aria-label",selecionada?"Alterar obra de destino":"Mostrar obras de destino");
+      seta.title=selecionada?"Alterar obra de destino":"Mostrar obras de destino";
+    };
     const fechar = () => {
       lista.hidden = true;
       atlasDestinoUI.aberto = false;
       busca.setAttribute("aria-expanded","false");
+      sincronizar();
     };
     const posicionar = () => {
       if(!atlasDestinoUI.aberto) return;
@@ -1034,8 +1047,8 @@ function atlasSincronizarDestinoTransferencia(){
       lista.style.top = (abrirAcima ? Math.max(margem,r.top-altura-4) : Math.min(window.innerHeight-margem,r.bottom+4))+"px";
     };
     const renderizar = (reconsultar=true) => {
-      const escolhido=select.selectedOptions[0];
-      const termo = escolhido?.value && busca.value===escolhido.textContent ? '' : atlasNormalizarBuscaObra(busca.value);
+      if(select.value || busca.readOnly || busca.disabled)return;
+      const termo = atlasNormalizarBuscaObra(busca.value);
       lista.replaceChildren();
       const itens = [...select.options].filter(op => op.value && (
         !termo || atlasNormalizarBuscaObra(op.textContent).includes(termo)
@@ -1055,15 +1068,15 @@ function atlasSincronizarDestinoTransferencia(){
         item.setAttribute("aria-selected",String(select.value===op.value));
         item.textContent = op.textContent;
         if(select.value===op.value) item.classList.add("selecionada");
-        item.addEventListener("pointerdown",e=>e.preventDefault());
+        item.addEventListener("mousedown",e=>e.preventDefault());
         item.addEventListener("click",e => {
           e.preventDefault();
           e.stopPropagation();
+          if(![...select.options].some(o=>o.value===op.value&&!o.disabled))return;
           select.value = op.value;
-          select.dispatchEvent(new Event("change",{bubbles:true}));
-          busca.value = op.textContent;
           fechar();
           busca.blur();
+          select.dispatchEvent(new Event("change",{bubbles:true}));
         });
         lista.appendChild(item);
       });
@@ -1073,13 +1086,8 @@ function atlasSincronizarDestinoTransferencia(){
       posicionar();
       if(reconsultar && (atlasDestinosEstado==="erro" || atlasDestinosEstado==="pendente")){atlasRecarregarDestinosTransferencia();renderizar(false);}
     };
-    busca.addEventListener("focus",() => { if(!busca.disabled)renderizar(); });
-    let pesquisaPendente;
-    busca.addEventListener("input",() => {
-      select.value="";
-      clearTimeout(pesquisaPendente);
-      pesquisaPendente=setTimeout(renderizar,90);
-    });
+    busca.addEventListener("focus",() => { if(!busca.disabled&&!busca.readOnly)renderizar(); });
+    busca.addEventListener("input",() => { if(!busca.readOnly)renderizar(); });
     busca.addEventListener("keydown", e => {
       if(e.key==="Escape"){
         fechar();
@@ -1094,7 +1102,7 @@ function atlasSincronizarDestinoTransferencia(){
       }
     });
     lista.addEventListener("keydown", e => {
-      if(e.key==="Escape") {fechar();busca.focus();}
+      if(e.key==="Escape") {fechar();busca.blur();}
       if(e.key==="ArrowDown" || e.key==="ArrowUp"){
         e.preventDefault();
         const botoes = [...lista.querySelectorAll("button")];
@@ -1103,17 +1111,18 @@ function atlasSincronizarDestinoTransferencia(){
       }
     });
     seta.addEventListener("click",() => {
-      if(atlasDestinoUI.aberto){fechar();}
-      else{if(!window.matchMedia("(max-width: 900px)").matches)busca.focus();renderizar();}
+      if(atlasDestinoUI.aberto){fechar();busca.blur();return;}
+      if(select.value){select.value="";sincronizar();select.dispatchEvent(new Event("change",{bubbles:true}));}
+      if(!window.matchMedia("(max-width: 900px), (pointer: coarse)").matches)busca.focus();
+      renderizar();
     });
     document.addEventListener("pointerdown", e => {
       if(!campo.contains(e.target) && !lista.contains(e.target)) fechar();
     });
     window.addEventListener("resize",posicionar);
     window.addEventListener("scroll",posicionar,true);
-    select.addEventListener("change",() => {
-      busca.value = select.selectedOptions[0]?.value ? select.selectedOptions[0].textContent : "";
-    });
+    select.addEventListener("change",() => {if(select.value)fechar();else sincronizar();});
+    atlasDestinoUI.sincronizar = sincronizar;
     atlasDestinoUI.fechar = fechar;
     atlasDestinoUI.renderizar = renderizar;
   }
@@ -1122,7 +1131,7 @@ function atlasSincronizarDestinoTransferencia(){
   ui.campo.hidden = select.style.display==="none" || select.disabled;
   ui.busca.disabled = select.disabled;
   ui.seta.disabled = select.disabled;
-  ui.busca.value = select.selectedOptions[0]?.value ? select.selectedOptions[0].textContent : "";
+  ui.sincronizar();
   select.classList.add("atlas-destino-select-original");
 }
 
