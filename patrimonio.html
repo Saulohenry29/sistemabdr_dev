@@ -1,6 +1,6 @@
  <!DOCTYPE html>
 
-<html lang="pt-br">
+<html lang="pt-br" data-atlas-build="20261130-mobile-responsivo">
 <head>
 <!-- =========================================================
      BDR MARCAÇÃO OFFLINE
@@ -795,8 +795,8 @@ html.atlas-embedded .bdr-main{
 <script src="./JS/patrimonio/patrimonio-etiquetas-lote.js?v=20260726-v1"></script>
 <script src="./JS/atlasGestorNotificacoes.js?v=20260728-patrimonio"></script>
 <script src="./JS/atlasWorkflow.js"></script>
-<script src="./JS/patrimonio/patrimonio.js?v=20261130-mobile-compacto"></script>
-<script src="./JS/patrimonio/patrimonio-remessas.js?v=20261130-mobile-compacto-02"></script>
+<script src="./JS/patrimonio/patrimonio.js?v=20261130-mobile-responsivo"></script>
+<script src="./JS/patrimonio/patrimonio-remessas.js?v=20261130-mobile-responsivo"></script>
 <script src="./JS/patrimonio/patrimonio-etiqueta-individual.js?v=20260804-v1"></script>
 <script src="./JS/bdrUppercase.js"></script>
 <script src="./JS/patrimonio/patrimonio-permissoes.js?v=20260725-v1"></script>
@@ -926,5 +926,79 @@ html.atlas-embedded .bdr-main{
   #atlasNovaRemessaModal .atlas-remessa-corpo,#atlasRemessaTransporteModal .atlas-remessa-corpo{overflow:visible}
 }
 </style>
+<style id="atlasResponsivoTeclado">
+@media(max-width:900px), (pointer:coarse){
+  html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  html body :is(#cardEntradaPatrimonio,#cardObraLancamento,#modalBg,#atlasNovaRemessaModal,#atlasRemessaTransporteModal,.card:has(#busca)) :is(input:not([readonly]):not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]),textarea:not([readonly]),select){
+    font-size:16px!important;
+    touch-action:manipulation;
+  }
+  html body #modalBg .atlas-destino-lista{position:static!important;max-height:145px!important;width:100%!important}
+  html body #modalBg .atlas-destino-combo .atlas-destino-busca[hidden],html body #modalBg .atlas-destino-rotulo-selecionado[hidden]{display:none!important}
+  html body #modalBg .atlas-destino-combo .atlas-destino-rotulo-selecionado:not([hidden]){display:flex!important;white-space:normal;overflow-wrap:anywhere}
+  html.atlas-viewport-reduzida:not(.atlas-embedded) #modalBg,
+  html.atlas-viewport-reduzida:not(.atlas-embedded) #atlasNovaRemessaModal,
+  html.atlas-viewport-reduzida:not(.atlas-embedded) #atlasRemessaTransporteModal{
+    height:var(--atlas-viewport-altura)!important;bottom:auto!important;top:var(--atlas-viewport-topo,0px)!important;
+  }
+}
+</style>
+<script>
+(function atlasResponsivoTeclado(){
+  const raiz=document.documentElement;
+  const vv=window.visualViewport;
+  const media=window.matchMedia('(max-width:900px), (pointer:coarse)');
+  const editavel='input:not([readonly]):not([disabled]):not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]):not([type=button]):not([type=submit]), textarea:not([readonly]):not([disabled]), [contenteditable=true]';
+  let raf=0;
+  function atualizar(){
+    const campo=document.activeElement;
+    const ativo=media.matches&&campo?.matches?.(editavel);
+    const escala=vv?.scale||1;
+    const altura=Math.min(window.innerHeight,vv?.height||window.innerHeight);
+    const reduzida=ativo&&Math.abs(escala-1)<0.05&&window.innerHeight-altura>100;
+    raiz.classList.toggle('atlas-viewport-reduzida',!!reduzida);
+    if(reduzida){raiz.style.setProperty('--atlas-viewport-altura',Math.floor(altura)+'px');raiz.style.setProperty('--atlas-viewport-topo',Math.max(0,vv?.offsetTop||0)+'px');}
+    else{raiz.style.removeProperty('--atlas-viewport-altura');raiz.style.removeProperty('--atlas-viewport-topo');}
+    if(!ativo||Math.abs(escala-1)>=0.05)return;
+    for(let p=campo.parentElement;p&&p!==document.body;p=p.parentElement){
+      if(!/(auto|scroll)/.test(getComputedStyle(p).overflowY)||p.scrollHeight<=p.clientHeight+2)continue;
+      const a=campo.getBoundingClientRect(),b=p.getBoundingClientRect();
+      const topo=Math.max(b.top,vv?.offsetTop||0)+6;
+      const fim=Math.min(b.bottom,(vv?.offsetTop||0)+altura)-6;
+      if(fim-topo<20)continue;
+      if(a.bottom>fim)p.scrollTop+=a.bottom-fim;
+      else if(a.top<topo)p.scrollTop-=topo-a.top;
+      break;
+    }
+  }
+  function agendar(){cancelAnimationFrame(raf);raf=requestAnimationFrame(atualizar);}
+  // Antes do foco, protege também campos dinâmicos com regras legadas menores.
+  function preparar(campo){
+    if(!media.matches||!campo?.matches?.(editavel))return;
+    if(parseFloat(getComputedStyle(campo).fontSize)<16)campo.style.setProperty('font-size','16px','important');
+  }
+  document.addEventListener('pointerdown',e=>preparar(e.target),true);
+  document.addEventListener('focusin',e=>{preparar(e.target);agendar();},true);
+  document.addEventListener('focusout',agendar,true);
+  window.addEventListener('resize',agendar);
+  vv?.addEventListener('resize',agendar);
+  // Diagnóstico opt-in, sem expor dados pessoais nem modificar cache.
+  if(new URLSearchParams(location.search).get('diagnostico')==='1'){
+    const info=document.createElement('div');
+    info.style.cssText='padding:5px 8px;font:11px/1.4 monospace;background:#f1f5f9;color:#334155;overflow-wrap:anywhere';
+    document.querySelector('.bdr-main')?.prepend(info);
+    const mostrar=()=>{
+      let topVV=vv;try{topVV=window.parent.visualViewport||vv;}catch(_){}
+      const el=document.activeElement;
+      const fonte=el?.matches?.(editavel)?getComputedStyle(el).fontSize:'-';
+      info.textContent='DEV '+raiz.dataset.atlasBuild+' | escala '+(topVV?.scale||1).toFixed(2)+' | tela '+Math.round(topVV?.width||innerWidth)+'×'+Math.round(topVV?.height||innerHeight)+' | campo '+fonte;
+    };
+    document.addEventListener('focusin',mostrar);document.addEventListener('focusout',mostrar);
+    window.addEventListener('resize',mostrar);vv?.addEventListener('resize',mostrar);
+    try{window.parent.visualViewport?.addEventListener('resize',mostrar);}catch(_){}
+    mostrar();
+  }
+})();
+</script>
 </body>
 </html>
