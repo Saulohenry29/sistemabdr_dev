@@ -33,6 +33,11 @@
     #atlasHeader{padding-left:0!important;}
     #atlasHeader::before{content:none!important;display:none!important;}
   }
+  @media(max-width:768px), (pointer:coarse) and (max-width:1000px){
+    html.atlas-teclado-aberto .bdr-app{height:var(--atlas-altura-teclado)!important;min-height:0!important}
+    html.atlas-teclado-aberto #atlasMain{height:100%!important;min-height:0!important}
+    html.atlas-teclado-aberto #atlasFrameWrap{min-height:0!important}
+  }
   </style>
   <script src="./JS/componentes/atlasMenu.js" defer></script>
   <script src="./JS/componentes/atlasTopo.js" defer></script>
@@ -192,6 +197,25 @@
     const frameWrap = document.getElementById('atlasFrameWrap');
     const frames = new Map();
     let moduloAtivo = null;
+    const versaoPatrimonio='20261130-mobile-responsivo';
+    const viewport=window.visualViewport;
+    const mediaTeclado=window.matchMedia('(max-width:768px), (pointer:coarse) and (max-width:1000px)');
+    function atualizarAreaTeclado(){
+      const raiz=document.documentElement;
+      let campo=null;
+      try{campo=frames.get(moduloAtivo)?.contentDocument?.activeElement;}catch(_){}
+      const editavel=campo?.matches?.('input:not([readonly]):not([disabled]):not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=file]):not([type=hidden]), textarea:not([readonly]):not([disabled]), [contenteditable=true]');
+      const alturaLayout=window.innerHeight;
+      const alturaVisual=viewport?.height||alturaLayout;
+      const teclado=moduloAtivo==='patrimonio' && mediaTeclado.matches && editavel && Math.abs((viewport?.scale||1)-1)<0.05 && alturaLayout-alturaVisual>100;
+      raiz.classList.toggle('atlas-teclado-aberto',!!teclado);
+      if(teclado)raiz.style.setProperty('--atlas-altura-teclado',Math.floor(alturaVisual)+'px');
+      else raiz.style.removeProperty('--atlas-altura-teclado');
+    }
+    let rafArea=0;
+    function agendarAreaTeclado(){cancelAnimationFrame(rafArea);rafArea=requestAnimationFrame(atualizarAreaTeclado);}
+    viewport?.addEventListener('resize',agendarAreaTeclado);
+    window.addEventListener('resize',agendarAreaTeclado);
     const titulos={dashboard:['Dashboard','Visão geral do sistema'],entrada:['Entrada','Recebimentos e entradas'],triagem:['Triagem','Triagem de materiais'],estoque:['Estoque','Consulta e movimentação de estoque'],patrimonio:['Patrimônio','Gestão patrimonial'],manutencao:['Manutenção','Gestão de manutenções'],expedicao:['Expedição','Solicitações, separação e retirada'],movimentacoes:['Movimentações','Histórico de movimentações'],relatorios:['Relatórios','Relatórios do sistema'],empresa:['Empresas','Empresas e obras'],usuarios:['Usuários','Usuários e permissões'],'minha-conta':['Minha conta','Perfil, preferências e acessos']};
     const paginas={dashboard:'dashboard.html',entrada:'entrada.html',triagem:'triagem.html',estoque:'estoque.html',patrimonio:'patrimonio.html',manutencao:'manutencao.html',expedicao:'expedicao.html',movimentacoes:'movimentacoes.html',relatorios:'relatorios.html',empresa:'empresa.html',usuarios:'usuarios.html','minha-conta':'MinhaConta/minha-conta.html'};
     function prepararPaginas(){
@@ -219,6 +243,11 @@
     function integrarFrame(frame){
       try{
         const w=frame.contentWindow,d=frame.contentDocument;
+        if(frame.dataset.modulo==='patrimonio'){
+          d.addEventListener('focusin',agendarAreaTeclado,true);
+          d.addEventListener('focusout',agendarAreaTeclado,true);
+          agendarAreaTeclado();
+        }
         w.ir=function(dest){const m=moduloDePagina(dest); if(m){parent.Atlas.navigate(m);return;} w.location.href=dest;};
 
         // Mensagens comuns pertencem à shell: qualquer alert/aviso do módulo usa o mesmo topo.
@@ -250,6 +279,7 @@
       if(!frame.dataset.carregado){
         const extras=new URLSearchParams(String(parametros||'').replace(/^\?/,''));
         extras.set('atlas','1');
+        if(modulo==='patrimonio')extras.set('build',versaoPatrimonio);
         frame.src=paginas[modulo].split('?')[0]+'?'+extras.toString();
         frame.dataset.carregado='1';
         frame.dataset.parametros=String(parametros||'');
@@ -257,6 +287,7 @@
         // Navegação com contexto explícito (ex.: abrir uma remessa) precisa chegar ao módulo.
         const extras=new URLSearchParams(String(parametros||'').replace(/^\?/,''));
         extras.set('atlas','1');
+        if(modulo==='patrimonio')extras.set('build',versaoPatrimonio);
         frame.src=paginas[modulo].split('?')[0]+'?'+extras.toString();
         frame.dataset.parametros=String(parametros||'');
       }
@@ -275,6 +306,7 @@
         try{ f.contentWindow?.dispatchEvent(new CustomEvent(ativo?'atlas:ativar':'atlas:desativar')); }catch(_){ }
       });
       moduloAtivo=modulo;
+      agendarAreaTeclado();
       if(push) history.pushState({modulo},'',`atlas.html#m=${encodeURIComponent(modulo)}`);
     }
 
