@@ -793,7 +793,7 @@ html.atlas-embedded .bdr-main{
 <script src="./JS/patrimonio/patrimonio-etiquetas-lote.js?v=20260726-v1"></script>
 <script src="./JS/atlasGestorNotificacoes.js?v=20260728-patrimonio"></script>
 <script src="./JS/atlasWorkflow.js"></script>
-<script src="./JS/patrimonio/patrimonio.js?v=20261130-mobile-transferencia"></script>
+<script src="./JS/patrimonio/patrimonio.js?v=20261130-destino-sem-zoom"></script>
 <script src="./JS/patrimonio/patrimonio-remessas.js?v=20261130-mobile-transferencia"></script>
 <script src="./JS/patrimonio/patrimonio-etiqueta-individual.js?v=20260804-v1"></script>
 <script src="./JS/bdrUppercase.js"></script>
@@ -813,5 +813,29 @@ html.atlas-embedded .bdr-main{
 <!-- ATLAS: controlador oficial da Topbar (último script da página) -->
 <script src="./JS/atlasTopbar.js?v=20260728-v1-3-scroll-interno"></script>
 <script src="./JS/impressao/niimbot.js"></script>
+<style id="atlasPatrimonioMobileCampos">
+/* Destino confirmado: texto integral, sem foco de teclado. */
+#modalBg .atlas-destino-combo .atlas-destino-busca[hidden],
+#modalBg .atlas-destino-rotulo-selecionado[hidden]{display:none!important}
+#modalBg .atlas-destino-rotulo-selecionado{flex:1 1 0;min-width:0;padding:10px 12px;font-weight:700;font-size:13px;line-height:1.35;white-space:normal;overflow-wrap:anywhere;color:#166534}
+#modalBg .atlas-destino-confirmado{border-color:#86b99b;background:#f0fdf4}
+#modalBg .atlas-destino-confirmado .atlas-destino-seta{flex:0 0 auto;color:#166534}
+@media (max-width:900px), (pointer:coarse){
+  html body input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]),
+  html body textarea,html body select,
+  html body .card:has(#busca) .atlas-combo-input,
+  html body .card:has(#busca) input,
+  html body .card:has(#busca) select,
+  html body #modalBg input,html body #modalBg textarea,html body #modalBg select,
+  html body #atlasRemessaTransporteModal input,
+  html body #atlasNovaRemessaModal input,html body #atlasNovaRemessaModal select,html body #atlasNovaRemessaModal textarea{
+    font-size:16px!important;
+    -webkit-text-size-adjust:100%;
+    text-size-adjust:100%;
+  }
+  #modalBg .atlas-destino-rotulo-selecionado{font-size:14px;min-height:44px;display:flex;align-items:center;box-sizing:border-box}
+  #modalBg .atlas-destino-confirmado .atlas-destino-seta{min-height:44px;min-width:44px}
+}
+</style>
 </body>
 </html>
