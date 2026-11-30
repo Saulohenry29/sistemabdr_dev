@@ -1001,7 +1001,10 @@ function atlasSincronizarDestinoTransferencia(){
     lista.className = "atlas-destino-lista";
     lista.setAttribute("role", "listbox");
     lista.hidden = true;
-    campo.append(busca,seta);
+    const rotuloSelecionado=document.createElement("span");
+    rotuloSelecionado.className="atlas-destino-rotulo-selecionado";
+    rotuloSelecionado.hidden=true;
+    campo.append(busca,rotuloSelecionado,seta);
     select.insertAdjacentElement("afterend",campo);
     document.body.appendChild(lista);
     // A lista fica fora do modal para não ser cortada pelo overflow.
@@ -1016,6 +1019,9 @@ function atlasSincronizarDestinoTransferencia(){
       const selecionada=Boolean(op?.value);
       busca.value=selecionada?op.textContent:"";
       busca.readOnly=selecionada;
+      busca.hidden=selecionada;
+      rotuloSelecionado.hidden=!selecionada;
+      rotuloSelecionado.textContent=selecionada?op.textContent:"";
       campo.classList.toggle("atlas-destino-confirmado",selecionada);
       seta.textContent=selecionada?"✎":"⌄";
       seta.setAttribute("aria-label",selecionada?"Alterar obra de destino":"Mostrar obras de destino");
@@ -1050,7 +1056,7 @@ function atlasSincronizarDestinoTransferencia(){
       if(select.value || busca.readOnly || busca.disabled)return;
       const termo = atlasNormalizarBuscaObra(busca.value);
       lista.replaceChildren();
-      const itens = [...select.options].filter(op => op.value && (
+      const itens = [...select.options].filter(op => op.value && !op.disabled && (
         !termo || atlasNormalizarBuscaObra(op.textContent).includes(termo)
       ));
       if(!itens.length){
