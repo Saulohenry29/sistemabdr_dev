@@ -258,7 +258,7 @@
     const alterar=document.getElementById('atlasRemessaDestinoAlterar');
     if(!select||!input||!lista||!rotulo||!alterar)return;
     const normalizar=v=>texto(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
-    const opcoes=()=>[...select.options].filter(o=>o.value&&!o.disabled).map(o=>({id:o.value,nome:o.textContent.trim()}));
+    const opcoes=()=>[...select.options].filter(o=>o.value&&!o.disabled).map(o=>({id:o.value,nome:(o.title||o.textContent).trim()}));
     const fechar=()=>{lista.hidden=true;input.setAttribute('aria-expanded','false');};
     const atualizar=()=>{
       const atual=opcoes().find(o=>o.id===select.value);
@@ -518,7 +518,10 @@
     const destinoObj=destinosTransferencia().find(o=>texto(o.id)===destino);
     if(!destinoObj) return aviso('Obra de destino não autorizada em Obras Expedição.');
     const resumo=document.getElementById('atlasRemessaTransporteResumo');
-    if(resumo) resumo.textContent=`${state.itensSelecionados.size} patrimônio(s) • ${obraNome(origem)} → ${destinoObj.nome||destinoObj.setor_obra||obraNome(destino)}`;
+    const origemObj=obra(origem);
+    const nomeOrigem=(origemObj?.codigo_obra?origemObj.codigo_obra+' - ':'')+obraNome(origem);
+    const nomeDestino=(destinoObj.codigo_obra?destinoObj.codigo_obra+' - ':'')+(destinoObj.nome||destinoObj.setor_obra||obraNome(destino));
+    if(resumo) resumo.textContent=`${state.itensSelecionados.size} patrimônio(s) • ${nomeOrigem} → ${nomeDestino}`;
     document.activeElement?.blur?.();
     modal('atlasNovaRemessaModal',false);
     modal('atlasRemessaTransporteModal',true);
@@ -551,7 +554,9 @@
     if(!origem||!destino) return alert('Selecione origem e destino.');
     if(origem===destino) return alert('Origem e destino precisam ser diferentes.');
     if(!state.itensSelecionados.size) return alert('Selecione pelo menos um patrimônio.');
-    const itens=patrimonios().filter(p=>state.itensSelecionados.has(String(p.id))).map(p=>({patrimonio_id:Number(p.id)}));
+    const selecionados=patrimonios().filter(p=>state.itensSelecionados.has(String(p.id)));
+    if(selecionados.length!==state.itensSelecionados.size||selecionados.some(p=>String(p.obra_id)!==origem))return aviso('A lista ou a obra de origem dos patrimônios mudou. Confira a seleção antes de confirmar.');
+    const itens=selecionados.map(p=>({patrimonio_id:Number(p.id)}));
     const u=usuario();
     const origemObj=obra(origem), destinoObj=destinosTransferencia().find(o=>texto(o.id)===destino);
     if(!destinoObj) return aviso('Obra de destino não autorizada em Obras Expedição.');
@@ -571,12 +576,11 @@
       if(error)throw error;
       const remessa={id:data,codigo,empresa_id:payload.p_empresa_id,obra_origem_id:Number(origem),obra_destino_id:Number(destino),obra_origem_nome:payload.p_obra_origem_nome,obra_destino_nome:payload.p_obra_destino_nome,enviado_por_id:payload.p_enviado_por_id,enviado_por_nome:payload.p_enviado_por_nome,total_itens:itens.length,status:'AGUARDANDO_EXPEDICAO'};
       modal('atlasRemessaTransporteModal',false);
-      await notificarExpedicao(remessa);
       modal('atlasNovaRemessaModal',false);
-      await api().recarregar?.();
-      await carregarRemessas();
-      cancelarSelecao();
+      try{cancelarSelecao();}catch(e){console.warn('Remessa registrada; falha ao atualizar seleção.',e);}
       aviso(`Transferência ${codigo} encaminhada para a Expedição com ${itens.length} patrimônio(s).`);
+      try{await notificarExpedicao(remessa);}catch(e){console.warn('Remessa registrada; falha ao notificar Expedição.',e);}
+      try{await api().recarregar?.();await carregarRemessas();}catch(e){console.warn('Remessa registrada; falha ao recarregar dados.',e);}
     }catch(e){ console.error(e); alert('Não foi possível criar a remessa: '+(e.message||e)); }
     finally{ if(btn){btn.disabled=false;btn.textContent='↔ Enviar para Expedição';} }
   }
