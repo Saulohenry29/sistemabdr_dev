@@ -23,6 +23,17 @@
   function renderDados(){const nome=usuario?.nome||usuario?.usuario||"Usuário";$("#accountName").textContent=nome;$("#accountLogin").textContent=usuario?.usuario?`@${usuario.usuario}`:"Conta Atlas";$("#accountStatus").textContent=usuario?.ativo===false?"INATIVO":"ATIVO";$("#profileEmail").textContent=usuario?.email||"-";$("#profileRole").textContent=usuario?.perfil||"-";$("#fieldNome").textContent=nome;$("#fieldUsuario").textContent=usuario?.usuario||"-";$("#fieldEmail").textContent=usuario?.email||"-";$("#fieldPerfil").textContent=usuario?.perfil||"-";$("#fieldObra").textContent=usuario?.obra_id?nomeObra(usuario.obra_id):"Nenhuma obra principal";renderAvatar()}
   function renderNotificacoes(){const box=$("#notifOptions");box.innerHTML=NOTIFICACOES_EDITAVEIS.map(([p,t,d])=>`<label class="notif-option"><span><strong>${esc(t)}</strong><small>${esc(d)}</small></span><input type="checkbox" data-notif="${p}" ${permissoesOriginais.has(p)?"checked":""}></label>`).join("");const modo=MODOS.find(x=>permissoesOriginais.has(x))||"NOTIF_MODO_SOM";const r=$(`input[name="notifMode"][value="${modo}"]`);if(r)r.checked=true;$$('[data-notif],input[name="notifMode"]').forEach(el=>el.addEventListener("change",()=>{alterado=true;$("#saveInfo").textContent="Alterações ainda não salvas."}))}
 
+  // Áudio opcional por conta neste navegador, separado das permissões.
+  function renderAudio(){
+    const p=global.AtlasAudio?.preferencias?.()||{};
+    $('[data-audio-pref]').forEach(el=>el.checked=p[el.dataset.audioPref]===true);
+  }
+  function salvarAudio(){
+    const p={};$('[data-audio-pref]').forEach(el=>p[el.dataset.audioPref]=el.checked);
+    if(global.AtlasAudio?.salvarPreferencias?.(p)!==true){mensagem("Não foi possível salvar as preferências de áudio.",true);return;}
+    $("#audioSaveInfo").textContent="Preferências salvas neste navegador.";
+    mensagem("Preferências de áudio salvas.");
+  }
   // Impressora preferida: escolha local por usuário, sem mudanças no banco.
   // O botão principal usa o driver já carregado pelo shell Atlas.
   // O botão alternativo preserva a conexão direta de teste anterior.
@@ -286,8 +297,10 @@
     global.addEventListener("atlas:desativar",liberarConexaoAlternativa);
     $("#btnSalvarAvatar")?.addEventListener("click",async()=>{try{await enviarAvatar(await gerarAvatarRecortado())}catch(e){mensagem(e?.message||"Não foi possível preparar a foto.",true)}});
     global.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#avatarEditor")?.hidden)fecharEditorAvatar()});
+    $("#btnSalvarAudio")?.addEventListener("click",salvarAudio);
+    $('[data-audio-pref]').forEach(el=>el.addEventListener("change",()=>{$("#audioSaveInfo").textContent="Preferências ainda não salvas.";}));
     $("#btnTrocarSenha")?.addEventListener("click",()=>parent.location.href="../alterar-senha.html");$("#btnSalvarPreferencias")?.addEventListener("click",salvarPreferencias);$$(`input[name="accountPrinter"]`).forEach(r=>r.addEventListener("change",()=>{$("#printerSaveInfo").textContent="Preferência ainda não salva.";atualizarDetalhesImpressora()}));$("#btnConnectPrinter")?.addEventListener("click",conectarImpressora);$("#btnConnectPrinterAlternative")?.addEventListener("click",conectarImpressoraAlternativa);$("#btnDisconnectPrinter")?.addEventListener("click",desconectarImpressora);$("#btnSavePrinter")?.addEventListener("click",salvarImpressora);$("#btnToggleWorks")?.addEventListener("click",()=>{const c=$("#worksContent"),b=$("#btnToggleWorks");c.hidden=!c.hidden;b.classList.toggle("open",!c.hidden)});$("#worksSearch")?.addEventListener("input",e=>renderObras(e.target.value));global.addEventListener("beforeunload",e=>{if(alterado){e.preventDefault();e.returnValue=""}})
   }
-  async function iniciar(){if(!await carregarUsuarioAtual())return;await carregarObras();renderDados();renderNotificacoes();renderImpressora();renderObras();eventos()}
+  async function iniciar(){if(!await carregarUsuarioAtual())return;await carregarObras();renderDados();renderNotificacoes();renderAudio();renderImpressora();renderObras();eventos()}
   global.AtlasMinhaConta={iniciar,salvarPreferencias};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar);else iniciar();
 })(window);

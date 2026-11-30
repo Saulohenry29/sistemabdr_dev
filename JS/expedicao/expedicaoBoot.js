@@ -31,7 +31,7 @@
       './JS/AtlasLogistica.js',
       './JS/AtlasFiscal.js',
       './JS/AtlasRomaneio.js?v=20261125-referencia-curta',
-      './JS/AtlasSeparacaoQR.js'
+      './JS/AtlasSeparacaoQR.js?v=20261130-audio-opcional'
     ],
     visual:[
       './JS/bdrUppercase.js',

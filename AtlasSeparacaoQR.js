@@ -298,53 +298,13 @@
     document.head.appendChild(style);
   }
 
-  function audioCtx(){
-    try{
-      window.__atlasSeparacaoAudio =
-        window.__atlasSeparacaoAudio ||
-        new (window.AudioContext || window.webkitAudioContext)();
-      const ctx = window.__atlasSeparacaoAudio;
-      if(ctx?.state === "suspended"){
-        ctx.resume().catch(()=>{});
-      }
-      return ctx;
-    }catch(e){ return null; }
+  function motorAudio(){
+    try{return window.AtlasAudio||((window.parent!==window)?window.parent.AtlasAudio:null);}catch(_){return null;}
   }
-
-  function tom(freq, inicio, duracao, volume=.16){
-    const ctx = audioCtx();
-    if(!ctx) return;
-    const osc = ctx.createOscillator();
-    const ganho = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.value = freq;
-    ganho.gain.setValueAtTime(0.0001, ctx.currentTime + inicio);
-    ganho.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + inicio + .01);
-    ganho.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + inicio + duracao);
-    osc.connect(ganho); ganho.connect(ctx.destination);
-    osc.start(ctx.currentTime + inicio);
-    osc.stop(ctx.currentTime + inicio + duracao + .03);
-  }
-
-  function somSucesso(){
-    if(window.AtlasAudio?.scannerOK) return window.AtlasAudio.scannerOK();
-    tom(880,0,.09); tom(1175,.12,.11);
-  }
-
-  function somErro(){
-    if(window.AtlasAudio?.scannerErro) return window.AtlasAudio.scannerErro();
-    tom(260,0,.20,.30); tom(180,.24,.28,.32);
-  }
-
-  function somItem(){
-    if(window.AtlasAudio?.scannerOK) return window.AtlasAudio.scannerOK();
-    tom(660,0,.08); tom(880,.1,.08); tom(1320,.2,.14);
-  }
-
-  function somPedido(){
-    if(window.AtlasAudio?.concluido) return window.AtlasAudio.concluido();
-    tom(523,0,.12); tom(659,.14,.12); tom(784,.28,.12); tom(1047,.42,.25);
-  }
+  function somSucesso(){void motorAudio()?.scannerOK?.();}
+  function somErro(){void motorAudio()?.scannerErro?.();}
+  function somItem(){void motorAudio()?.scannerOK?.();}
+  function somPedido(){void motorAudio()?.concluido?.();}
 
   function toast(msg,tipo=""){
     garantirCss();

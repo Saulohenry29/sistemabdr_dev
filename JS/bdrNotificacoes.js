@@ -378,79 +378,11 @@
     }
   }
 
-  function usuarioInteragiu(event){
-    if(event && event.isTrusted === false) return false;
-    if(navigator.userActivation && !navigator.userActivation.hasBeenActive) return false;
-    return true;
+  function motorAudio(){
+    try{return window.AtlasAudio||((window.parent!==window)?window.parent.AtlasAudio:null);}catch(_){return null;}
   }
-
-  async function liberarAudio(event){
-    if(BDR_NOTIF.audioLiberado) return true;
-    if(!usuarioInteragiu(event)) return false;
-
-    try{
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if(!AudioCtx) return false;
-
-      if(!BDR_NOTIF.audioCtx) BDR_NOTIF.audioCtx = new AudioCtx();
-      if(BDR_NOTIF.audioCtx.state === 'suspended') await BDR_NOTIF.audioCtx.resume();
-
-      if(BDR_NOTIF.audioCtx.state === 'running'){
-        BDR_NOTIF.audioLiberado = true;
-        return true;
-      }
-    }catch(e){}
-
-    return false;
-  }
-
-  function registrarLiberacaoAudio(){
-    ['click','pointerdown','touchstart','keydown'].forEach(evt => {
-      document.addEventListener(evt, liberarAudio, { passive:true });
-    });
-  }
-
-  function tocarSom(chaveNotificacao){
-    /*
-     * Som oficial centralizado no Atlas Audio Engine.
-     * Mantém o bip antigo apenas como reserva caso o módulo
-     * atlasAudio.js ainda não esteja carregado.
-     */
-    if(window.AtlasAudio && typeof window.AtlasAudio.notificacao === 'function'){
-      /*
-       * A proteção contra repetição já acontece neste arquivo pelo ID.
-       * Mantemos a chamada sem parâmetros para compatibilidade total
-       * com a versão atual do Atlas Audio Engine.
-       */
-      window.AtlasAudio.notificacao();
-      return;
-    }
-
-    if(!BDR_NOTIF.audioLiberado) return;
-    if(!BDR_NOTIF.audioCtx || BDR_NOTIF.audioCtx.state !== 'running') return;
-
-    try{
-      const ctx = BDR_NOTIF.audioCtx;
-      const inicio = ctx.currentTime + 0.02;
-
-      [0,0.34,0.68].forEach((deslocamento, indice) => {
-        const agora = inicio + deslocamento;
-        const ganho = ctx.createGain();
-        ganho.gain.setValueAtTime(0.0001, agora);
-        ganho.gain.exponentialRampToValueAtTime(0.34, agora + 0.018);
-        ganho.gain.exponentialRampToValueAtTime(0.0001, agora + 0.25);
-        ganho.connect(ctx.destination);
-
-        const osc = ctx.createOscillator();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(indice === 2 ? 1320 : 880, agora);
-        osc.frequency.exponentialRampToValueAtTime(indice === 2 ? 1760 : 1240, agora + 0.16);
-        osc.connect(ganho);
-        osc.start(agora);
-        osc.stop(agora + 0.26);
-      });
-    }catch(e){}
-  }
+  function registrarLiberacaoAudio(){ /* Central AtlasAudio controla a interação real. */ }
+  function tocarSom(){void motorAudio()?.notificacao?.();}
 
   function vibrar(){
     try{
@@ -559,7 +491,7 @@
     const perms=String(u?.permissoes || '').split(',').map(x=>x.trim().toUpperCase());
     if(perms.includes('NOTIF_MODO_SILENCIOSO')) return 'SILENCIOSO';
     if(perms.includes('NOTIF_MODO_VISUAL')) return 'VISUAL';
-    return 'SOM';
+    return motorAudio()?.permitido?.('notificacao')===true?'SOM':'VISUAL';
   }
 
   function avisarNovaNotificacao(notificacao){

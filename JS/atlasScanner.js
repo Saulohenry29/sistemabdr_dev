@@ -61,8 +61,8 @@
     const el=$('asAviso');el.textContent=mensagem;el.className='as-aviso'+(tipo==='erro'?' erro':tipo==='sucesso'?' sucesso':'');
   }
   function sinal(ok){
-    // Som SOMENTE após uma leitura; não tocar na inicialização do PWA.
-    try{const a=new Audio(ok?'./assets/audio/scanner-ok.mp3':'./assets/audio/scanner-erro.mp3');a.volume=.22;a.play().catch(()=>{});}catch(_){ }
+    // A central respeita a preferência individual do operador.
+    try{const motor=window.AtlasAudio||((window.parent!==window)?window.parent.AtlasAudio:null);void(ok?motor?.scannerOK?.():motor?.scannerErro?.());}catch(_){ }
     if(ok&&navigator.vibrate)try{navigator.vibrate(45);}catch(_){ }
   }
   function codigoPat(valor){
