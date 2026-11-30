@@ -213,7 +213,8 @@
       if(typeof global.verificarLogin==='function' && !global.verificarLogin())return;
 
       await carregarScript('./JS/expedicao/expedicaoImagens.js');
-      await carregarScript('./JS/expedicao/expedicaoCore.js?v=20261126-sessao-central');
+      await carregarScript('./JS/componentes/atlasGaleria.js?v=20261130-galeria');
+      await carregarScript('./JS/expedicao/expedicaoCore.js?v=20261130-galeria');
 
       instalarAbaLazy();
       instalarAcoesLazy();

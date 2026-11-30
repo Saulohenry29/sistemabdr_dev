@@ -658,7 +658,7 @@ function renderizarTabelaPaginaRelatorio(){
       <tr>
         <td class="relatorio-numero-linha">${indiceInicial + indicePagina + 1}</td>
         <td>${identificacaoInteligenteRelatorio(p)}</td>
-        <td>${p.nome_bem || "-"}</td>
+        <td>${p.nome_bem || "-"} <span data-atlas-galeria-id="${Number(p.id)}"></span></td>
         <td>${tipoExibicao}</td>
         <td><span class="status ${statusPatrimonioRelatorio(p)}">${statusPatrimonioRelatorio(p).replaceAll("_", " ")}</span></td>
         <td class="coluna-obra-relatorio">${obraObj ? `${obraObj.codigo_obra || obraObj.codigo_sienge || "-"} - ${obraObj.nome || "-"}` : (p.localizacao || "-")}</td>
@@ -670,6 +670,13 @@ function renderizarTabelaPaginaRelatorio(){
         <td>${p.usuario_cadastro || p.cadastrado_por || "-"}</td>
       </tr>`;
   });
+  if(window.AtlasGaleria){
+    const itensPorId=new Map(itensPagina.map(p=>[String(p.id),p]));
+    corpo.querySelectorAll("[data-atlas-galeria-id]").forEach(el=>{
+      const p=itensPorId.get(el.dataset.atlasGaleriaId);
+      if(p)el.append(window.AtlasGaleria.botao(p,{compacto:true}));
+    });
+  }
   atualizarPaginacaoRelatorio();
 }
 // Busca original e seleção avançada usam a mesma normalização.

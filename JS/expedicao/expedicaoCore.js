@@ -1815,6 +1815,7 @@ function abrirDetalhe(origem,id){
     </div>`;
 
   document.getElementById("modalDetalhe").classList.add("ativo");
+  window.AtlasGaleria?.montarExpedicao(document.querySelector("#modalConteudo .modal-img"),i,fotoItem(i));
 }
 function fecharModalDetalhe(){ document.getElementById("modalDetalhe").classList.remove("ativo"); }
 

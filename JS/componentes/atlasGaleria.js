@@ -1,0 +1,148 @@
+/* Atlas — galeria visual compartilhada. Carregamento sob demanda, sem gravação. */
+(function(global){
+  'use strict';
+  if(global.AtlasGaleria?.__loaded)return;
+  const base='https://arquivos.sathtech.com.br/files/';
+  const refs=new Map();
+  let refsPromise=null,dialog=null,estado=null,serial=0;
+  const normalizar=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  function chave(p){const m=normalizar(p?.marca),md=normalizar(p?.modelo);return m&&md?m+'|||'+md:'';}
+  function url(v){
+    const x=String(v||'').trim();if(!x)return '';
+    try{const u=new URL(x.startsWith('/')?x.replace(/^\/+/, ''):x,base);return u.protocol==='https:'||u.protocol==='http:'?u.href:'';}catch(_){return '';}
+  }
+  function banco(){try{return global.client||global.supabaseClient||global.parent?.client||global.parent?.supabaseClient||null;}catch(_){return global.client||global.supabaseClient||null;}}
+  async function referencias(){
+    if(refsPromise)return refsPromise;
+    refsPromise=(async()=>{
+      const db=banco();if(!db)throw Error('Consulta de referência indisponível.');
+      // O catálogo é pequeno hoje; paginação evita o limite do PostgREST.
+      const mapa=new Map();
+      for(let inicio=0;;inicio+=500){
+        const {data,error}=await db.from('atlas_imagens_referencia').select('id,marca,modelo,foto_url').eq('ativo',true).order('id',{ascending:true}).range(inicio,inicio+499);
+        if(error)throw error;
+        for(const r of data||[]){const k=chave(r);if(k)mapa.set(k,r.foto_url);}
+        if((data||[]).length<500)break;
+      }
+      mapa.forEach((v,k)=>refs.set(k,v));return refs;
+    })().catch(e=>{refsPromise=null;throw e;});
+    return refsPromise;
+  }
+  function imagens(item,referencia=''){
+    const lista=[],vistos=new Set();
+    function adicionar(fonte,tipo){const u=url(fonte);if(u&&!vistos.has(u)){vistos.add(u);lista.push({url:u,tipo});}}
+    adicionar(item?.imagem_referencia?.foto_url||item?.foto_referencia_url||refs.get(chave(item))||referencia,'Imagem de referência');
+    adicionar(item?.foto_url,'Imagem cadastrada no item');
+    adicionar(item?.imagem_url,'Imagem cadastrada no item');
+    return lista;
+  }
+  function css(){
+    if(document.getElementById('atlasGaleriaCss'))return;
+    const st=document.createElement('style');st.id='atlasGaleriaCss';st.textContent=`
+      .atlas-gal-trigger{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #d5dce6;background:#fff;color:#334155;padding:7px 11px;border-radius:9px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+      .atlas-gal-trigger:hover{border-color:#a4161a;color:#a4161a}.atlas-gal-trigger svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+      .atlas-gal-report{padding:4px 6px;vertical-align:middle;margin-left:5px}
+      .atlas-gal-preview{border:0;background:transparent;padding:0;cursor:zoom-in;width:100%;height:100%;position:relative;color:inherit}
+      .atlas-gal-preview img{width:100%;height:100%;max-height:320px;object-fit:contain}
+      .atlas-gal-preview .atlas-gal-expand{position:absolute;bottom:8px;right:8px;background:rgba(255,255,255,.94);color:#334155;border:1px solid #e2e8f0;border-radius:8px;padding:7px;display:grid;place-items:center}
+      .atlas-gal-preview svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8}
+      .atlas-gal-pat{margin:0 0 10px;display:flex;gap:10px;align-items:center}
+      #atlasGaleriaDialog{padding:0;border:1px solid #e2e8f0;border-left:4px solid #a4161a;border-radius:15px;background:#fff;color:#172033;width:min(920px,calc(100vw - 20px));max-height:92vh;max-height:92dvh;overflow:auto;margin:auto;box-shadow:0 24px 80px #0005;font-family:inherit;box-sizing:border-box}
+      #atlasGaleriaDialog::backdrop{background:rgba(15,23,42,.74)}
+      #atlasGaleriaDialog button{font:inherit;cursor:pointer}
+      #atlasGaleriaDialog .ag-head{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #e2e8f0;background:#fff}
+      #atlasGaleriaDialog .ag-title{font-size:16px;font-weight:900;color:#991b1b;margin:0;overflow-wrap:anywhere}
+      #atlasGaleriaDialog .ag-sub{font-size:12px;color:#64748b;margin-top:3px}
+      #atlasGaleriaDialog .ag-close{border:0;background:#f1f5f9;border-radius:8px;color:#475569;min-width:34px;height:34px;font-size:23px}
+      #atlasGaleriaDialog .ag-stage{position:relative;background:#f1f5f9;min-height:220px;height: min(56vh,520px);height:min(56dvh,520px);overflow:auto;display:grid;place-items:center;touch-action:pan-y}
+      #atlasGaleriaDialog .ag-image{display:block;max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;user-select:none;-webkit-user-drag:none}
+      #atlasGaleriaDialog .ag-stage.ag-zoom{display:block;touch-action:auto}
+      #atlasGaleriaDialog .ag-stage.ag-zoom .ag-image{max-width:none;max-height:none;cursor:zoom-out}
+      #atlasGaleriaDialog .ag-empty{font-size:13px;font-weight:700;color:#64748b;padding:20px;text-align:center}
+      #atlasGaleriaDialog .ag-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid #e2e8f0}
+      #atlasGaleriaDialog .ag-caption{font-size:13px;font-weight:800;color:#334155}
+      #atlasGaleriaDialog .ag-tools{display:flex;align-items:center;gap:5px}
+      #atlasGaleriaDialog .ag-tools button{min-width:34px;height:34px;background:#f8fafc;color:#334155;border:1px solid #dbe2ea;border-radius:8px;font-weight:900}
+      #atlasGaleriaDialog button:disabled{opacity:.4;cursor:default}
+      #atlasGaleriaDialog .ag-thumbs{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;background:#fff}
+      #atlasGaleriaDialog .ag-thumb{width:82px;height:64px;flex:none;border:1px solid #cbd5e1;border-radius:8px;background:#fff;padding:3px}
+      #atlasGaleriaDialog .ag-thumb[aria-current=true]{border:2px solid #a4161a}
+      #atlasGaleriaDialog .ag-thumb img{width:100%;height:100%;object-fit:contain}
+      #atlasGaleriaDialog .ag-note{padding:7px 14px;color:#64748b;font-size:11px}
+      @media(max-width:520px){#atlasGaleriaDialog .ag-head{padding:10px}#atlasGaleriaDialog .ag-stage{height:48dvh}#atlasGaleriaDialog .ag-bar{padding:8px}#atlasGaleriaDialog .ag-title{font-size:14px}}
+      @media print{.atlas-gal-trigger,.atlas-gal-pat,#atlasGaleriaDialog{display:none!important}}
+    `;document.head.appendChild(st);
+  }
+  const icone='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg>';
+  const ampliar='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>';
+  function botao(item,opts={}){
+    css();const b=document.createElement('button');b.type='button';b.className='atlas-gal-trigger'+(opts.compacto?' atlas-gal-report':'');
+    b.innerHTML=icone+(opts.compacto?'':'<span>Ver fotos</span>');
+    b.title='Visualizar imagens do patrimônio';b.setAttribute('aria-label',b.title);
+    b.addEventListener('click',e=>{e.stopPropagation();void abrir(item,opts);});return b;
+  }
+  function montarPatrimonio(host,item){
+    if(!host)return;css();host.replaceChildren();host.className='atlas-gal-pat';host.append(botao(item));
+    const v=imagens(item)[0];if(v){
+      const img=document.createElement('img');img.src=v.url;img.alt='Imagem cadastrada';img.style.cssText='width:64px;height:48px;object-fit:contain;border-radius:6px';img.loading='lazy';
+      img.addEventListener('error',()=>img.remove());host.prepend(img);
+    }
+  }
+  function montarExpedicao(host,item,referencia){
+    if(!host)return;css();const img=host.querySelector('img');
+    if(img){
+      const b=document.createElement('button');b.type='button';b.className='atlas-gal-preview';b.title='Clique para ampliar e ver fotos';b.setAttribute('aria-label',b.title);img.replaceWith(b);b.append(img);const ico=document.createElement('span');ico.className='atlas-gal-expand';ico.innerHTML=ampliar;b.append(ico);b.addEventListener('click',()=>void abrir(item,{referencia}));
+    }else{host.append(botao(item,{referencia}));}
+  }
+  function criarDialog(){
+    if(dialog)return dialog;css();
+    dialog=document.createElement('dialog');dialog.id='atlasGaleriaDialog';dialog.setAttribute('aria-labelledby','agTitulo');
+    dialog.innerHTML='<header class="ag-head"><div><h2 class="ag-title" id="agTitulo"></h2><div class="ag-sub"></div></div><button class="ag-close" type="button" aria-label="Fechar">×</button></header><div class="ag-stage"><img class="ag-image" alt="" hidden><div class="ag-empty">Carregando imagens…</div></div><div class="ag-bar"><span class="ag-caption"></span><div class="ag-tools"><button type="button" data-ag="prev" aria-label="Foto anterior">‹</button><span class="ag-index"></span><button type="button" data-ag="next" aria-label="Próxima foto">›</button><button type="button" data-ag="minus" aria-label="Reduzir zoom">−</button><button type="button" data-ag="plus" aria-label="Aumentar zoom">+</button><button type="button" data-ag="reset" aria-label="Restaurar zoom">1:1</button></div></div><div class="ag-thumbs"></div><div class="ag-note">Toque ou clique na imagem para ampliar. Use as setas ou deslize para navegar.</div>';
+    document.body.append(dialog);
+    const q=s=>dialog.querySelector(s);
+    q('.ag-close').onclick=()=>dialog.close();
+    dialog.addEventListener('close',()=>{serial++;estado=null;q('.ag-image').removeAttribute('src');q('.ag-thumbs').replaceChildren();});
+    dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+    q('[data-ag=prev]').onclick=()=>mudar(-1);q('[data-ag=next]').onclick=()=>mudar(1);
+    q('[data-ag=plus]').onclick=()=>zoom(estado?.zoom+0.5);q('[data-ag=minus]').onclick=()=>zoom(estado?.zoom-0.5);q('[data-ag=reset]').onclick=()=>zoom(1);
+    const img=q('.ag-image');img.onclick=()=>zoom(estado?.zoom>1?1:2);
+    img.onload=()=>{if(estado)zoom(estado.zoom);};
+    img.onerror=()=>{img.hidden=true;q('.ag-empty').hidden=false;q('.ag-empty').textContent='Imagem indisponível.';};
+    dialog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();mudar(e.key==='ArrowLeft'?-1:1);}});
+    const stage=q('.ag-stage');let toque=null;
+    stage.addEventListener('touchstart',e=>{toque=estado?.zoom===1&&e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;},{passive:true});
+    stage.addEventListener('touchend',e=>{if(!toque||!e.changedTouches.length)return;const x=e.changedTouches[0].clientX-toque.x,y=e.changedTouches[0].clientY-toque.y;toque=null;if(Math.abs(x)>55&&Math.abs(x)>Math.abs(y)*1.5)mudar(x<0?1:-1);},{passive:true});
+    return dialog;
+  }
+  function zoom(n){
+    if(!estado)return;estado.zoom=Math.min(4,Math.max(1,Number(n)||1));const d=dialog,stage=d.querySelector('.ag-stage'),img=d.querySelector('.ag-image');
+    stage.classList.toggle('ag-zoom',estado.zoom>1);
+    if(estado.zoom>1&&img.naturalWidth){const ajuste=Math.min(stage.clientWidth/img.naturalWidth,stage.clientHeight/img.naturalHeight,1);img.style.width=Math.round(img.naturalWidth*ajuste*estado.zoom)+'px';img.style.height='auto';}
+    else{img.style.width='';img.style.height='';stage.scrollLeft=0;stage.scrollTop=0;}
+    d.querySelector('[data-ag=minus]').disabled=estado.zoom<=1||!estado.lista.length;d.querySelector('[data-ag=plus]').disabled=estado.zoom>=4||!estado.lista.length;d.querySelector('[data-ag=reset]').disabled=estado.zoom===1||!estado.lista.length;
+  }
+  function mudar(delta){if(!estado)return;const n=estado.indice+delta;if(n<0||n>=estado.lista.length)return;estado.indice=n;render();}
+  function render(){
+    if(!estado||!dialog)return;const q=s=>dialog.querySelector(s),{lista,indice,carregando,erro}=estado,f=lista[indice],img=q('.ag-image'),vazio=q('.ag-empty');
+    estado.zoom=1;zoom(1);
+    img.hidden=!f;vazio.hidden=!!f;vazio.textContent=carregando?'Carregando imagens…':erro?'Não foi possível consultar as referências.':'Nenhuma imagem cadastrada.';
+    if(f){img.alt=f.tipo+' — '+estado.nome;if(img.getAttribute('src')!==f.url)img.src=f.url;}else img.removeAttribute('src');
+    q('.ag-caption').textContent=f?.tipo||'Galeria de imagens';q('.ag-index').textContent=lista.length?(indice+1)+' / '+lista.length:'0 / 0';
+    q('[data-ag=prev]').disabled=indice<=0;q('[data-ag=next]').disabled=indice>=lista.length-1;
+    const thumbs=q('.ag-thumbs');thumbs.replaceChildren();lista.forEach((f,i)=>{const b=document.createElement('button');b.type='button';b.className='ag-thumb';b.setAttribute('aria-label',f.tipo+' '+(i+1));b.setAttribute('aria-current',String(i===indice));const t=document.createElement('img');t.src=f.url;t.alt=f.tipo;t.loading='lazy';b.append(t);b.onclick=()=>{estado.indice=i;render();};thumbs.append(b);});thumbs.hidden=lista.length<2;
+  }
+  async function abrir(item,opts={}){
+    if(!item)return;
+    const d=criarDialog(),token=++serial;
+    const nome=String(item.nome_bem||item.nome||item.descricao||'Patrimônio');
+    estado={nome,lista:imagens(item,opts.referencia),indice:0,zoom:1,carregando:!!chave(item),erro:false};
+    d.querySelector('#agTitulo').textContent=nome;
+    d.querySelector('.ag-sub').textContent=[item.codigo_qr||item.codigo,item.marca,item.modelo].filter(Boolean).join(' • ');
+    render();if(!d.open)d.showModal();
+    if(!chave(item))return;
+    try{if(!item.imagem_referencia?.foto_url&&!item.foto_referencia_url)await referencias();if(token!==serial||!estado)return;const atual=estado.lista[estado.indice]?.url;estado.lista=imagens(item,opts.referencia);estado.indice=Math.max(0,estado.lista.findIndex(f=>f.url===atual));}
+    catch(_){if(token!==serial||!estado)return;estado.erro=true;}
+    if(token===serial&&estado){estado.carregando=false;render();}
+  }
+  global.AtlasGaleria={__loaded:true,abrir,botao,montarPatrimonio,montarExpedicao,imagens};
+})(window);
