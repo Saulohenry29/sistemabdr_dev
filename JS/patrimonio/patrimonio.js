@@ -977,7 +977,7 @@ async function atlasRecarregarDestinosTransferencia(){
   return atlasDestinosEstado==="pronto";
 }
 
-function atlasSincronizarDestinoTransferencia(){
+function atlasSincronizarDestinoTransferencia(reiniciar=false){
   const select = document.getElementById("novaObraSelect");
   if(!select) return;
   if(!atlasDestinoUI){
@@ -1035,7 +1035,7 @@ function atlasSincronizarDestinoTransferencia(){
     };
     const posicionar = () => {
       if(!atlasDestinoUI.aberto) return;
-      if(window.matchMedia('(max-width: 900px)').matches){
+      if(window.matchMedia('(max-width: 900px), (pointer: coarse)').matches){
         if(lista.previousElementSibling!==campo)campo.insertAdjacentElement('afterend',lista);
         lista.style.cssText='';
         return;
@@ -1123,21 +1123,23 @@ function atlasSincronizarDestinoTransferencia(){
       renderizar();
     });
     document.addEventListener("pointerdown", e => {
-      if(!campo.contains(e.target) && !lista.contains(e.target)) fechar();
+      if(atlasDestinoUI.aberto && !campo.contains(e.target) && !lista.contains(e.target)) fechar();
     });
     window.addEventListener("resize",posicionar);
     window.addEventListener("scroll",posicionar,true);
+    window.visualViewport?.addEventListener("resize",posicionar);
     select.addEventListener("change",() => {if(select.value)fechar();else sincronizar();});
     atlasDestinoUI.sincronizar = sincronizar;
     atlasDestinoUI.fechar = fechar;
     atlasDestinoUI.renderizar = renderizar;
   }
   const ui = atlasDestinoUI;
-  ui.fechar();
   ui.campo.hidden = select.style.display==="none" || select.disabled;
   ui.busca.disabled = select.disabled;
   ui.seta.disabled = select.disabled;
-  ui.sincronizar();
+  if(reiniciar || ui.campo.hidden){ui.fechar();}
+  else if(!ui.aberto || select.value){ui.fechar();}
+  else ui.renderizar(false);
   select.classList.add("atlas-destino-select-original");
 }
 
@@ -3523,7 +3525,7 @@ async function abrirModal(id){
 
   document.getElementById("observacaoMov").value = "";
   document.getElementById("novaObraSelect").value = "";
-  atlasSincronizarDestinoTransferencia();
+  atlasSincronizarDestinoTransferencia(true);
 
   aplicarPermissoesTela();
 
