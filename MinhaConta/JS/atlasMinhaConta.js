@@ -17,7 +17,7 @@
   function obraIds(u){const ids=[],p=Number(u?.obra_id);if(Number.isFinite(p)&&p>0)ids.push(p);let a=u?.obras_liberadas;if(typeof a==="string")a=a.split(/[,;|]/);if(!Array.isArray(a))a=a?[a]:[];a.map(x=>Number(String(x??"").trim())).filter(x=>Number.isFinite(x)&&x>0).forEach(x=>ids.push(x));return[...new Set(ids)]}
   function nomeObra(id){const o=obras.find(x=>String(x.id)===String(id));return o?`${o.codigo_obra||""}${o.codigo_obra?" - ":""}${o.nome||"Obra"}`:`Obra ${id}`}
   function mensagem(t,erro=false){const el=$("#accountMessage");if(!el)return;el.textContent=t;el.classList.toggle("error",erro);el.hidden=false;clearTimeout(mensagem.timer);mensagem.timer=setTimeout(()=>el.hidden=true,3200)}
-  async function carregarUsuarioAtual(){const local=usuarioLocal();if(!local?.id){parent.location.replace("../login.html");return false}usuario=local;if(db()&&navigator.onLine){const {data,error}=await db().from("usuarios_sistema").select("id,nome,usuario,email,perfil,perfil_rapido,empresa_id,obra_id,obras_liberadas,permissoes,ativo,ultimo_acesso,foto_url").eq("id",local.id).maybeSingle();if(!error&&data){usuario={...local,...data};setUsuarioLocal(usuario)}}permissoesOriginais=new Set(listaPermissoes(usuario.permissoes));return true}
+  async function carregarUsuarioAtual(){const local=usuarioLocal();if(!local?.id){parent.location.replace("../login.html");return false}usuario=local;if(db()&&navigator.onLine){const {data,error}=await db().from("usuarios_sistema").select("id,nome,usuario,email,perfil,perfil_rapido,empresa_id,obra_id,obras_liberadas,permissoes,ativo,foto_url").eq("id",local.id).maybeSingle();if(!error&&data){usuario={...local,...data};setUsuarioLocal(usuario)}}permissoesOriginais=new Set(listaPermissoes(usuario.permissoes));return true}
   async function carregarObras(){if(!db()||!navigator.onLine)return;const {data,error}=await db().from("obras").select("id,codigo_obra,nome").order("codigo_obra",{ascending:true});if(!error)obras=data||[]}
   function renderAvatar(){const box=$("#accountAvatar"),url=avatarUrl(usuario?.foto_url);box.innerHTML="";if(url){const img=document.createElement("img");img.src=url;img.alt="Foto do perfil";img.referrerPolicy="no-referrer";img.onerror=()=>{box.innerHTML=`<span>${esc(iniciais(usuario?.nome))}</span>`};box.appendChild(img)}else box.innerHTML=`<span>${esc(iniciais(usuario?.nome))}</span>`}
   function renderDados(){const nome=usuario?.nome||usuario?.usuario||"Usuário";$("#accountName").textContent=nome;$("#accountLogin").textContent=usuario?.usuario?`@${usuario.usuario}`:"Conta Atlas";$("#accountStatus").textContent=usuario?.ativo===false?"INATIVO":"ATIVO";$("#profileEmail").textContent=usuario?.email||"-";$("#profileRole").textContent=usuario?.perfil||"-";$("#fieldNome").textContent=nome;$("#fieldUsuario").textContent=usuario?.usuario||"-";$("#fieldEmail").textContent=usuario?.email||"-";$("#fieldPerfil").textContent=usuario?.perfil||"-";$("#fieldObra").textContent=usuario?.obra_id?nomeObra(usuario.obra_id):"Nenhuma obra principal";renderAvatar()}
@@ -26,10 +26,10 @@
   // Áudio opcional por conta neste navegador, separado das permissões.
   function renderAudio(){
     const p=global.AtlasAudio?.preferencias?.()||{};
-    $('[data-audio-pref]').forEach(el=>el.checked=p[el.dataset.audioPref]===true);
+    $$('[data-audio-pref]').forEach(el=>el.checked=p[el.dataset.audioPref]===true);
   }
   function salvarAudio(){
-    const p={};$('[data-audio-pref]').forEach(el=>p[el.dataset.audioPref]=el.checked);
+    const p={};$$('[data-audio-pref]').forEach(el=>p[el.dataset.audioPref]=el.checked);
     if(global.AtlasAudio?.salvarPreferencias?.(p)!==true){mensagem("Não foi possível salvar as preferências de áudio.",true);return;}
     $("#audioSaveInfo").textContent="Preferências salvas neste navegador.";
     mensagem("Preferências de áudio salvas.");
@@ -298,7 +298,7 @@
     $("#btnSalvarAvatar")?.addEventListener("click",async()=>{try{await enviarAvatar(await gerarAvatarRecortado())}catch(e){mensagem(e?.message||"Não foi possível preparar a foto.",true)}});
     global.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#avatarEditor")?.hidden)fecharEditorAvatar()});
     $("#btnSalvarAudio")?.addEventListener("click",salvarAudio);
-    $('[data-audio-pref]').forEach(el=>el.addEventListener("change",()=>{$("#audioSaveInfo").textContent="Preferências ainda não salvas.";}));
+    $$('[data-audio-pref]').forEach(el=>el.addEventListener("change",()=>{$("#audioSaveInfo").textContent="Preferências ainda não salvas.";}));
     $("#btnTrocarSenha")?.addEventListener("click",()=>parent.location.href="../alterar-senha.html");$("#btnSalvarPreferencias")?.addEventListener("click",salvarPreferencias);$$(`input[name="accountPrinter"]`).forEach(r=>r.addEventListener("change",()=>{$("#printerSaveInfo").textContent="Preferência ainda não salva.";atualizarDetalhesImpressora()}));$("#btnConnectPrinter")?.addEventListener("click",conectarImpressora);$("#btnConnectPrinterAlternative")?.addEventListener("click",conectarImpressoraAlternativa);$("#btnDisconnectPrinter")?.addEventListener("click",desconectarImpressora);$("#btnSavePrinter")?.addEventListener("click",salvarImpressora);$("#btnToggleWorks")?.addEventListener("click",()=>{const c=$("#worksContent"),b=$("#btnToggleWorks");c.hidden=!c.hidden;b.classList.toggle("open",!c.hidden)});$("#worksSearch")?.addEventListener("input",e=>renderObras(e.target.value));global.addEventListener("beforeunload",e=>{if(alterado){e.preventDefault();e.returnValue=""}})
   }
   async function iniciar(){if(!await carregarUsuarioAtual())return;await carregarObras();renderDados();renderNotificacoes();renderAudio();renderImpressora();renderObras();eventos()}
