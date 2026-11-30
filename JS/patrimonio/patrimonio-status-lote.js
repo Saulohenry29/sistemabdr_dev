@@ -2,8 +2,8 @@
 (function(){
   "use strict";
   let filtrados=[], ocupado=false, modal=null, selecao=null;
-  const statusPermitidos=new Set(["ESTOQUE","EM_USO"]);
-  const rotulo=s=>s==="ESTOQUE"?"Em estoque":"Em uso";
+  const statusPermitidos=new Set(["ESTOQUE","EM_USO","MANUTENCAO"]);
+  const rotulo=s=>({ESTOQUE:"Em estoque",EM_USO:"Em uso",MANUTENCAO:"Manutenção",MISTO:"Status variados"})[s]||s;
   const permitido=()=>usuarioTemPermissao("PATRIMONIO_MOVIMENTAR");
   const apto=p=>p && p.ativo===true && statusPermitidos.has(p.status) &&
     !p.__offline_pendente && !p.__atlas_remessa && p.id && p.obra_id && p.codigo_qr;
@@ -72,7 +72,7 @@
     modal.innerHTML='<header class="asl-head"><span class="asl-icon" aria-hidden="true">⇄</span><div class="asl-head-text"><h2 id="atlasStatusLoteTitulo">Alterar status em lote</h2><div class="asl-sub" id="atlasStatusLoteResumo"></div></div><button type="button" class="asl-close" id="atlasStatusLoteFechar" aria-label="Fechar">×</button></header>'+
       '<div class="asl-body"><div class="asl-summary"><div><strong id="atlasStatusLoteQtd" class="asl-count">0</strong><span class="asl-count-label">Patrimônios selecionados</span></div><div class="asl-route"><span class="asl-pill" id="atlasStatusLoteOrigemVisual"></span><span aria-hidden="true">→</span><span class="asl-pill" id="atlasStatusLoteDestinoVisual"></span></div></div>'+
       '<details class="asl-items"><summary>Conferir patrimônios selecionados</summary><ul id="atlasStatusLoteGrupos" class="asl-groups"></ul></details>'+
-      '<div class="asl-field"><label for="atlasStatusLoteDestino">Novo status</label><select id="atlasStatusLoteDestino"><option value="EM_USO">Em uso</option><option value="ESTOQUE">Em estoque</option></select></div>'+
+      '<div class="asl-field"><label for="atlasStatusLoteDestino">Novo status</label><select id="atlasStatusLoteDestino"><option value="EM_USO">Em uso</option><option value="ESTOQUE">Em estoque</option><option value="MANUTENCAO">Manutenção</option></select><span class="asl-help" id="atlasStatusLoteInfo">Somente o status será alterado; nenhuma remessa ou ordem de serviço será criada.</span></div>'+
       '<div class="asl-field"><label for="atlasStatusLoteMotivo">Justificativa *</label><textarea id="atlasStatusLoteMotivo" maxlength="500" rows="3" placeholder="Ex.: patrimônios disponibilizados para utilização na obra."></textarea><span class="asl-help">A justificativa será registrada no histórico de cada patrimônio.</span></div>'+
       '<div id="atlasStatusLoteErro" class="asl-error" role="alert"></div></div>'+
       '<footer class="asl-footer"><button type="button" class="asl-cancel" id="atlasStatusLoteCancelar">Cancelar</button><button type="button" class="asl-confirm" id="atlasStatusLoteConfirmar">Confirmar alteração</button></footer>';
@@ -91,6 +91,12 @@
     const visual=el("atlasStatusLoteDestinoVisual");
     visual.dataset.status=destino;
     visual.textContent=rotulo(destino);
+    if(!selecao)return;
+    const qtd=selecao.itens.filter(i=>i.status!==destino).length;
+    const iguais=selecao.itens.length-qtd;
+    el("atlasStatusLoteConfirmar").textContent="Confirmar alteração ("+qtd+")";
+    el("atlasStatusLoteConfirmar").disabled=qtd===0||ocupado;
+    el("atlasStatusLoteInfo").textContent=(iguais?iguais+" já estão neste status e serão mantidos. ":"")+"Somente o status será alterado; nenhuma remessa ou ordem de serviço será criada."+(destino==="MANUTENCAO"?" Para abrir uma ordem de manutenção, use a ação Manutenção.":"");
   }
 
   function abrir(){
@@ -99,13 +105,12 @@
     const itens=bdrPatrimoniosSelecionadosAtuais();
     if(!itens.length||itens.length!==bdrEtiquetasSelecionadas.size)return aviso("Seleção desatualizada. Cancele e selecione novamente.");
     if(itens.length>1000)return aviso("Selecione até 1.000 patrimônios por operação.");
-    if(itens.some(p=>!apto(p)))return aviso("Selecione somente patrimônios ativos em estoque ou em uso, sem remessa ou sincronização pendente.");
+    if(itens.some(p=>!apto(p)))return aviso("Selecione somente patrimônios ativos em estoque, em uso ou manutenção, sem remessa ou sincronização pendente.");
     if(new Set(itens.map(p=>String(p.obra_id))).size!==1)return aviso("Selecione patrimônios de uma única obra.");
-    if(new Set(itens.map(p=>p.status)).size!==1)return aviso("Selecione patrimônios com o mesmo status atual.");
     const obraId=String(itens[0].obra_id);
     if(!usuarioPodeVerTodasObras()&&!idsObrasAtuacaoUsuarioBDR().includes(obraId))return aviso("Você não tem acesso a essa obra.");
-    const origem=itens[0].status;
-    selecao={obraId,origem,ids:itens.map(p=>String(p.id)),codigos:itens.map(p=>String(p.codigo_qr))};
+    const origem=new Set(itens.map(p=>p.status)).size===1?itens[0].status:"MISTO";
+    selecao={obraId,origem,itens:itens.map(p=>({id:String(p.id),status:p.status})),ids:itens.map(p=>String(p.id)),codigos:itens.map(p=>String(p.codigo_qr))};
     criarModal();
     const obra=obras.find(o=>String(o.id)===obraId);
     el("atlasStatusLoteResumo").textContent=obra?(obra.codigo_obra+" - "+obra.nome):"Obra "+obraId;
@@ -130,7 +135,7 @@
     el("atlasStatusLoteMotivo").value="";
     el("atlasStatusLoteErro").textContent="";
     el("atlasStatusLoteTitulo").textContent=itens.length===1?"Alterar status":"Alterar status em lote";
-    el("atlasStatusLoteConfirmar").textContent="Confirmar alteração ("+itens.length+")";
+    modal.scrollTop=0;
     if(!modal.open)modal.showModal();
   }
 
@@ -181,36 +186,38 @@
     const novo=destino.value, justificativa=motivo.value.trim(), atual=selecao;
     erro.textContent="";
     if(!permitido()||patrimonioOffline()){erro.textContent="Sem permissão ou conexão. Nenhuma alteração realizada.";return;}
-    if(!statusPermitidos.has(novo)||novo===atual.origem||justificativa.length<5){erro.textContent="Escolha o novo status e informe uma justificativa com pelo menos 5 caracteres.";return;}
+    const mudancas=atual.itens.filter(i=>i.status!==novo);
+    if(!statusPermitidos.has(novo)||!mudancas.length||justificativa.length<5){erro.textContent="Escolha o novo status e informe uma justificativa com pelo menos 5 caracteres.";return;}
     ocupado=true;btn.disabled=cancelar.disabled=destino.disabled=motivo.disabled=el("atlasStatusLoteFechar").disabled=true;btn.textContent="Salvando...";atualizarBotoes();
     let gravado=false;
     try{
-      const {data,error}=await db().rpc("atlas_alterar_status_patrimonio_lote",{
-        p_ids:atual.ids,p_obra_id:atual.obraId,p_status_anterior:atual.origem,p_status_novo:novo,p_observacao:justificativa
+      const {data,error}=await db().rpc("atlas_classificar_status_patrimonio_lote",{
+        p_itens:atual.itens,p_obra_id:atual.obraId,p_status_novo:novo,p_observacao:justificativa
       });
       if(error)throw error;
-      if(Number(data)!==atual.ids.length)throw Error("Resposta inesperada. Recarregue e confira antes de repetir.");
+      if(Number(data)!==mudancas.length)throw Error("Resposta inesperada. Recarregue e confira antes de repetir.");
       gravado=true;
       // Atualiza a lista local antes de recarregar, inclusive se a conexão cair.
-      const ids=new Set(atual.ids);
+      const ids=new Set(mudancas.map(i=>i.id));
       patrimonios=patrimonios.map(p=>ids.has(String(p.id))?{...p,status:novo}:p);
       modal.close();
       bdrCancelarSelecaoEtiquetas();
       renderizarPatrimonios();
       await carregarPatrimonios();
-      atlasAvisoPatrimonio("Status atualizado",atual.ids.length+" patrimônio(s) alterado(s) para "+rotulo(novo)+".");
+      atlasAvisoPatrimonio("Status atualizado",mudancas.length+" patrimônio(s) alterado(s) para "+rotulo(novo)+".");
     }catch(e){
       if(gravado){aviso("Status salvo. Atualize a página para conferir a lista.");}
       else if(String(e?.message||"").includes("O lote contém patrimônio vinculado")){
         const mensagem="Alteração bloqueada. Nenhum patrimônio do lote foi alterado. Resolva os vínculos abertos ou desmarque os itens bloqueados.";
         erro.textContent=mensagem+" Consultando os vínculos...";
         try{
-          const detalhes=await detalharBloqueios(atual);
+          const mudar=new Set(mudancas.map(i=>i.id));
+          const detalhes=await detalharBloqueios({ids:atual.ids.filter(id=>mudar.has(id)),codigos:atual.codigos.filter((_,i)=>mudar.has(atual.ids[i]))});
           erro.textContent=mensagem+(detalhes.length?"\n\n"+detalhes.join("\n"):"\n\nNão foi possível identificar os vínculos na consulta. Confira a expedição, remessas e manutenção.");
         }catch(_){erro.textContent=mensagem+"\n\nNão foi possível consultar os detalhes dos vínculos.";}
       }else erro.textContent=(e?.message||"Não foi possível concluir.")+" Confira os status antes de tentar novamente.";
     }finally{
-      ocupado=false;btn.disabled=cancelar.disabled=destino.disabled=motivo.disabled=el("atlasStatusLoteFechar").disabled=false;btn.textContent="Confirmar alteração ("+atual.ids.length+")";atualizarBotoes();
+      ocupado=false;btn.disabled=cancelar.disabled=destino.disabled=motivo.disabled=el("atlasStatusLoteFechar").disabled=false;if(modal.open&&selecao)atualizarDestinoVisual();atualizarBotoes();
     }
   }
 
