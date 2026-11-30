@@ -525,27 +525,37 @@ html.atlas-embedded .bdr-main{
 
 
 <style id="atlasTransporteEtapaCss">
-#atlasRemessaTransporteModal{box-sizing:border-box}
-#atlasRemessaTransporteModal .atlas-remessa-modal{box-shadow:0 24px 70px rgba(15,23,42,.28);border-radius:18px;box-sizing:border-box;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}
-#atlasRemessaTransporteModal .atlas-remessa-head{flex:0 0 auto}
+#atlasRemessaTransporteModal,#atlasNovaRemessaModal{box-sizing:border-box}
+#atlasRemessaTransporteModal .atlas-remessa-modal{box-shadow:0 24px 70px rgba(15,23,42,.28);border-radius:18px;box-sizing:border-box;max-height:calc(100% - 8px);overflow-y:auto;overflow-x:hidden}
 #atlasRemessaTransporteModal .atlas-remessa-fechar{flex-shrink:0}
-#atlasRemessaTransporteModal .atlas-remessa-grid{padding:20px;gap:14px;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden}
+#atlasRemessaTransporteModal .atlas-remessa-grid{padding:16px;gap:14px}
 #atlasRemessaTransporteModal .atlas-remessa-grid>div{min-width:0}
 #atlasRemessaTransporteModal input{width:100%;box-sizing:border-box}
-#atlasRemessaTransporteModal .atlas-remessa-footer{gap:12px;flex:0 0 auto}
+#atlasRemessaTransporteModal .atlas-remessa-footer{gap:12px}
 #atlasRemessaTransporteModal .atlas-remessa-footer>span{min-width:0;overflow-wrap:anywhere}
-@media(max-width:760px){
-  #atlasRemessaTransporteModal .atlas-remessa-modal{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);padding:12px}
-  #atlasRemessaTransporteModal .atlas-remessa-grid{padding:8px 0;gap:10px}
-  #atlasRemessaTransporteModal input{font-size:16px}
-  #atlasRemessaTransporteModal .atlas-remessa-footer{flex-direction:column;align-items:stretch;gap:8px;margin-top:8px;padding-top:8px}
-  #atlasRemessaTransporteModal .atlas-remessa-acoes{display:flex;flex-direction:column-reverse;align-items:stretch;width:100%;gap:6px}
-  #atlasRemessaTransporteModal .atlas-remessa-acoes .atlas-remessa-btn{width:100%;min-height:44px;box-sizing:border-box;white-space:normal}
-}
-@media(max-height:360px){
-  #atlasRemessaTransporteModal .atlas-remessa-grid{flex:0 0 auto;overflow:visible}
+@media(max-width:900px){
+  #modalBg,#atlasRemessaTransporteModal,#atlasNovaRemessaModal{position:fixed!important;inset:0!important;box-sizing:border-box!important;padding:8px!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}
+  #modalBg>.modal,#atlasRemessaTransporteModal>.atlas-remessa-modal,#atlasNovaRemessaModal>.atlas-remessa-modal{box-sizing:border-box!important;width:100%!important;max-width:100%!important;max-height:100%!important;min-height:0!important;margin:0!important;padding:12px!important;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  #modalBg .modal-info{max-height:180px!important;overflow-y:auto!important}
+  #modalBg .acoes{padding-bottom:0!important;margin-top:10px!important}
+  #modalBg textarea,#modalBg input,#modalBg select,#atlasRemessaTransporteModal input,#atlasNovaRemessaModal input,#atlasNovaRemessaModal textarea,#atlasNovaRemessaModal select{font-size:16px!important;max-width:100%;box-sizing:border-box}
+  #modalBg #observacaoMov{min-height:56px!important}
+  #modalBg .atlas-destino-lista{position:static!important;width:100%!important;max-height:175px!important;margin:4px 0 8px;box-shadow:none;z-index:auto!important}
+  #modalBg .atlas-destino-opcao{min-height:44px;font-size:14px}
+  #modalBg .atlas-destino-seta{min-height:44px;min-width:44px}
+  #atlasRemessaTransporteModal .atlas-remessa-grid,#atlasNovaRemessaModal .atlas-remessa-grid{grid-template-columns:1fr;gap:9px;padding:4px 0}
+  #atlasRemessaTransporteModal .atlas-remessa-grid input,#atlasNovaRemessaModal .atlas-remessa-grid input{min-height:44px}
+  #atlasRemessaTransporteModal .atlas-remessa-head,#atlasNovaRemessaModal .atlas-remessa-head{margin-bottom:8px;padding-bottom:8px}
+  #atlasRemessaTransporteModal .atlas-remessa-footer,#atlasNovaRemessaModal .atlas-remessa-footer{flex-direction:column;align-items:stretch;gap:7px;margin-top:8px;padding-top:8px}
+  #atlasRemessaTransporteModal .atlas-remessa-acoes,#atlasNovaRemessaModal .atlas-remessa-acoes{display:flex;flex-direction:column-reverse;align-items:stretch;width:100%;gap:6px}
+  #atlasRemessaTransporteModal .atlas-remessa-acoes .atlas-remessa-btn,#atlasNovaRemessaModal .atlas-remessa-acoes .atlas-remessa-btn{width:100%;min-height:44px;box-sizing:border-box;white-space:normal}
+  #atlasNovaRemessaModal .atlas-remessa-lista-itens{max-height:120px}
+  #atlasNovaRemessaModal .atlas-remessa-grid textarea{min-height:52px}
 }
 </style>
+
+</main>
+</div>
 <div aria-hidden="true" class="atlas-remessa-modal-bg" id="atlasRemessaTransporteModal" onclick="if(event.target===this) AtlasPatrimonioRemessas.voltarTransporte()">
   <div class="atlas-remessa-modal" style="max-width:720px;width:min(720px,calc(100vw - 24px))">
     <div class="atlas-remessa-head"><div><h2>🚚 Preparar transporte</h2><p>Informe quem transportará os patrimônios antes de confirmar a remessa.</p></div><button type="button" class="atlas-remessa-fechar" onclick="AtlasPatrimonioRemessas.voltarTransporte()">✕</button></div>
@@ -577,8 +587,6 @@ html.atlas-embedded .bdr-main{
 <div class="atlas-remessa-footer"><span>A transferência será encaminhada para a Expedição. A obra só muda após o recebimento no destino.</span><div class="atlas-remessa-acoes"><button class="atlas-remessa-btn" onclick="AtlasPatrimonioRemessas.voltarSelecao()">← Voltar à seleção</button><button class="atlas-remessa-btn primary" id="atlasBtnEnviarRemessa" onclick="AtlasPatrimonioRemessas.prepararTransporte()">🚚 Preparar transporte</button></div></div>
 </div></div>
 
-</main>
-</div>
 <div class="modal-bg" id="modalBg">
 <div class="modal">
 <button class="fechar" onclick="fecharModal()">X</button>
@@ -785,8 +793,8 @@ html.atlas-embedded .bdr-main{
 <script src="./JS/patrimonio/patrimonio-etiquetas-lote.js?v=20260726-v1"></script>
 <script src="./JS/atlasGestorNotificacoes.js?v=20260728-patrimonio"></script>
 <script src="./JS/atlasWorkflow.js"></script>
-<script src="./JS/patrimonio/patrimonio.js?v=20261117-sequencia-pat-obra-fix03"></script>
-<script src="./JS/patrimonio/patrimonio-remessas.js?v=20261130-transporte-mobile"></script>
+<script src="./JS/patrimonio/patrimonio.js?v=20261130-mobile-transferencia"></script>
+<script src="./JS/patrimonio/patrimonio-remessas.js?v=20261130-mobile-transferencia"></script>
 <script src="./JS/patrimonio/patrimonio-etiqueta-individual.js?v=20260804-v1"></script>
 <script src="./JS/bdrUppercase.js"></script>
 <script src="./JS/patrimonio/patrimonio-permissoes.js?v=20260725-v1"></script>
