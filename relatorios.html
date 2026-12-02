@@ -24,7 +24,7 @@
 
 
 
-<link rel="stylesheet" href="./CSS/relatorios/relatorios.css?v=20261110-atividade-ficha02">
+<link rel="stylesheet" href="./CSS/relatorios/relatorios.css?v=20261201-responsabilidade02">
 <link rel="stylesheet" href="./CSS/componentes/atlasPaginacao.css?v=20261109-fix02">
 </head>
 
@@ -191,7 +191,7 @@
     <div class="atlas-mov-sienge-dialog-footer">
       <button type="button" class="atlas-mov-sienge-secondary" onclick="abrirModalSienge()" data-permissao="SIENGE_EXPORTAR"><i class="fa-solid fa-gears"></i> Códigos Sienge</button>
       <button type="button" class="atlas-mov-sienge-secondary" onclick="atlasMovFecharSienge()">Cancelar</button>
-      <button type="button" class="atlas-mov-sienge-primary" onclick="exportarSiengeCSV()" data-permissao="SIENGE_EXPORTAR"><i class="fa-solid fa-file-export"></i> Exportar CSV Sienge</button>
+      <button type="button" class="atlas-mov-sienge-primary" onclick="exportarSiengeCSV(true)" data-permissao="SIENGE_EXPORTAR"><i class="fa-solid fa-file-export"></i> Exportar CSV Sienge</button>
     </div>
   </section>
 </div>
@@ -200,7 +200,7 @@
   <div class="relatorio-doc-topo">
     <div>
       <div class="relatorio-doc-empresa">BDR CONSTRUART</div>
-      <div class="relatorio-doc-titulo">RELATÓRIO DE ATIVIDADES PATRIMONIAIS</div>
+      <div class="relatorio-doc-titulo" id="relatorioDocTitulo">RELATÓRIO DE ATIVIDADES PATRIMONIAIS</div>
     </div>
     <div class="relatorio-doc-data" id="relatorioDocEmissao"></div>
   </div>
@@ -214,7 +214,7 @@
     <div id="relatorioDocValorAtivoCampo" hidden><b>Valor patrimonial ativo:</b> <span id="relatorioDocValorAtivo">-</span></div>
   </div>
 
-  <div class="relatorio-doc-declaracao">
+  <div class="relatorio-doc-declaracao" id="relatorioDocDescricao">
     Relação dos patrimônios cadastrados no Atlas/BDR, contendo data, valor,
     identificação, usuário responsável e obra/setor de lançamento.
   </div>
@@ -276,7 +276,7 @@
 
     <!-- Assinatura completa: aparece somente no final do relatório conferido. -->
     <div id="relatorioConferenciaImpressao" class="relatorio-conferencia-impressao">
-      <div class="relatorio-conferencia-titulo">CONFERÊNCIA PATRIMONIAL</div>
+      <div class="relatorio-conferencia-titulo" id="relatorioTituloConferencia">CONFERÊNCIA PATRIMONIAL</div>
       <div class="relatorio-conferencia-codigo">
         <b>ID da Conferência:</b> <span id="relatorioAssinaturaCodigo">-</span>
       </div>
@@ -285,10 +285,16 @@
         <div><b>Data:</b> <span id="relatorioAssinaturaData">-</span></div>
         <div class="relatorio-conferencia-funcao"><b>Função:</b> <span id="relatorioAssinaturaFuncao">-</span></div>
       </div>
+      <p id="relatorioDeclaracaoResponsabilidade" class="relatorio-declaracao-responsabilidade" hidden></p>
+      <div id="relatorioEntregaDados" hidden class="relatorio-entrega-dados">
+        <div><b>Entrega registrada por:</b> <span id="relatorioEntreguePor">-</span></div>
+        <div id="relatorioObservacaoCampo" hidden><b>Observações:</b> <span id="relatorioObservacaoTermo"></span></div>
+      </div>
       <div class="relatorio-conferencia-assinatura">
         <img id="relatorioAssinaturaImagem" alt="Assinatura manuscrita do responsável">
         <div class="relatorio-conferencia-linha"></div>
         <div id="relatorioAssinaturaNomeFinal">-</div>
+        <div id="relatorioRecebedorLegenda" hidden>Responsável pelo recebimento</div>
       </div>
     </div>
   </div>
@@ -545,17 +551,22 @@ Importar Excel/CSV</h3>
   <div class="atlas-conf-modal">
     <div class="atlas-conf-modal-head">
       <div>
-        <h2>✍ Conferência de patrimônios</h2>
-        <p>O responsável confere a relação e assina diretamente na tela.</p>
+        <h2>✍ Termo de responsabilidade patrimonial</h2>
+        <p>Confira a relação da obra e entregue a tela ao responsável para assinar.</p>
       </div>
-      <button type="button" class="atlas-conf-fechar" onclick="fecharConferenciaPatrimonial()">×</button>
+      <button type="button" class="atlas-conf-fechar" onclick="fecharConferenciaPatrimonial()" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
     </div>
 
     <div class="atlas-conf-resumo">
       <div><span>Obra/setor</span><strong id="confObraNome">-</strong></div>
-      <div><span>Patrimônios conferidos</span><strong id="confQuantidade">0</strong></div>
+      <div><span>Patrimônios relacionados</span><strong id="confQuantidade">0</strong></div>
     </div>
 
+    <p id="confEscopo" class="atlas-conf-escopo"></p>
+    <details id="confRevisarLista" class="atlas-conf-revisao">
+      <summary>Ver relação completa que será assinada</summary>
+      <div class="atlas-conf-lista-scroll"><table><thead><tr><th>Nº</th><th>Identificação</th><th>Patrimônio</th><th>Status</th><th>Marca / modelo / série</th></tr></thead><tbody id="confListaPatrimonios"></tbody></table></div>
+    </details>
     <div class="atlas-conf-form">
       <label>Nome do responsável
         <input id="confResponsavelNome" type="text" autocomplete="name" placeholder="Nome completo">
@@ -563,8 +574,8 @@ Importar Excel/CSV</h3>
       <label>Cargo
         <input id="confResponsavelCargo" type="text" placeholder="Ex.: Almoxarife">
       </label>
-      <label class="atlas-conf-wide">Função na conferência
-        <input id="confResponsavelFuncao" type="text" placeholder="Ex.: Responsável pela conferência">
+      <label class="atlas-conf-wide">Função / responsabilidade
+        <input id="confResponsavelFuncao" type="text" placeholder="Ex.: Responsável pela guarda e controle patrimonial">
       </label>
       <label class="atlas-conf-wide">Observação opcional
         <textarea id="confObservacao" rows="2" placeholder="Alguma observação da conferência"></textarea>
@@ -572,7 +583,7 @@ Importar Excel/CSV</h3>
     </div>
 
     <div class="atlas-conf-texto">
-      Confirmo que conferi a relação de patrimônios apresentada para esta obra/setor na data indicada.
+      <label class="atlas-conf-aceite"><input type="checkbox" id="confAceiteResponsabilidade"><span id="confDeclaracao"></span></label>
     </div>
 
     <div class="atlas-conf-assinatura-box">
@@ -586,7 +597,7 @@ Importar Excel/CSV</h3>
 
     <div class="atlas-conf-acoes">
       <button type="button" class="atlas-conf-cancelar" onclick="fecharConferenciaPatrimonial()">Cancelar</button>
-      <button type="button" id="btnSalvarConferencia" class="atlas-conf-salvar" onclick="salvarConferenciaPatrimonial()">✓ Confirmar conferência</button>
+      <button type="button" id="btnSalvarConferencia" class="atlas-conf-salvar" onclick="salvarConferenciaPatrimonial()">✓ Confirmar assinatura</button>
     </div>
   </div>
 </div>
@@ -598,7 +609,7 @@ Importar Excel/CSV</h3>
         <h2>📚 Relatórios assinados</h2>
         <p>Conferências patrimoniais já registradas e salvas.</p>
       </div>
-      <button type="button" class="atlas-conf-fechar" onclick="fecharRelatoriosAssinados()">×</button>
+      <button type="button" class="atlas-conf-fechar" onclick="fecharRelatoriosAssinados()" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
     </div>
     <div id="listaRelatoriosAssinados" class="atlas-assinados-lista">
       <div class="atlas-assinados-carregando">Carregando relatórios assinados...</div>
@@ -607,8 +618,8 @@ Importar Excel/CSV</h3>
 </div>
 
 <script src="./JS/componentes/atlasPaginacao.js?v=20261109-fix02"></script>
-<script src="./JS/componentes/atlasGaleria.js?v=20261130-fotos-individuais"></script>
-<script src="./JS/relatorios/relatorios.js?v=20261130-galeria"></script>
+<script src="./JS/componentes/atlasGaleria.js?v=20261130-galeria"></script>
+<script src="./JS/relatorios/relatorios.js?v=20261201-responsabilidade02"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script src="./JS/sienge-insumos-fallback.js"></script>

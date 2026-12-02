@@ -718,7 +718,7 @@ button{padding:9px;border:none;border-radius:5px;cursor:pointer;background:#a416
 .atlas-conf-modal{width:min(760px,96vw);max-height:94vh;overflow:auto;background:#fff;border-radius:20px;border-left:5px solid #7c3aed;box-shadow:0 28px 80px rgba(15,23,42,.35)}
 .atlas-conf-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:15px 17px;border-bottom:1px solid #e5e7eb;background:linear-gradient(135deg,#fff,#faf5ff)}
 .atlas-conf-modal-head h2{margin:0;color:#5b21b6;font-size:19px}.atlas-conf-modal-head p{margin:4px 0 0;color:#64748b;font-size:12px}
-.atlas-conf-fechar{width:38px;height:38px;border:0;border-radius:12px;background:#f3e8ff;color:#6b21a8;font-size:24px;font-weight:900}
+.atlas-conf-fechar{display:grid!important;place-items:center!important;flex:0 0 38px;width:38px!important;height:38px!important;min-width:38px;min-height:38px;padding:0!important;line-height:1!important;border:0;border-radius:12px;background:#f3e8ff;color:#6b21a8;font-size:24px;font-weight:900}.atlas-conf-fechar svg{display:block;pointer-events:none;margin:0}.atlas-conf-fechar:focus-visible{outline:2px solid #7c3aed;outline-offset:2px}
 .atlas-conf-resumo{display:grid;grid-template-columns:1.4fr .6fr;gap:10px;padding:14px 17px 4px}
 .atlas-conf-resumo>div{padding:10px 12px;border:1px solid #e9d5ff;border-radius:12px;background:#faf5ff}
 .atlas-conf-resumo span{display:block;color:#64748b;font-size:10px;font-weight:800;text-transform:uppercase}
@@ -728,6 +728,18 @@ button{padding:9px;border:none;border-radius:5px;cursor:pointer;background:#a416
 .atlas-conf-form input,.atlas-conf-form textarea{width:100%;margin-top:5px;border:1px solid #d8b4fe!important;border-radius:11px!important;background:#fff!important;color:#172033!important;font-size:14px!important;font-weight:400!important}
 .atlas-conf-form input{min-height:42px}.atlas-conf-wide{grid-column:1/-1}
 .atlas-conf-texto{margin:0 17px 12px;padding:9px 11px;border-left:4px solid #7c3aed;border-radius:10px;background:#faf5ff;color:#4c1d95;font-size:12px;line-height:1.45}
+/* Conferência integrada: revisão da lista congelada e aceite explícito. */
+.atlas-conf-escopo{margin:8px 17px;color:#475569;font-size:13px;line-height:1.4}
+.atlas-conf-revisao{margin:8px 17px 0;border:1px solid #ddd6fe;border-radius:10px;overflow:hidden;background:#fff}
+.atlas-conf-revisao summary{padding:10px 12px;color:#5b21b6;font-weight:700;font-size:13px;cursor:pointer}
+.atlas-conf-lista-scroll{max-height:240px;overflow:auto}
+.atlas-conf-lista-scroll table{width:100%;border-collapse:collapse;font-size:12px;color:#172033}
+.atlas-conf-lista-scroll th,.atlas-conf-lista-scroll td{padding:7px 9px;text-align:left;border-top:1px solid #e5e7eb;white-space:normal}
+.atlas-conf-lista-scroll th{background:#f8fafc;position:sticky;top:0}
+.atlas-conf-aceite{display:flex;align-items:flex-start;gap:9px;cursor:pointer;font-size:13px}
+.atlas-conf-aceite input[type=checkbox]{width:18px!important;height:18px!important;min-height:0!important;margin:1px 0 0!important;flex:0 0 18px;accent-color:#7c3aed}
+.relatorio-entrega-dados{font-size:9px;line-height:1.4;margin:2mm 0;overflow-wrap:anywhere}.relatorio-entrega-dados>div{margin-bottom:1mm}#relatorioObservacaoTermo{white-space:pre-wrap}#relatorioRecebedorLegenda{font-size:8px;color:#475569;margin-top:2px}
+.relatorio-declaracao-responsabilidade{font-size:9px;line-height:1.35;color:#111827;margin:2mm 0}
 .atlas-conf-assinatura-box{margin:0 17px;padding:10px;border:1px solid #d8b4fe;border-radius:14px;background:#fafafa}
 .atlas-conf-assinatura-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
 .atlas-conf-assinatura-head strong{color:#334155;font-size:12px}.atlas-conf-assinatura-head button{border:0;border-radius:9px;padding:7px 10px;background:#ede9fe;color:#5b21b6;font-size:11px;font-weight:800}

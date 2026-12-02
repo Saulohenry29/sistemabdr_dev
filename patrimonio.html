@@ -80,6 +80,77 @@ html.atlas-embedded .bdr-main{
 <link href="./CSS/patrimonio-etiquetas-lote.css?v=20261114-b1auto02" rel="stylesheet"/>
 <link href="./CSS/patrimonio.css?v=20261130-historico-modal" rel="stylesheet"/>
 <link href="./CSS/patrimonio-remessas.css" rel="stylesheet"/>
+<style>
+/* Revisão de transferência: dimensões compactas sem zoom, uma linha por patrimônio. */
+#atlasNovaRemessaModal .atlas-remessa-modal{width:min(760px,calc(100vw - 32px))!important;max-width:760px!important;max-height:min(88dvh,850px);padding:12px!important;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;}
+#atlasNovaRemessaModal .atlas-remessa-head{align-items:center;gap:8px;padding-bottom:8px;margin-bottom:8px;}
+#atlasNovaRemessaModal .atlas-remessa-head h2{font-size:16px!important;line-height:1.2;margin:0;}
+#atlasNovaRemessaModal .atlas-remessa-head p{font-size:11px!important;line-height:1.35;margin:3px 0 0;}
+#atlasNovaRemessaModal .atlas-remessa-fechar{flex:0 0 30px;width:30px!important;height:30px!important;min-height:30px!important;padding:0!important;font-size:16px!important;line-height:1;display:grid;place-items:center;}
+#atlasNovaRemessaModal .atlas-remessa-grid{gap:8px;}
+#atlasNovaRemessaModal .atlas-remessa-grid>div{min-width:0;}
+#atlasNovaRemessaModal .atlas-remessa-grid label{font-size:11px!important;line-height:1.3;margin-bottom:3px;}
+#atlasNovaRemessaModal .atlas-remessa-grid input,#atlasNovaRemessaModal .atlas-remessa-grid select,#atlasNovaRemessaModal .atlas-remessa-grid textarea{font-family:inherit;font-size:13px!important;line-height:1.35;min-height:34px!important;padding:6px 9px!important;box-sizing:border-box;}
+#atlasNovaRemessaModal .atlas-remessa-grid input,#atlasNovaRemessaModal .atlas-remessa-grid select{height:34px!important;}
+#atlasNovaRemessaModal #atlasRemessaObs{height:48px!important;min-height:48px!important;resize:vertical;}
+#atlasNovaRemessaModal .atlas-remessa-itens-tools{display:flex!important;justify-content:space-between;flex-wrap:wrap;gap:5px;padding:7px 9px;}
+#atlasNovaRemessaModal .atlas-remessa-itens-tools strong,#atlasNovaRemessaModal .atlas-remessa-itens-tools span{font-size:11px!important;white-space:normal;overflow-wrap:normal;}
+#atlasNovaRemessaModal #atlasRemessaListaItens{display:block!important;grid-template-columns:none!important;max-height:208px;overflow:auto!important;overscroll-behavior:contain;padding:0!important;}
+#atlasNovaRemessaModal .atlas-transfer-tabela{display:block!important;min-width:590px;width:100%;box-sizing:border-box;padding:0!important;}
+#atlasNovaRemessaModal .atlas-transfer-cabecalho,#atlasNovaRemessaModal .atlas-transfer-linha{display:grid!important;grid-template-columns:18px 112px minmax(150px,1.25fr) minmax(125px,1fr) 76px!important;align-items:center;gap:7px;padding:6px 8px;min-height:32px;box-sizing:border-box;border-bottom:1px solid #e9edf2;}
+#atlasNovaRemessaModal .atlas-transfer-cabecalho{position:sticky;top:0;background:#f1f5f9;z-index:1;color:#475569;font-weight:750;font-size:11px;}
+#atlasNovaRemessaModal .atlas-transfer-linha:nth-child(odd){background:#f8fafc;}
+#atlasNovaRemessaModal .atlas-transfer-linha>*,#atlasNovaRemessaModal .atlas-transfer-cabecalho>*{min-width:0;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;word-break:normal!important;overflow-wrap:normal!important;font-size:11.5px!important;line-height:1.35;}
+#atlasNovaRemessaModal .atlas-transfer-codigo{color:#a01520;}
+#atlasNovaRemessaModal .atlas-transfer-check{color:#15803d;text-align:center;font-weight:800;}
+#atlasNovaRemessaModal .atlas-transfer-status{font-weight:700;color:#334155;}
+#atlasNovaRemessaModal .atlas-remessa-footer{position:sticky;bottom:-12px;background:white;z-index:3;flex-wrap:wrap;gap:8px;margin-top:8px;padding:8px 0 0;}
+#atlasNovaRemessaModal .atlas-remessa-footer>span{font-size:11px!important;line-height:1.35;flex:1 1 205px;}
+#atlasNovaRemessaModal .atlas-remessa-footer .atlas-remessa-btn{min-height:34px!important;padding:6px 9px!important;font-size:11px!important;line-height:1.25;}
+.atlas-transfer-picker[hidden],.atlas-transfer-picker-opcoes[hidden],.atlas-transfer-destino-confirmado[hidden]{display:none!important;}
+#modalBg .atlas-transfer-picker,#atlasNovaRemessaModal .atlas-transfer-picker{width:100%;min-width:0;box-sizing:border-box;}
+.atlas-transfer-picker-linha{display:flex;align-items:center;gap:4px;border:1px solid #cbd5e1;border-radius:8px;background:white;min-width:0;}
+#modalBg .atlas-transfer-picker-linha input,#atlasNovaRemessaModal .atlas-transfer-picker-linha input{flex:1;min-width:0;min-height:34px!important;height:34px!important;margin:0;border:0!important;background:transparent!important;padding:6px 9px!important;box-shadow:none!important;font-size:13px!important;font-family:inherit;}
+#modalBg .atlas-transfer-picker-linha button,#atlasNovaRemessaModal .atlas-transfer-picker-linha button{flex:0 0 34px;min-height:34px!important;padding:0!important;border:0;border-radius:7px;background:white;color:#475569;font-size:16px!important;cursor:pointer;}
+.atlas-transfer-picker-linha:focus-within{outline:2px solid #b5121b;outline-offset:1px;}
+.atlas-transfer-picker-opcoes{display:block;max-height:180px;overflow:auto;overscroll-behavior:contain;margin-top:5px;border:1px solid #cbd5e1;border-radius:8px;background:white;}
+#modalBg .atlas-transfer-picker-opcoes button,#atlasNovaRemessaModal .atlas-transfer-picker-opcoes button{display:block;width:100%;min-height:34px;padding:7px 9px;text-align:left;white-space:normal;overflow-wrap:break-word;background:white;color:#172033;border:0;border-bottom:1px solid #e9edf2;border-radius:0;font-size:13px!important;font-weight:500;cursor:pointer;}
+#modalBg .atlas-transfer-picker-opcoes button:hover,#atlasNovaRemessaModal .atlas-transfer-picker-opcoes button:hover,.atlas-transfer-picker-opcoes button:focus-visible,.atlas-transfer-picker-opcoes button[aria-selected="true"]{background:#fef2f2!important;color:#991b1b!important;}
+.atlas-transfer-picker-vazio{padding:9px;color:#64748b;font-size:12px;}
+#modalBg .atlas-transfer-destino-confirmado,#atlasNovaRemessaModal .atlas-transfer-destino-confirmado{margin-top:5px;padding:5px 8px;border-radius:7px;background:#f0fdf4;color:#166534;font-size:12px!important;font-weight:650;white-space:normal;overflow-wrap:break-word;line-height:1.4;}
+@media(min-width:761px) and (pointer:fine){#novaObraSelect.atlas-transfer-nativo,#atlasRemessaDestino.atlas-transfer-nativo{display:none!important;}}
+@media(min-width:901px) and (pointer:fine){
+  /* Detalhes: restaura o tamanho anterior e mantém as oito ações em duas linhas. */
+  #modalBg > .modal{width:min(720px,calc(100vw - 48px))!important;max-width:720px!important;box-sizing:border-box;}
+  #modalBg #observacaoMov{font-size:11.5px!important;font-family:inherit;line-height:1.38!important;}
+  #modalBg .atlas-transfer-picker-linha input,#modalBg .atlas-transfer-picker-opcoes button{font-size:11.5px!important;}
+  #modalBg > .modal > .acoes{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;}
+  #modalBg > .modal > .acoes > button{min-width:0;max-width:100%;white-space:normal;}
+}
+@media(max-width:760px),(pointer:coarse){
+  #modalBg .atlas-transfer-picker,#atlasNovaRemessaModal .atlas-transfer-picker{display:none!important;}
+  #novaObraSelect.atlas-transfer-nativo,#atlasRemessaDestino.atlas-transfer-nativo{width:100%;max-width:100%;min-width:0;min-height:44px!important;height:44px!important;font-size:16px!important;box-sizing:border-box;}
+  #atlasNovaRemessaModal .atlas-remessa-grid input,#atlasNovaRemessaModal .atlas-remessa-grid select,#atlasNovaRemessaModal .atlas-remessa-grid textarea,#modalBg #observacaoMov{font-size:16px!important;min-height:44px!important;}
+  #atlasNovaRemessaModal #atlasRemessaObs{min-height:52px!important;height:52px!important;}
+  #atlasNovaRemessaModal .atlas-remessa-fechar{flex:0 0 44px;width:44px!important;height:44px!important;}
+  #atlasNovaRemessaModal .atlas-remessa-footer .atlas-remessa-btn{min-height:44px!important;font-size:13px!important;}
+  #atlasNovaRemessaModal .atlas-transfer-linha>*,#atlasNovaRemessaModal .atlas-transfer-cabecalho>*{font-size:13px!important;}
+  #atlasNovaRemessaModal .atlas-transfer-tabela{min-width:680px;}
+  #atlasNovaRemessaModal .atlas-transfer-cabecalho,#atlasNovaRemessaModal .atlas-transfer-linha{grid-template-columns:22px 128px minmax(180px,1.25fr) minmax(150px,1fr) 95px!important;min-height:36px;}
+}
+@media(max-width:760px){
+  #atlasNovaRemessaModal{padding:8px;}
+  #atlasNovaRemessaModal .atlas-remessa-modal{width:100%!important;max-width:100%!important;max-height:calc(100% - 16px);padding:12px!important;}
+  #atlasNovaRemessaModal .atlas-remessa-grid{grid-template-columns:minmax(0,1fr);gap:7px;}
+  #atlasNovaRemessaModal .atlas-remessa-head{margin-bottom:7px;padding-bottom:7px;}
+  #atlasNovaRemessaModal .atlas-remessa-head p{font-size:12px!important;line-height:1.25;}
+  #atlasNovaRemessaModal .atlas-remessa-itens-tools{padding:7px 9px;}
+  #atlasNovaRemessaModal .atlas-remessa-itens-tools span{display:none;}
+  #atlasNovaRemessaModal .atlas-remessa-itens-tools:after{content:"Deslize para ver as colunas";font-size:11px;color:#64748b;}
+  #atlasNovaRemessaModal .atlas-remessa-footer .atlas-remessa-acoes{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+  #atlasNovaRemessaModal #atlasRemessaListaItens{max-height:190px;}
+}
+</style>
 <script src="./JS/atlasDialog.js?v=20260724-padrao-profissional-v1"></script>
 
 <!-- =========================================================
@@ -213,7 +284,31 @@ button.pat-status.atlas-status-lote-botao:disabled{cursor:wait;opacity:.65}
 #atlasStatusLoteDialog .asl-groups li{border-top:1px solid #f1f5f9;padding:8px 0;font-size:12px;color:#334155}
 #atlasStatusLoteDialog .asl-groups summary{cursor:pointer;font-weight:700}
 #atlasStatusLoteDialog .asl-codes{color:#64748b;font-size:11px;overflow-wrap:anywhere;padding:6px 0 0 12px}
-#atlasStatusLoteDialog .asl-field{display:grid;gap:6px}
+#atlasStatusLoteDialog .asl-field{display:grid;gap:6px;min-width:0}
+#atlasStatusLoteDialog [hidden]{display:none!important}
+#atlasStatusLoteDialog .asl-label,#atlasStatusLoteDialog legend{font-size:12px;font-weight:900;color:#334155}
+#atlasStatusLoteDialog .asl-status-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#atlasStatusLoteDialog .asl-status-option{min-width:0;min-height:38px;border:1px solid var(--asl-border);border-radius:9px;background:var(--asl-bg);color:var(--asl-fg);font:inherit;font-size:12px;font-weight:800;padding:7px 4px;cursor:pointer;white-space:nowrap}
+#atlasStatusLoteDialog .asl-status-option[data-status="EM_USO"]{--asl-bg:#eff6ff;--asl-fg:#1d4ed8;--asl-border:#bfdbfe;--asl-selected:#1d4ed8}
+#atlasStatusLoteDialog .asl-status-option[data-status="ESTOQUE"]{--asl-bg:#ecfdf5;--asl-fg:#166534;--asl-border:#bbf7d0;--asl-selected:#15803d}
+#atlasStatusLoteDialog .asl-status-option[data-status="MANUTENCAO"]{--asl-bg:#fff7ed;--asl-fg:#9a3412;--asl-border:#fed7aa;--asl-selected:#b45309}
+#atlasStatusLoteDialog .asl-status-option[data-status="BAIXADO"]{--asl-bg:#fef2f2;--asl-fg:#991b1b;--asl-border:#fecaca;--asl-selected:#b91c1c}
+#atlasStatusLoteDialog .asl-status-option[aria-pressed="true"]{background:var(--asl-selected);color:#fff;outline:2px solid var(--asl-selected);outline-offset:2px}
+#atlasStatusLoteDialog .asl-status-option:focus-visible{outline:2px solid #0f172a;outline-offset:2px}
+#atlasStatusLoteDialog .asl-pill[data-status="BAIXADO"]{background:#fee2e2;color:#991b1b}
+#atlasStatusLoteDialog .asl-modo{border:0;padding:0;margin:0;min-width:0}
+#atlasStatusLoteDialog .asl-modo legend{padding:0;margin-bottom:6px}
+#atlasStatusLoteDialog .asl-modo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#atlasStatusLoteDialog .asl-modo-grid label{display:flex;align-items:center;gap:7px;padding:8px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;cursor:pointer;line-height:1.3}
+#atlasStatusLoteDialog .asl-modo-grid label:has(input:checked){background:#dbeafe;border-color:#93c5fd;color:#1e40af}
+#atlasStatusLoteDialog .asl-modo-grid input{width:16px;height:16px;flex:none;accent-color:#2563eb;margin:0}
+#atlasStatusLoteDialog .asl-individual-lista{max-height:250px;overflow:auto;display:grid;gap:8px}
+#atlasStatusLoteDialog .asl-individual-item{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:9px;display:grid;gap:5px;min-width:0}
+#atlasStatusLoteDialog .asl-individual-item label{overflow-wrap:anywhere}
+#atlasStatusLoteDialog .asl-individual-item textarea{min-height:52px}
+#atlasStatusLoteDialog .asl-note{background:#eff6ff;border-radius:7px;padding:8px;color:#334155;line-height:1.4}
+#atlasStatusLoteDialog .asl-confirm.asl-baixa{background:#b91c1c;color:white}
+@media(max-width:540px){#atlasStatusLoteDialog .asl-status-options{grid-template-columns:repeat(2,minmax(0,1fr))}#atlasStatusLoteDialog .asl-status-option{min-height:44px}#atlasStatusLoteDialog select,#atlasStatusLoteDialog textarea{font-size:16px!important}#atlasStatusLoteDialog .asl-modo-grid label{min-height:44px}}
 #atlasStatusLoteDialog label{font-size:12px;font-weight:900;color:#334155}
 #atlasStatusLoteDialog select,#atlasStatusLoteDialog textarea{width:100%;box-sizing:border-box;border:1px solid #c7d9ee;border-radius:9px;background:#fff;color:#0f172a;font:inherit;font-size:13px;padding:10px;margin:0}
 #atlasStatusLoteDialog textarea{min-height:76px;resize:vertical}
@@ -607,17 +702,14 @@ button.pat-status.atlas-status-lote-botao:disabled{cursor:wait;opacity:.65}
 </div>
 <div aria-hidden="true" class="atlas-remessa-modal-bg" id="atlasNovaRemessaModal" onclick="if(event.target===this) AtlasPatrimonioRemessas.fechar('atlasNovaRemessaModal')">
 <div class="atlas-remessa-modal">
-<div class="atlas-remessa-head"><div><h2>↔ Nova Transferência Patrimonial</h2><p>Selecione destino e encaminhe os patrimônios para a Expedição.</p></div><button class="atlas-remessa-fechar" onclick="AtlasPatrimonioRemessas.fechar('atlasNovaRemessaModal')">✕</button></div>
+<div class="atlas-remessa-head"><div><h2>↔ Nova Transferência Patrimonial</h2><p>Selecione destino e encaminhe os patrimônios para a Expedição.</p></div><button type="button" class="atlas-remessa-fechar" aria-label="Fechar transferência" onclick="AtlasPatrimonioRemessas.fechar('atlasNovaRemessaModal')">✕</button></div>
 <div class="atlas-remessa-grid">
 <div><label>Código</label><input id="atlasRemessaCodigo" readonly></div>
 
 <div><label>Obra de origem</label><select id="atlasRemessaOrigem" disabled><option value="">Origem definida pelos itens selecionados</option></select></div>
-<div class="atlas-remessa-destino-campo"><label for="atlasRemessaDestinoBusca">Obra de destino</label>
-<select id="atlasRemessaDestino" class="atlas-remessa-select-valor" tabindex="-1" aria-hidden="true"><option value="">Selecione o destino</option></select>
-<div class="atlas-remessa-combo" id="atlasRemessaDestinoCombo">
-<input id="atlasRemessaDestinoBusca" type="text" autocomplete="off" role="combobox" aria-controls="atlasRemessaDestinoOpcoes" aria-expanded="false" aria-autocomplete="list" placeholder="Pesquisar código ou nome da obra...">
-<div id="atlasRemessaDestinoOpcoes" class="atlas-remessa-combo-opcoes" role="listbox" hidden></div>
-</div></div>
+<div class="wide atlas-remessa-destino-campo"><label for="atlasRemessaDestino">Obra de destino</label>
+<select id="atlasRemessaDestino"><option value="">Selecione o destino</option></select>
+</div>
 
 <div class="wide"><label>Observação</label><textarea id="atlasRemessaObs" placeholder="Motivo da transferência, referência ou observação..."></textarea></div>
 </div>
@@ -647,7 +739,7 @@ button.pat-status.atlas-status-lote-botao:disabled{cursor:wait;opacity:.65}
 <label><strong>Justificativa obrigatória da movimentação</strong></label>
 <textarea id="observacaoMov" placeholder="Ex: item enviado para manutenção, troca de setor, baixa por defeito..."></textarea>
 <br/><br/>
-<label>Transferir para outra obra/setor</label>
+<label for="novaObraSelect">Transferir para outra obra/setor</label>
 <select id="novaObraSelect">
 <option value="">Selecione nova obra/setor</option>
 </select>
@@ -847,12 +939,12 @@ button.pat-status.atlas-status-lote-botao:disabled{cursor:wait;opacity:.65}
 <script src="./JS/bdrSyncCenter.js"></script>
 <script src="./JS/patrimonio/patrimonio-lote.js?v=20261126-serie-sem-historico01"></script>
 <script src="./JS/patrimonio/patrimonio-etiquetas-lote.js?v=20261116-b1-reuso-shell01"></script>
-<script src="./JS/atlasGestorNotificacoes.js?v=20261110-escopo-obra01"></script>
+<script src="./JS/atlasGestorNotificacoes.js?v=20261202-transferencia-responsiva"></script>
 <script src="./JS/atlasWorkflow.js"></script>
-<script src="./JS/componentes/atlasGaleria.js?v=20261130-fotos-individuais"></script>
-<script src="./JS/patrimonio/patrimonio.js?v=20261130-galeria"></script>
-<script src="./JS/patrimonio/patrimonio-status-lote.js?v=20261130-status-manual"></script>
-<script src="./JS/patrimonio/patrimonio-remessas.js?v=20261110-escopo-obra01"></script>
+<script src="./JS/componentes/atlasGaleria.js?v=20261201-carga-paralela"></script>
+<script src="./JS/patrimonio/patrimonio.js?v=20261202-transferencia-responsiva"></script>
+<script src="./JS/patrimonio/patrimonio-status-lote.js?v=20261202-status-baixa"></script>
+<script src="./JS/patrimonio/patrimonio-remessas.js?v=20261202-confirmacao-rapida"></script>
 <script src="./JS/patrimonio/patrimonio-etiqueta-individual.js?v=20261116-b1-referencia-git07"></script>
 <script src="./JS/bdrUppercase.js"></script>
 <script src="./JS/patrimonio/patrimonio-permissoes.js?v=20260725-v1"></script>

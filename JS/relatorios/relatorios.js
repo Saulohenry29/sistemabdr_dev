@@ -460,29 +460,17 @@ function atualizarVisibilidadeObraRelatorio(){
 }
 
 function nomesObrasRelatorioAtual(){
-  const marcadas = obrasSelecionadasSienge();
-
-  if(marcadas.length){
-    return obras
-      .filter(o => marcadas.includes(String(o.id)))
-      .map(o => `${o.codigo_obra || o.codigo_sienge || "-"} - ${o.nome || "-"}`)
-      .join("; ");
+  if(modoRelatorioHistorico){
+    const itens=conferenciaAtualRelatorio?.patrimonios_json || [];
+    return [...new Set(itens.map(i=>i.obra).filter(Boolean))].join('; ') || `Obra/setor ID ${conferenciaAtualRelatorio?.obra_id || '-'}`;
   }
-
-  const obraId = valor("filtroObra");
-  if(obraId){
-    const obra = obras.find(o => String(o.id) === String(obraId));
-    return obra ? `${obra.codigo_obra || obra.codigo_sienge || "-"} - ${obra.nome || "-"}` : "-";
-  }
-
-  const nomesFiltrados = [...new Set(
-    filtradosAtuais.map(p => {
-      const obra = obras.find(o => String(o.id) === String(p.obra_id));
-      return obra ? `${obra.codigo_obra || obra.codigo_sienge || "-"} - ${obra.nome || "-"}` : (p.localizacao || "-");
-    })
-  )].filter(Boolean);
-
-  return nomesFiltrados.length ? nomesFiltrados.join("; ") : "Todas";
+  const selecionadas=idsObrasRelatorioPatrimonial();
+  if(selecionadas.length) return obras.filter(o=>selecionadas.includes(String(o.id))).map(atlasNomeObra).join('; ') || '-';
+  const nomes=[...new Set(filtradosAtuais.map(p=>{
+    const obra=obras.find(o=>String(o.id)===String(p.obra_id));
+    return obra?atlasNomeObra(obra):(p.localizacao||'-');
+  }))];
+  return nomes.join('; ') || 'Todas';
 }
 
 function periodoFiltroRelatorioTexto(){
@@ -551,6 +539,13 @@ function atualizarCabecalhoDocumentoRelatorio(){
   setTexto("relatorioDocPeriodoEfetivo", periodoEfetivoLancamentos());
   setTexto("relatorioDocUsuario", usuario?.nome || usuario?.usuario || "Usuário não identificado");
   setTexto("relatorioDocTotal", String(filtradosAtuais.length));
+  if(modoRelatorioHistorico && conferenciaAtualRelatorio){
+    const c=conferenciaAtualRelatorio;
+    const br=v=>v?String(v).slice(0,10).split('-').reverse().join('/'):'';
+    setTexto("relatorioDocEmissao",`Conferido em ${formatarDataConferencia(c.conferido_em||c.created_at)}`);
+    setTexto("relatorioDocUsuario",c.criado_por_nome||'-');
+    setTexto("relatorioDocPeriodo",c.periodo_inicio||c.periodo_fim?`${br(c.periodo_inicio)||'Início'} até ${br(c.periodo_fim)||'Data da conferência'}`:'Sem filtro de período na conferência');
+  }
   const campoValor=document.getElementById("relatorioDocValorAtivoCampo");
   if(campoValor) campoValor.hidden=modoRelatorioHistorico || !temPermissaoRelatoriosBDR("VALORES_VER");
   if(!modoRelatorioHistorico && temPermissaoRelatoriosBDR("VALORES_VER")) setTexto("relatorioDocValorAtivo", atlasMovMoeda(window.AtlasPatrimonial.total(filtradosAtuais)));
@@ -657,17 +652,17 @@ function renderizarTabelaPaginaRelatorio(){
     corpo.innerHTML += `
       <tr>
         <td class="relatorio-numero-linha">${indiceInicial + indicePagina + 1}</td>
-        <td>${identificacaoInteligenteRelatorio(p)}</td>
-        <td>${p.nome_bem || "-"} <span data-atlas-galeria-id="${Number(p.id)}"></span></td>
+        <td>${escaparHtmlRelatorio(identificacaoInteligenteRelatorio(p))}</td>
+        <td>${escaparHtmlRelatorio(p.nome_bem || "-")} <span data-atlas-galeria-id="${Number(p.id)}"></span></td>
         <td>${tipoExibicao}</td>
         <td><span class="status ${statusPatrimonioRelatorio(p)}">${statusPatrimonioRelatorio(p).replaceAll("_", " ")}</span></td>
-        <td class="coluna-obra-relatorio">${obraObj ? `${obraObj.codigo_obra || obraObj.codigo_sienge || "-"} - ${obraObj.nome || "-"}` : (p.localizacao || "-")}</td>
-        <td>${p.marca || "-"}</td>
-        <td>${p.modelo || "-"}</td>
-        <td>${p.numero_serie || p.placa || "-"}</td>
+        <td class="coluna-obra-relatorio">${modoRelatorioHistorico ? escaparHtmlRelatorio(p.localizacao||"-") : (obraObj ? `${obraObj.codigo_obra || obraObj.codigo_sienge || "-"} - ${obraObj.nome || "-"}` : (p.localizacao || "-"))}</td>
+        <td>${escaparHtmlRelatorio(p.marca || "-")}</td>
+        <td>${escaparHtmlRelatorio(p.modelo || "-")}</td>
+        <td>${escaparHtmlRelatorio(p.numero_serie || p.placa || "-")}</td>
         <td>${valorPatrimonioRelatorio(p)}</td>
         <td>${formatarDataHoraCadastroPatrimonio(p)}</td>
-        <td>${p.usuario_cadastro || p.cadastrado_por || "-"}</td>
+        <td>${escaparHtmlRelatorio(p.usuario_cadastro || p.cadastrado_por || "-")}</td>
       </tr>`;
   });
   if(window.AtlasGaleria){
@@ -782,6 +777,7 @@ function atlasAbrirModalObras(){
   document.getElementById("atlasPesquisarObras").focus();
 }
 function atlasFecharModalObras(){
+  conferenciaAposSelecionarObra=false;
   document.getElementById("atlasModalObrasRelatorio").classList.remove("ativo");
   document.getElementById("atlasModalObrasRelatorio").setAttribute("aria-hidden","true");
 }
@@ -823,11 +819,16 @@ function atlasSelecionarObrasVisiveis(marcar){
 }
 function atlasLimparObrasModal(){atlasObrasRascunho.clear();atlasRenderizarObras()}
 function atlasAplicarObras(){
+  if(conferenciaAposSelecionarObra && atlasObrasRascunho.size!==1 && !(obras.length===1 && atlasObrasRascunho.size===0)){
+    alert("Selecione somente uma obra/setor para a assinatura.");return;
+  }
   atlasObrasFiltradas.clear();atlasObrasRascunho.forEach(id=>atlasObrasFiltradas.add(id));
   atlasObrasSelecaoAplicada = true;
   document.getElementById("filtroObra").value="";
   atlasAtualizarResumoObras();
+  const assinar=conferenciaAposSelecionarObra;
   atlasFecharModalObras();resetarPaginaRelatorio();renderizarRelatorio();atlasMovPagina=1;atlasRenderMov();
+  if(assinar){atlasRelTab('patrimonios');abrirConferenciaPatrimonial();}
 }
 // Ajuste somente de interface: a autorização e os filtros originais continuam intactos.
 function atlasConfigurarObraUnicaRelatorio(){
@@ -868,8 +869,7 @@ function atlasDefinirStatus(valor){document.querySelectorAll('#atlasStatusOpcoes
 function atlasAlternarStatusFiltro(){const el=document.getElementById('atlasStatusOpcoes');el.hidden=!el.hidden;document.getElementById('atlasStatusBotao').setAttribute('aria-expanded',String(!el.hidden));}
 document.addEventListener('click',e=>{const el=document.querySelector('.atlas-status-filtro');if(el&&!el.contains(e.target)){document.getElementById('atlasStatusOpcoes').hidden=true;document.getElementById('atlasStatusBotao').setAttribute('aria-expanded','false');}});
 
-function renderizarRelatorio(){
-  if(modoRelatorioHistorico){ modoRelatorioHistorico=false; }
+function filtrarPatrimoniosRelatorio(usarSelecaoSienge=false){
 
   const busca = atlasNormalizarBuscaProduto(valor("busca"));
   const status = valor("filtroStatus");
@@ -878,9 +878,9 @@ function renderizarRelatorio(){
   const origem = valor("filtroOrigem");
   const dataInicio = valor("dataInicio");
   const dataFim = valor("dataFim");
-  const obrasMarcadas = obrasSelecionadasSienge();
+  const obrasMarcadas = usarSelecaoSienge ? obrasSelecionadasSienge() : [];
 
-  filtradosAtuais = patrimonios.filter(p => {
+  return patrimonios.filter(p => {
 
     const obraObj = obras.find(o => String(o.id) === String(p.obra_id));
 
@@ -934,9 +934,14 @@ function renderizarRelatorio(){
     const passaPeriodo = dentroPeriodoRelatorio(p);
 
     return passaBusca && passaProdutos && passaStatus && passaTipo && passaObraMarcada && passaObraFiltro && passaOrigem && passaPeriodo;
-  });
+  }).sort(compararIdentificacaoRelatorio);
+}
 
-  filtradosAtuais.sort(compararIdentificacaoRelatorio);
+function renderizarRelatorio(){
+  modoRelatorioHistorico=false;
+  filtradosAtuais=filtrarPatrimoniosRelatorio();
+  const aviso=document.getElementById("avisoHistoricoConferencia");
+  if(aviso){aviso.className="atlas-conferencia-status";aviso.innerHTML="";}
 
   document.getElementById("resumo").innerText =
     `Total encontrado: ${filtradosAtuais.length} patrimônio(s)` + (temPermissaoRelatoriosBDR("VALORES_VER") ? ` · Valor patrimonial ativo: ${atlasMovMoeda(window.AtlasPatrimonial.total(filtradosAtuais))}` : "");
@@ -1409,9 +1414,7 @@ function atlasMovExecutarAcao(acao){
   if(acao==='assinados')return abrirRelatoriosAssinados();
   if(acao==='assinar'){
     if(!exigirPermissaoRelatoriosBDR('PATRIMONIO_CONFERIR_RELATORIO'))return;
-    alert('A assinatura virtual existente é vinculada à conferência de uma única obra. Vamos abrir a tela de conferência antiga: selecione nela a obra e confirme o inventário antes de assinar. Os filtros deste novo relatório não são transferidos automaticamente.');
-    atlasRelTab('patrimonios');
-    return;
+    return abrirConferenciaPatrimonial(true);
   }
 }
 function atlasMovAbrirSienge(){
@@ -2372,27 +2375,36 @@ function usuarioAtualRelatorio(){
   }catch(e){ return null; }
 }
 
-function obraUnicaSelecionadaRelatorio(){
-  const marcadas = obrasSelecionadasSienge();
-  if(marcadas.length > 1) return null;
-  const obraId = marcadas.length === 1 ? marcadas[0] : valor("filtroObra");
-  if(!obraId) return null;
-  return obras.find(o => String(o.id) === String(obraId)) || null;
+// A assinatura segue a seleção patrimonial, nunca os checkboxes do Sienge.
+function idsObrasRelatorioPatrimonial(){
+  if(atlasObrasFiltradas.size) return [...atlasObrasFiltradas];
+  const id=valor("filtroObra");
+  if(id) return [id];
+  return obras.length===1?[String(obras[0].id)]:[];
 }
+function obraUnicaSelecionadaRelatorio(){
+  const ids=idsObrasRelatorioPatrimonial();
+  return ids.length===1 ? obras.find(o=>String(o.id)===ids[0])||null : null;
+}
+let contextoConferenciaPatrimonial=null;
+let conferenciaSalvando=false;
+let conferenciaAposSelecionarObra=false;
+const DECLARACAO_RESPONSABILIDADE_PATRIMONIAL="Confirmo que conferi a relação dos patrimônios vinculados à obra/setor indicada, considerando as situações registradas, e assumo a responsabilidade pela guarda e controle dos bens relacionados.";
 
 function codigoPatrimonioConferencia(p){
-  return String(p?.codigo_qr || p?.codigo_bem || p?.etiqueta || p?.id || "");
+  return String(p?.codigo_qr || p?.codigo_bem || p?.etiqueta || p?.codigo_antigo || p?.id || "");
 }
 
-function snapshotPatrimoniosConferencia(){
-  return filtradosAtuais.map(p => {
+function snapshotPatrimoniosConferencia(lista=filtradosAtuais){
+  return lista.map(p => {
     const obra = obras.find(o => String(o.id) === String(p.obra_id));
     return {
       id:p.id || null,
       codigo:codigoPatrimonioConferencia(p),
+      codigo_antigo:p.codigo_antigo || null,
       nome:p.nome_bem || null,
       tipo:p.tipo_item || null,
-      status:statusPatrimonioRelatorio(p),
+      status:window.AtlasPatrimonial.status(p),
       obra_id:p.obra_id || null,
       obra:obra ? `${obra.codigo_obra || obra.codigo_sienge || "-"} - ${obra.nome || "-"}` : (p.localizacao || null),
       marca:p.marca || null,
@@ -2408,6 +2420,10 @@ function snapshotPatrimoniosConferencia(){
 function assinaturaCorrespondeAoRelatorio(c){
   const itens = Array.isArray(c?.patrimonios_json) ? c.patrimonios_json : [];
   if(itens.length !== filtradosAtuais.length) return false;
+  if(itens[0]?.termo_responsabilidade===true && !modoRelatorioHistorico){
+    const limpo=itens.map(({termo_responsabilidade,declaracao_responsabilidade,...item})=>item);
+    return chaveSnapshotConferencia(limpo)===chaveSnapshotConferencia(snapshotPatrimoniosConferencia());
+  }
   // Uma assinatura antiga não pode validar uma relação cujo valor ou status mudou.
   const chave=(codigo,status,obra,valor)=>JSON.stringify([String(codigo),String(status||"").trim().toUpperCase(),String(obra??""),window.AtlasPatrimonial.numero(valor)]);
   const atuais = filtradosAtuais.map(p=>chave(codigoPatrimonioConferencia(p),statusPatrimonioRelatorio(p),p.obra_id,valorNumericoRelatorio(p))).sort();
@@ -2460,34 +2476,76 @@ function prepararEventosCanvasAssinatura(){
   canvas.dataset.pronto="SIM";
 }
 
-function abrirConferenciaPatrimonial(){
-  /*
-   * Segurança em duas camadas:
-   * 1. o botão fica oculto sem a permissão;
-   * 2. esta função também bloqueia chamadas manuais pelo console.
-   */
-  if(!exigirPermissaoRelatoriosBDR(
-    "PATRIMONIO_CONFERIR_RELATORIO",
-    "Você não tem permissão para registrar conferência patrimonial."
-  )) return;
-
-  if(filtradosAtuais.length===0){alert("Nenhum patrimônio encontrado para conferir.");return}
+function chaveSnapshotConferencia(lista){
+  return JSON.stringify(lista.map(item=>JSON.stringify(Object.fromEntries(Object.entries(item).sort(([a],[b])=>a.localeCompare(b))))).sort());
+}
+function abrirConferenciaPatrimonial(deMovimentacoes=false){
+  if(!exigirPermissaoRelatoriosBDR("PATRIMONIO_CONFERIR_RELATORIO","Você não tem permissão para registrar conferência patrimonial."))return;
+  if(conferenciaSalvando)return;
+  if(modoRelatorioHistorico){alert("Volte ao relatório atual antes de registrar uma nova assinatura.");return;}
+  // Movimentações não são inventário; pedir a obra explicitamente no seletor patrimonial.
+  if(deMovimentacoes || !obraUnicaSelecionadaRelatorio()){
+    if(!obras.length){alert("Nenhuma obra autorizada disponível.");return;}
+    conferenciaAposSelecionarObra=true;
+    atlasAbrirModalObras();
+    return;
+  }
   const obra=obraUnicaSelecionadaRelatorio();
-  if(!obra){alert("Selecione apenas uma obra/setor antes de registrar a conferência.");return}
-  document.getElementById("confObraNome").textContent=`${obra.codigo_obra || obra.codigo_sienge || "-"} - ${obra.nome || "-"}`;
-  document.getElementById("confQuantidade").textContent=`${filtradosAtuais.length} patrimônio(s)`;
-  const usuario=usuarioAtualRelatorio() || {};
-  document.getElementById("confResponsavelNome").value=usuario.nome || usuario.usuario || "";
-  document.getElementById("confResponsavelCargo").value=usuario.cargo || "";
-  document.getElementById("confResponsavelFuncao").value="Responsável pela conferência";
+  const lista=filtradosAtuais;
+  if(!lista.length){alert("Nenhum patrimônio encontrado para conferir nesta obra.");return;}
+  if(lista.some(p=>String(p.obra_id)!==String(obra.id) || !window.AtlasPatrimonial.ativo(p))){
+    alert("A assinatura de responsabilidade exige somente patrimônios ativos da obra selecionada. Ajuste os filtros.");return;
+  }
+  const snapshot=snapshotPatrimoniosConferencia(lista);
+  const totalObra=patrimonios.filter(p=>String(p.obra_id)===String(obra.id)&&window.AtlasPatrimonial.ativo(p)).length;
+  contextoConferenciaPatrimonial={obra,snapshot,totalObra,periodoInicio:valor("dataInicio")||null,periodoFim:valor("dataFim")||null};
+  document.getElementById("confObraNome").textContent=atlasNomeObra(obra);
+  document.getElementById("confQuantidade").textContent=`${snapshot.length} de ${totalObra} patrimônio(s) ativo(s)`;
+  document.getElementById("confEscopo").textContent=snapshot.length===totalObra?"Relação completa de patrimônios ativos da obra.":"Relação parcial: a responsabilidade abrange somente os bens apresentados, não todos os bens da obra.";
+  const itens=document.getElementById("confListaPatrimonios");
+  itens.innerHTML=snapshot.map((p,i)=>`<tr><td>${i+1}</td><td>${escaparHtmlRelatorio(p.codigo)}</td><td>${escaparHtmlRelatorio(p.nome||'-')}</td><td>${escaparHtmlRelatorio(p.status||'-')}</td><td>${escaparHtmlRelatorio([p.marca,p.modelo,p.numero_serie].filter(Boolean).join(' / ')||'-')}</td></tr>`).join('');
+  document.getElementById("confRevisarLista").open=false;
+  document.getElementById("confResponsavelNome").value="";
+  document.getElementById("confResponsavelCargo").value="";
+  document.getElementById("confResponsavelFuncao").value="Responsável pela guarda e controle patrimonial";
   document.getElementById("confObservacao").value="";
+  document.getElementById("confAceiteResponsabilidade").checked=false;
+  document.getElementById("confDeclaracao").textContent=DECLARACAO_RESPONSABILIDADE_PATRIMONIAL;
+  assinaturaCanvasVazia=true;
   const modal=document.getElementById("modalConferenciaPatrimonial");
   modal.classList.add("ativo");modal.setAttribute("aria-hidden","false");
-  setTimeout(()=>{prepararEventosCanvasAssinatura();redimensionarCanvasAssinatura();document.getElementById("confResponsavelNome")?.focus()},80);
+  prepararEventosCanvasAssinatura();redimensionarCanvasAssinatura();
+  document.getElementById("confResponsavelNome")?.focus();
 }
 function fecharConferenciaPatrimonial(){
+  if(conferenciaSalvando)return;
   const modal=document.getElementById("modalConferenciaPatrimonial");
-  if(!modal)return;modal.classList.remove("ativo");modal.setAttribute("aria-hidden","true");finalizarAssinaturaConferencia();
+  if(!modal)return;
+  modal.classList.remove("ativo");modal.setAttribute("aria-hidden","true");finalizarAssinaturaConferencia();
+  contextoConferenciaPatrimonial=null;
+}
+// Releitura antes de gravar: não assinar silenciosamente uma relação desatualizada.
+async function validarContextoConferencia(ctx){
+  const usuario=usuarioAtualRelatoriosBDR();
+  if(!(Number(usuario?.id)===1 && usuario?.owner_sistema===true)){
+    const vinculo=await db().from('usuario_obras').select('obra_id').eq('usuario_id',Number(usuario?.id)||0).eq('obra_id',ctx.obra.id).limit(1);
+    if(vinculo.error)throw vinculo.error;
+    if(!vinculo.data?.length)throw new Error('Você não possui mais acesso a esta obra.');
+  }
+  const atuais=[];
+  const tamanho=500;
+  for(let inicio=0;;inicio+=tamanho){
+    const {data,error}=await db().from('patrimonio').select('*').eq('obra_id',ctx.obra.id).order('id',{ascending:true}).range(inicio,inicio+tamanho-1);
+    if(error)throw error;
+    atuais.push(...(data||[]));
+    if((data||[]).length<tamanho)break;
+  }
+  const ativos=atuais.filter(window.AtlasPatrimonial.ativo);
+  const ids=new Set(ctx.snapshot.map(p=>String(p.id)));
+  const selecionados=ativos.filter(p=>ids.has(String(p.id)));
+  if(ativos.length!==ctx.totalObra || chaveSnapshotConferencia(snapshotPatrimoniosConferencia(selecionados))!==chaveSnapshotConferencia(ctx.snapshot)){
+    throw new Error('A relação de patrimônios mudou desde a consulta. Cancele, atualize a página e confira novamente antes de assinar.');
+  }
 }
 
 function dataBRCompacta(d){return d.toLocaleDateString("pt-BR",{timeZone:"America/Cuiaba",day:"2-digit",month:"2-digit",year:"numeric"}).replaceAll("/","")}
@@ -2535,35 +2593,45 @@ async function salvarConferenciaPatrimonial(){
     "Você não tem permissão para salvar esta conferência."
   )) return;
 
-  const obra=obraUnicaSelecionadaRelatorio();
+  if(conferenciaSalvando)return;
+  const ctx=contextoConferenciaPatrimonial;
+  const obra=ctx?.obra;
   const nome=valor("confResponsavelNome");
   const cargo=valor("confResponsavelCargo");
   const funcao=valor("confResponsavelFuncao");
   const observacao=valor("confObservacao");
   const usuario=usuarioAtualRelatorio()||{};
   const botao=document.getElementById("btnSalvarConferencia");
-  if(!obra){alert("Selecione apenas uma obra/setor.");return}
+  if(!obra || !ctx.snapshot.length){alert("Abra novamente a conferência da obra.");return}
   if(!nome){alert("Informe o nome do responsável.");return}
   if(!cargo){alert("Informe o cargo do responsável.");return}
   if(!funcao){alert("Informe a função na conferência.");return}
-  if(assinaturaCanvasVazia){alert("Peça ao responsável para assinar.");return}
-  const snapshot=snapshotPatrimoniosConferencia();
-  botao.disabled=true;botao.textContent="Salvando...";
+  if(!document.getElementById("confAceiteResponsabilidade").checked){alert("O responsável deve confirmar a declaração de responsabilidade.");return;}
+  if(assinaturaCanvasVazia){alert("Peça ao responsável para assinar.");return;}
+  const assinatura=exportarAssinaturaRecortada();
+  if(!assinatura){alert("Assinatura vazia. Peça ao responsável para assinar.");return;}
+  const snapshot=ctx.snapshot.map((p,i)=>({...p,termo_responsabilidade:true,...(i===0?{declaracao_responsabilidade:DECLARACAO_RESPONSABILIDADE_PATRIMONIAL}:{})}));
+  conferenciaSalvando=true;
+  botao.disabled=true;botao.textContent="Validando e salvando...";
   try{
+    const sessao=await db().auth.getSession();
+    if(sessao.error)throw sessao.error;
+    if(!sessao.data?.session?.user)throw new Error("Para registrar a assinatura, entre com o acesso seguro do Atlas. O login legado não pode gravar termos.");
+    await validarContextoConferencia(ctx);
     let resultado=null;
     for(let tentativa=0;tentativa<3;tentativa++){
       const codigo=await gerarCodigoConferencia(obra);
       resultado=await db().from("conferencias_patrimoniais").insert([{
-        empresa_id:usuario.empresa_id || obra.empresa_id || null,
+        empresa_id:obra.empresa_id || usuario.empresa_id || null,
         obra_id:Number(obra.id),
         codigo_conferencia:codigo,
-        periodo_inicio:valor("dataInicio") || null,
-        periodo_fim:valor("dataFim") || null,
+        periodo_inicio:ctx.periodoInicio,
+        periodo_fim:ctx.periodoFim,
         quantidade_patrimonios:snapshot.length,
         responsavel_nome:nome,
         responsavel_cargo:cargo,
         responsavel_funcao:funcao,
-        assinatura_base64:exportarAssinaturaRecortada(),
+        assinatura_base64:assinatura,
         criado_por_usuario_id:usuario.id || usuario.usuario_id || null,
         criado_por_nome:usuario.nome || usuario.usuario || "SISTEMA",
         patrimonios_json:snapshot,
@@ -2574,17 +2642,22 @@ async function salvarConferenciaPatrimonial(){
       if(String(resultado.error.code)!=="23505")throw resultado.error;
     }
     if(resultado?.error)throw resultado.error;
-    conferenciaAtualRelatorio=resultado.data;
-    aplicarConferenciaNaImpressao(conferenciaAtualRelatorio);
+    conferenciaSalvando=false;
     fecharConferenciaPatrimonial();
-    const imprimirAgora=confirm(
-      `Conferência registrada e salva!\n\n${resultado.data.codigo_conferencia}\n${snapshot.length} patrimônio(s).\n\nDeseja imprimir o relatório assinado agora?`
-    );
-    if(imprimirAgora) setTimeout(imprimirRelatorio,120);
+    // Open exactly the saved document, not a mutable current report.
+    exibirRelatorioAssinado(resultado.data);
+    if(temPermissaoRelatoriosBDR("RELATORIOS_EXPORTAR")){
+      const imprimirAgora=await confirmarRelatorioAtlas(`Termo registrado: ${resultado.data.codigo_conferencia}\n${snapshot.length} patrimônio(s).\n\nImprima duas vias no diálogo de impressão: uma para quem entrega e outra para quem recebe. Também é possível salvar em PDF.`,"Termo de responsabilidade salvo","Imprimir termo","Agora não");
+      if(imprimirAgora) await imprimirRelatorio();
+    }else{
+      alert(`Termo registrado: ${resultado.data.codigo_conferencia}. O documento está no histórico. A impressão exige permissão de exportação.`);
+    }
   }catch(error){
-    console.error(error);alert("Não foi possível registrar: "+(error?.message || error));
+    console.error(error);
+    const mensagem=String(error?.message||error);
+    alert(String(error?.code)==="42501"||/permission denied|row-level security/i.test(mensagem)?"Não foi possível registrar: verifique se o acesso seguro está ativo e se você possui permissão de assinatura nesta obra.":"Não foi possível registrar: "+mensagem);
   }finally{
-    botao.disabled=false;botao.textContent="✓ Confirmar conferência";
+    conferenciaSalvando=false;botao.disabled=false;botao.textContent="✓ Confirmar assinatura";
   }
 }
 
@@ -2604,14 +2677,18 @@ async function abrirRelatoriosAssinados(){
   try{
     const usuario=usuarioAtualRelatorio()||{};
     let consulta=db().from("conferencias_patrimoniais").select("*").eq("status","CONFERIDO").order("conferido_em",{ascending:false}).limit(100);
-    if(usuario.empresa_id)consulta=consulta.eq("empresa_id",usuario.empresa_id);
+    if(!(Number(usuario.id)===1 && usuario.owner_sistema===true)){
+      const ids=obras.map(o=>o.id);
+      if(!ids.length){window.__atlasRelatoriosAssinados=[];if(lista)lista.textContent="Nenhuma obra autorizada disponível.";return;}
+      consulta=consulta.in("obra_id",ids);
+    }
     const {data,error}=await consulta;if(error)throw error;
     window.__atlasRelatoriosAssinados=data||[];
     if(!lista)return;
     if(!data?.length){lista.innerHTML='<div class="atlas-assinados-vazio">Nenhum relatório assinado foi encontrado.</div>';return}
     lista.innerHTML=data.map((c,indice)=>{
       const obra=obras.find(o=>String(o.id)===String(c.obra_id));
-      const obraNome=obra?`${obra.codigo_obra||obra.codigo_sienge||"-"} - ${obra.nome||"-"}`:`Obra/setor ID ${c.obra_id||"-"}`;
+      const obraNome=c.patrimonios_json?.[0]?.obra || (obra?atlasNomeObra(obra):`Obra/setor ID ${c.obra_id||"-"}`);
       return `<article class="atlas-assinado-item">
         <div><h4>${escaparHtmlRelatorio(c.codigo_conferencia||"Conferência")}</h4>
         <p><b>${escaparHtmlRelatorio(obraNome)}</b></p>
@@ -2628,13 +2705,17 @@ async function abrirRelatorioAssinado(indice,imprimir=false){
   const c=(window.__atlasRelatoriosAssinados||[])[indice];
   if(!c)return;
   fecharRelatoriosAssinados();
-
+  exibirRelatorioAssinado(c,imprimir);
+}
+function exibirRelatorioAssinado(c,imprimir=false){
   const snapshot=Array.isArray(c.patrimonios_json)?c.patrimonios_json:[];
   if(!snapshot.length){
     alert("Esta conferência não possui a fotografia dos patrimônios salva.");
     return;
   }
 
+  clearTimeout(window.__atlasTimerConferencia);
+  atlasRelTab('patrimonios');
   modoRelatorioHistorico=true;
   conferenciaAtualRelatorio=c;
 
@@ -2643,6 +2724,7 @@ async function abrirRelatorioAssinado(indice,imprimir=false){
     id:i.id ?? `HIST-${indice+1}`,
     codigo_qr:i.codigo || null,
     codigo_bem:i.codigo || null,
+    codigo_antigo:i.codigo_antigo || null,
     etiqueta:i.codigo || null,
     nome_bem:i.nome || "-",
     tipo_item:i.tipo || "OUTRO",
@@ -2661,15 +2743,18 @@ async function abrirRelatorioAssinado(indice,imprimir=false){
     cadastrado_por:i.cadastrado_por || null
   }));
 
-  paginaRelatorioAtual=1;
-  renderizarTodosItensParaImpressao();
+  resetarPaginaRelatorio();
+  atualizarKPIsRelatorio();
+  atualizarVisibilidadeObraRelatorio();
+  renderizarTabelaPaginaRelatorio();
+  atualizarCabecalhoDocumentoRelatorio();
   document.getElementById("resumo").textContent=`Fotografia oficial assinada: ${snapshot.length} patrimônio(s)`;
   document.getElementById("relatorioDocTotal").textContent=String(snapshot.length);
   const campoValorHistorico=document.getElementById("relatorioDocValorAtivoCampo");
   if(campoValorHistorico) campoValorHistorico.hidden=true;
   document.getElementById("relatorioDocPeriodo").textContent=(c.periodo_inicio||c.periodo_fim)
-    ? `${c.periodo_inicio ? formatarData(c.periodo_inicio) : "Início"} até ${c.periodo_fim ? formatarData(c.periodo_fim) : "Hoje"}`
-    : "Todos os registros no momento da conferência";
+    ? `${c.periodo_inicio ? String(c.periodo_inicio).slice(0,10).split('-').reverse().join('/') : "Início"} até ${c.periodo_fim ? String(c.periodo_fim).slice(0,10).split('-').reverse().join('/') : "Data da conferência"}`
+    : "Sem filtro de período na conferência";
   document.getElementById("relatorioDocEmissao").textContent=`Conferido em ${formatarDataConferencia(c.conferido_em||c.created_at)}`;
 
   const aviso=document.getElementById("avisoHistoricoConferencia");
@@ -2678,7 +2763,7 @@ async function abrirRelatorioAssinado(indice,imprimir=false){
     aviso.innerHTML=`<strong>📸 Relatório histórico assinado</strong>
       Esta é a fotografia oficial de ${snapshot.length} patrimônio(s) no momento da conferência
       <b>${escaparHtmlRelatorio(c.codigo_conferencia||"")}</b>. Movimentações posteriores não alteram este documento.
-      <br><button type="button" onclick="voltarRelatorioAtual()">← Voltar ao relatório atual</button>`;
+      <br>${temPermissaoRelatoriosBDR("RELATORIOS_EXPORTAR")?'<button type="button" onclick="imprimirRelatorio()">🖨 Imprimir termo / salvar PDF</button> ':''}<button type="button" onclick="voltarRelatorioAtual()">← Voltar ao relatório atual</button>`;
   }
 
   aplicarConferenciaNaImpressao(c,true);
@@ -2716,6 +2801,10 @@ function aplicarConferenciaNaImpressao(c,forcarHistorico=false){
   const imagem=document.getElementById("relatorioAssinaturaImagem");
   const imagemVisto=document.getElementById("relatorioVistoImagem");
   const imagemVistoAntes=document.getElementById("relatorioVistoAntesImagem");
+  const tituloDocumento=document.getElementById("relatorioDocTitulo");
+  const descricaoDocumento=document.getElementById("relatorioDocDescricao");
+  if(tituloDocumento)tituloDocumento.textContent="RELATÓRIO DE ATIVIDADES PATRIMONIAIS";
+  if(descricaoDocumento)descricaoDocumento.textContent="Relação dos patrimônios cadastrados no Atlas/BDR, contendo data, valor, identificação, usuário responsável e obra/setor de lançamento.";
 
   if(!c || (!forcarHistorico && !assinaturaCorrespondeAoRelatorio(c)) || !c.assinatura_base64){
     bloco?.classList.remove("ativo");
@@ -2727,6 +2816,20 @@ function aplicarConferenciaNaImpressao(c,forcarHistorico=false){
     return false;
   }
 
+  const termo=c.patrimonios_json?.[0]?.termo_responsabilidade===true;
+  if(termo){
+    if(tituloDocumento)tituloDocumento.textContent="TERMO DE ENTREGA E RESPONSABILIDADE PATRIMONIAL";
+    if(descricaoDocumento)descricaoDocumento.textContent="Relação dos bens vinculados à obra indicada, conforme registro no momento da assinatura. Documento destinado a quem entrega e ao responsável pelo recebimento.";
+  }
+  document.getElementById("relatorioEntregaDados").hidden=!termo;
+  document.getElementById("relatorioEntreguePor").textContent=c.criado_por_nome||"-";
+  document.getElementById("relatorioObservacaoCampo").hidden=!c.observacao;
+  document.getElementById("relatorioObservacaoTermo").textContent=c.observacao||"";
+  document.getElementById("relatorioRecebedorLegenda").hidden=!termo;
+  const declaracao=document.getElementById("relatorioDeclaracaoResponsabilidade");
+  declaracao.hidden=!termo;
+  declaracao.textContent=termo?(c.patrimonios_json[0].declaracao_responsabilidade||DECLARACAO_RESPONSABILIDADE_PATRIMONIAL):"";
+  document.getElementById("relatorioTituloConferencia").textContent=termo?"REGISTRO DE RECEBIMENTO E RESPONSABILIDADE":"CONFERÊNCIA PATRIMONIAL";
   document.getElementById("relatorioAssinaturaNomeFinal").textContent=c.responsavel_nome || "-";
   document.getElementById("relatorioAssinaturaCargo").textContent=c.responsavel_cargo || "-";
   document.getElementById("relatorioAssinaturaFuncao").textContent=c.responsavel_funcao || "-";
@@ -2793,7 +2896,8 @@ function mostrarSituacaoUltimaConferencia(c){
 }
 
 async function carregarConferenciaCompativel(){
-  if(modoRelatorioHistorico)return;
+  if(modoRelatorioHistorico || !temPermissaoRelatoriosBDR("PATRIMONIO_CONFERIR_RELATORIO"))return;
+  const chaveConsulta=chaveSnapshotConferencia(snapshotPatrimoniosConferencia());
   conferenciaAtualRelatorio=null;
   aplicarConferenciaNaImpressao(null);
   const obra=obraUnicaSelecionadaRelatorio();
@@ -2805,6 +2909,7 @@ async function carregarConferenciaCompativel(){
   try{
     const {data,error}=await db().from("conferencias_patrimoniais").select("*").eq("obra_id",obra.id).eq("status","CONFERIDO").order("conferido_em",{ascending:false}).limit(20);
     if(error)throw error;
+    if(modoRelatorioHistorico || String(obraUnicaSelecionadaRelatorio()?.id)!==String(obra.id) || chaveConsulta!==chaveSnapshotConferencia(snapshotPatrimoniosConferencia()))return;
     const lista=data||[];
     const ultima=lista[0]||null;
     mostrarSituacaoUltimaConferencia(ultima);
@@ -2829,18 +2934,18 @@ function renderizarTodosItensParaImpressao(){
     const tipo=String(p.tipo_item||"OUTRO").toUpperCase();
     corpo.innerHTML+=`<tr>
       <td class="relatorio-numero-linha">${indice+1}</td>
-      <td>${identificacaoInteligenteRelatorio(p)}</td>
-      <td>${p.nome_bem || "-"}</td>
+      <td>${escaparHtmlRelatorio(identificacaoInteligenteRelatorio(p))}</td>
+      <td>${escaparHtmlRelatorio(p.nome_bem || "-")}</td>
       <td>${tipo==="MAQUINA" ? "MÁQUINA PESADA" : tipo.replaceAll("_"," ")}</td>
       <td><span class="status ${statusPatrimonioRelatorio(p)}">${statusPatrimonioRelatorio(p).replaceAll("_"," ")}</span></td>
-      <td class="coluna-obra-relatorio">${obraObj ? `${obraObj.codigo_obra || obraObj.codigo_sienge || "-"} - ${obraObj.nome || "-"}` : (p.localizacao || "-")}</td>
-      <td>${p.marca || "-"}</td><td>${p.modelo || "-"}</td><td>${p.numero_serie || p.placa || "-"}</td>
-      <td>${valorPatrimonioRelatorio(p)}</td><td>${formatarDataHoraCadastroPatrimonio(p)}</td><td>${p.usuario_cadastro || p.cadastrado_por || "-"}</td>
+      <td class="coluna-obra-relatorio">${modoRelatorioHistorico ? escaparHtmlRelatorio(p.localizacao||"-") : (obraObj ? `${obraObj.codigo_obra || obraObj.codigo_sienge || "-"} - ${obraObj.nome || "-"}` : (p.localizacao || "-"))}</td>
+      <td>${escaparHtmlRelatorio(p.marca || "-")}</td><td>${escaparHtmlRelatorio(p.modelo || "-")}</td><td>${escaparHtmlRelatorio(p.numero_serie || p.placa || "-")}</td>
+      <td>${valorPatrimonioRelatorio(p)}</td><td>${formatarDataHoraCadastroPatrimonio(p)}</td><td>${escaparHtmlRelatorio(p.usuario_cadastro || p.cadastrado_por || "-")}</td>
     </tr>`;
   });
 }
 /* Dialogo institucional Atlas: evita confirmacoes nativas do navegador. */
-function confirmarRelatorioAtlas(mensagem, titulo="Confirmação do relatório"){
+function confirmarRelatorioAtlas(mensagem, titulo="Confirmação do relatório",textoSim="Continuar",textoNao="Cancelar"){
   return new Promise(resolve=>{
     const anterior=document.getElementById("atlasDialogoRelatorio");
     if(anterior) anterior.remove();
@@ -2854,6 +2959,8 @@ function confirmarRelatorioAtlas(mensagem, titulo="Confirmação do relatório")
     </section>`;
     fundo.querySelector("#atlasDialogoTitulo").textContent=titulo;
     fundo.querySelector("#atlasDialogoMensagem").textContent=mensagem;
+    fundo.querySelector('[data-resposta="sim"]').textContent=textoSim;
+    fundo.querySelector('[data-resposta="nao"]').textContent=textoNao;
     document.body.appendChild(fundo);
     const anteriorFoco=document.activeElement;
     const concluir=(valor)=>{document.removeEventListener("keydown",tecla);fundo.remove();anteriorFoco?.focus?.();resolve(valor)};
@@ -2869,7 +2976,7 @@ async function imprimirRelatorio(){
   if(!exigirPermissaoRelatoriosBDR("RELATORIOS_EXPORTAR","Você não tem permissão para imprimir/exportar relatórios.")) return;
   if(filtradosAtuais.length===0){alert("Nenhum patrimônio encontrado para imprimir.");return}
   atualizarCabecalhoDocumentoRelatorio();
-  const possuiAssinatura=aplicarConferenciaNaImpressao(conferenciaAtualRelatorio);
+  const possuiAssinatura=aplicarConferenciaNaImpressao(conferenciaAtualRelatorio,modoRelatorioHistorico);
   if(!possuiAssinatura){
     const continuar=await confirmarRelatorioAtlas("Este relatório ainda não possui conferência assinada. Deseja imprimir sem assinatura?", "Imprimir sem assinatura?");
     if(!continuar)return;
@@ -2877,7 +2984,9 @@ async function imprimirRelatorio(){
   const tituloAnterior=document.title;
   const obraArquivo=nomesObrasRelatorioAtual().replace(/[^a-zA-Z0-9À-ÿ]+/g,"_").replace(/^_+|_+$/g,"").slice(0,60);
   renderizarTodosItensParaImpressao();
-  document.title=`Relatorio_Atividades_Patrimoniais_${obraArquivo || "BDR"}`;
+  const termo=possuiAssinatura&&conferenciaAtualRelatorio?.patrimonios_json?.[0]?.termo_responsabilidade===true;
+  const codigo=String(conferenciaAtualRelatorio?.codigo_conferencia||"").replace(/[^a-zA-Z0-9_-]/g,"");
+  document.title=termo?`Termo_Responsabilidade_${codigo}_${obraArquivo||"BDR"}`:`Relatorio_Atividades_Patrimoniais_${obraArquivo || "BDR"}`;
   let restaurado=false;
   const restaurar=()=>{if(restaurado)return;restaurado=true;document.title=tituloAnterior;renderizarTabelaPaginaRelatorio();window.removeEventListener("afterprint",restaurar)};
   window.addEventListener("afterprint",restaurar);
@@ -4021,11 +4130,12 @@ function prefixoSienge(p){
   return "BDR";
 }
 
-function exportarSiengeCSV(){
+function exportarSiengeCSV(usarSelecaoSienge=false){
 
   if(!exigirPermissaoRelatoriosBDR("SIENGE_EXPORTAR", "Você não tem permissão para exportar Sienge.")) return;
 
-  if(filtradosAtuais.length === 0){
+  const listaExportacao=usarSelecaoSienge?filtrarPatrimoniosRelatorio(true):filtradosAtuais;
+  if(listaExportacao.length === 0){
     alert("Nenhum bem filtrado para exportar ao Sienge.");
     return;
   }
@@ -4056,7 +4166,7 @@ function exportarSiengeCSV(){
     "Placa"
   ]);
 
-  filtradosAtuais.forEach(p => {
+  listaExportacao.forEach(p => {
     const obra = obraDoPatrimonio(p);
 
     const prefixo = "BDR";

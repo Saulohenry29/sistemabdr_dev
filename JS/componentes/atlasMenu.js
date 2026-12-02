@@ -38,6 +38,7 @@
         </div>
         <nav class="bdr-menu" aria-label="Menu principal">
           ${itens.filter(([modulo]) => {
+            if(modulo === "scanner") return ["localhost","127.0.0.1","[::1]"].includes(location.hostname);
             if(modulo !== "sentinela") return true;
             try { const u=JSON.parse(localStorage.getItem("usuario_logado")||localStorage.getItem("usuarioLogado")||"null"); return Number(u?.id)===1; }catch(_){return false;}
           }).map(([modulo,pagina,permissao,tip,icone]) => `

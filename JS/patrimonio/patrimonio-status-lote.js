@@ -3,7 +3,9 @@
   "use strict";
   let filtrados=[], ocupado=false, modal=null, selecao=null;
   const statusPermitidos=new Set(["ESTOQUE","EM_USO","MANUTENCAO"]);
-  const rotulo=s=>({ESTOQUE:"Em estoque",EM_USO:"Em uso",MANUTENCAO:"Manutenção",MISTO:"Status variados"})[s]||s;
+  const destinosPermitidos=new Set([...statusPermitidos,"BAIXADO"]);
+  const motivosBaixa=["Descarte / Inservível","Sucata","Avaria sem recuperação","Perda","Extravio","Outro"];
+  const rotulo=s=>({BAIXADO:"Baixado",ESTOQUE:"Em estoque",EM_USO:"Em uso",MANUTENCAO:"Manutenção",MISTO:"Status variados"})[s]||s;
   const permitido=()=>usuarioTemPermissao("PATRIMONIO_MOVIMENTAR");
   const apto=p=>p && p.ativo===true && statusPermitidos.has(p.status) &&
     !p.__offline_pendente && !p.__atlas_remessa && p.id && p.obra_id && p.codigo_qr;
@@ -72,31 +74,50 @@
     modal.innerHTML='<header class="asl-head"><span class="asl-icon" aria-hidden="true">⇄</span><div class="asl-head-text"><h2 id="atlasStatusLoteTitulo">Alterar status em lote</h2><div class="asl-sub" id="atlasStatusLoteResumo"></div></div><button type="button" class="asl-close" id="atlasStatusLoteFechar" aria-label="Fechar">×</button></header>'+
       '<div class="asl-body"><div class="asl-summary"><div><strong id="atlasStatusLoteQtd" class="asl-count">0</strong><span class="asl-count-label">Patrimônios selecionados</span></div><div class="asl-route"><span class="asl-pill" id="atlasStatusLoteOrigemVisual"></span><span aria-hidden="true">→</span><span class="asl-pill" id="atlasStatusLoteDestinoVisual"></span></div></div>'+
       '<details class="asl-items"><summary>Conferir patrimônios selecionados</summary><ul id="atlasStatusLoteGrupos" class="asl-groups"></ul></details>'+
-      '<div class="asl-field"><label for="atlasStatusLoteDestino">Novo status</label><select id="atlasStatusLoteDestino"><option value="EM_USO">Em uso</option><option value="ESTOQUE">Em estoque</option><option value="MANUTENCAO">Manutenção</option></select><span class="asl-help" id="atlasStatusLoteInfo">Somente o status será alterado; nenhuma remessa ou ordem de serviço será criada.</span></div>'+
-      '<div class="asl-field"><label for="atlasStatusLoteMotivo">Justificativa *</label><textarea id="atlasStatusLoteMotivo" maxlength="500" rows="3" placeholder="Ex.: patrimônios disponibilizados para utilização na obra."></textarea><span class="asl-help">A justificativa será registrada no histórico de cada patrimônio.</span></div>'+
+      '<div class="asl-field"><span class="asl-label" id="aslNovoStatus">Novo status</span><div class="asl-status-options" role="group" aria-labelledby="aslNovoStatus">'+
+      [['EM_USO','▶','Em uso'],['ESTOQUE','▤','Em estoque'],['MANUTENCAO','⚒','Manutenção'],['BAIXADO','↓','Baixado']].map(([v,icon,label])=>'<button type="button" class="asl-status-option" data-status="'+v+'" aria-pressed="false"><span aria-hidden="true">'+icon+'</span> '+label+'</button>').join('')+'</div><input type="hidden" id="atlasStatusLoteDestino"><span class="asl-help" id="atlasStatusLoteInfo"></span></div>'+
+      '<div class="asl-field" id="aslBaixaCampo" hidden><label for="aslBaixaMotivo">Motivo da baixa *</label><select id="aslBaixaMotivo"><option value="">Selecione o motivo...</option>'+motivosBaixa.map(m=>'<option>'+m+'</option>').join('')+'</select></div>'+
+      '<fieldset class="asl-modo"><legend>Modo da justificativa</legend><div class="asl-modo-grid"><label><input type="radio" name="aslModoJustificativa" value="geral" checked> Geral para todos</label><label><input type="radio" name="aslModoJustificativa" value="individual"> Individual por patrimônio</label></div></fieldset>'+
+      '<div class="asl-field" id="aslGeral"><label for="atlasStatusLoteMotivo">Justificativa obrigatória *</label><textarea id="atlasStatusLoteMotivo" maxlength="500" rows="3" placeholder="Informe o motivo da movimentação..."></textarea></div>'+
+      '<div class="asl-field" id="aslIndividual" hidden><span class="asl-label">Justificativa por patrimônio *</span><div id="aslIndividualLista" class="asl-individual-lista"></div></div>'+
+      '<div class="asl-help asl-note">A justificativa será registrada no histórico de cada patrimônio. A baixa não exclui o cadastro.</div>'+
       '<div id="atlasStatusLoteErro" class="asl-error" role="alert"></div></div>'+
       '<footer class="asl-footer"><button type="button" class="asl-cancel" id="atlasStatusLoteCancelar">Cancelar</button><button type="button" class="asl-confirm" id="atlasStatusLoteConfirmar">Confirmar alteração</button></footer>';
     document.body.appendChild(modal);
     el("atlasStatusLoteCancelar").addEventListener("click",()=>{if(!ocupado)modal.close();});
     el("atlasStatusLoteFechar").addEventListener("click",()=>{if(!ocupado)modal.close();});
-    el("atlasStatusLoteDestino").addEventListener("change",atualizarDestinoVisual);
+    modal.querySelectorAll('.asl-status-option').forEach(b=>b.addEventListener('click',()=>{if(ocupado||b.disabled)return;el('atlasStatusLoteDestino').value=b.dataset.status;atualizarDestinoVisual();}));
+    modal.querySelectorAll('input[name="aslModoJustificativa"]').forEach(r=>r.addEventListener('change',atualizarModo));
+
     el("atlasStatusLoteConfirmar").addEventListener("click",confirmar);
     modal.addEventListener("cancel",e=>{if(ocupado)e.preventDefault();});
     modal.addEventListener("close",()=>{selecao=null;});
     return modal;
   }
 
+  const modoIndividual=()=>modal.querySelector('input[name="aslModoJustificativa"]:checked')?.value==='individual';
+  function atualizarModo(){
+    const individual=modoIndividual();
+    el('aslGeral').hidden=individual;el('aslIndividual').hidden=!individual;
+    if(!selecao)return;
+    const novo=el('atlasStatusLoteDestino').value;
+    for(const campo of el('aslIndividualLista').querySelectorAll('[data-item-id]')){
+      campo.hidden=selecao.itens.find(i=>i.id===campo.dataset.itemId)?.status===novo;
+    }
+  }
   function atualizarDestinoVisual(){
     const destino=el("atlasStatusLoteDestino").value;
     const visual=el("atlasStatusLoteDestinoVisual");
-    visual.dataset.status=destino;
-    visual.textContent=rotulo(destino);
+    visual.dataset.status=destino;visual.textContent=rotulo(destino);
     if(!selecao)return;
+    modal.querySelectorAll('.asl-status-option').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.status===destino));b.disabled=ocupado||b.dataset.status===selecao.origem;});
+    const baixa=destino==='BAIXADO';el('aslBaixaCampo').hidden=!baixa;
     const qtd=selecao.itens.filter(i=>i.status!==destino).length;
     const iguais=selecao.itens.length-qtd;
-    el("atlasStatusLoteConfirmar").textContent="Confirmar alteração ("+qtd+")";
-    el("atlasStatusLoteConfirmar").disabled=qtd===0||ocupado;
-    el("atlasStatusLoteInfo").textContent=(iguais?iguais+" já estão neste status e serão mantidos. ":"")+"Somente o status será alterado; nenhuma remessa ou ordem de serviço será criada."+(destino==="MANUTENCAO"?" Para abrir uma ordem de manutenção, use a ação Manutenção.":"");
+    const btn=el("atlasStatusLoteConfirmar");btn.textContent=(baixa?'Confirmar baixa (':'Confirmar alteração (')+qtd+")";
+    btn.classList.toggle('asl-baixa',baixa);btn.disabled=qtd===0||ocupado;
+    el("atlasStatusLoteInfo").textContent=(iguais?iguais+" já estão neste status e serão mantidos. ":"")+(baixa?'A baixa mantém o cadastro e o histórico. Nenhum vínculo aberto pode ser baixado.':"Somente o status será alterado; nenhuma remessa ou ordem de serviço será criada."+(destino==="MANUTENCAO"?" Para abrir uma ordem de manutenção, use a ação Manutenção.":""));
+    atualizarModo();
   }
 
   function abrir(){
@@ -129,7 +150,15 @@
       detalhes.append(titulo,cod);li.append(detalhes);lista.append(li);
     });
     const destino=el("atlasStatusLoteDestino");
-    [...destino.options].forEach(o=>{o.disabled=o.value===origem;});
+    const listaIndividual=el('aslIndividualLista');listaIndividual.replaceChildren();
+    for(const p of itens){
+      const bloco=document.createElement('div');bloco.className='asl-individual-item';bloco.dataset.itemId=String(p.id);
+      const label=document.createElement('label'),campo=document.createElement('textarea');
+      campo.id='aslObs-'+p.id;campo.rows=2;campo.maxLength=500;campo.placeholder='Justificativa deste patrimônio...';
+      label.htmlFor=campo.id;label.textContent=String(p.codigo_qr)+' — '+(p.nome_bem||'Sem descrição');bloco.append(label,campo);listaIndividual.append(bloco);
+    }
+    modal.querySelector('input[name="aslModoJustificativa"][value="geral"]').checked=true;
+    el('aslBaixaMotivo').value='';
     destino.value=origem==="ESTOQUE"?"EM_USO":"ESTOQUE";
     atualizarDestinoVisual();
     el("atlasStatusLoteMotivo").value="";
@@ -184,15 +213,21 @@
     const erro=el("atlasStatusLoteErro"), btn=el("atlasStatusLoteConfirmar"), cancelar=el("atlasStatusLoteCancelar");
     const destino=el("atlasStatusLoteDestino"), motivo=el("atlasStatusLoteMotivo");
     const novo=destino.value, justificativa=motivo.value.trim(), atual=selecao;
+    const baixa=novo==='BAIXADO', individual=modoIndividual(), motivoBaixa=el('aslBaixaMotivo').value;
     erro.textContent="";
     if(!permitido()||patrimonioOffline()){erro.textContent="Sem permissão ou conexão. Nenhuma alteração realizada.";return;}
     const mudancas=atual.itens.filter(i=>i.status!==novo);
-    if(!statusPermitidos.has(novo)||!mudancas.length||justificativa.length<5){erro.textContent="Escolha o novo status e informe uma justificativa com pelo menos 5 caracteres.";return;}
-    ocupado=true;btn.disabled=cancelar.disabled=destino.disabled=motivo.disabled=el("atlasStatusLoteFechar").disabled=true;btn.textContent="Salvando...";atualizarBotoes();
+    if(!destinosPermitidos.has(novo)||!mudancas.length){erro.textContent='Escolha um novo status válido.';return;}
+    if(baixa&&!motivosBaixa.includes(motivoBaixa)){erro.textContent='Selecione o motivo da baixa.';return;}
+    const payload=atual.itens.map(i=>({...i,...(i.status!==novo?{observacao:individual?el('aslObs-'+i.id).value.trim():justificativa,...(baixa?{motivo_baixa:motivoBaixa}:{})}:{})}));
+    const incompleto=payload.find(i=>i.status!==novo&&(i.observacao.length<5||i.observacao.length>500));
+    if(incompleto){erro.textContent='Informe uma justificativa de 5 a 500 caracteres'+(individual?' para '+atual.codigos[atual.ids.indexOf(incompleto.id)]: '')+'.';if(individual)el('aslObs-'+incompleto.id)?.focus();else motivo.focus();return;}
+
+    ocupado=true;const controles=[...modal.querySelectorAll('button,input,textarea,select')];const estados=controles.map(c=>c.disabled);controles.forEach(c=>c.disabled=true);btn.textContent="Salvando...";atualizarBotoes();
     let gravado=false;
     try{
       const {data,error}=await db().rpc("atlas_classificar_status_patrimonio_lote",{
-        p_itens:atual.itens,p_obra_id:atual.obraId,p_status_novo:novo,p_observacao:justificativa
+        p_itens:payload,p_obra_id:atual.obraId,p_status_novo:novo,p_observacao:individual?null:justificativa
       });
       if(error)throw error;
       if(Number(data)!==mudancas.length)throw Error("Resposta inesperada. Recarregue e confira antes de repetir.");
@@ -203,8 +238,8 @@
       modal.close();
       bdrCancelarSelecaoEtiquetas();
       renderizarPatrimonios();
+      atlasAvisoPatrimonio(baixa?'Baixa registrada':"Status atualizado",mudancas.length+" patrimônio(s) alterado(s) para "+rotulo(novo)+".");
       await carregarPatrimonios();
-      atlasAvisoPatrimonio("Status atualizado",mudancas.length+" patrimônio(s) alterado(s) para "+rotulo(novo)+".");
     }catch(e){
       if(gravado){aviso("Status salvo. Atualize a página para conferir a lista.");}
       else if(String(e?.message||"").includes("O lote contém patrimônio vinculado")){
@@ -217,7 +252,7 @@
         }catch(_){erro.textContent=mensagem+"\n\nNão foi possível consultar os detalhes dos vínculos.";}
       }else erro.textContent=(e?.message||"Não foi possível concluir.")+" Confira os status antes de tentar novamente.";
     }finally{
-      ocupado=false;btn.disabled=cancelar.disabled=destino.disabled=motivo.disabled=el("atlasStatusLoteFechar").disabled=false;if(modal.open&&selecao)atualizarDestinoVisual();atualizarBotoes();
+      ocupado=false;controles.forEach((c,i)=>c.disabled=estados[i]);if(modal.open&&selecao)atualizarDestinoVisual();atualizarBotoes();
     }
   }
 
