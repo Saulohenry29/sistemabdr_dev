@@ -224,7 +224,7 @@
       }
       await carregarScript('./JS/expedicao/expedicaoImagens.js');
       await carregarScript('./JS/componentes/atlasGaleria.js?v=20261130-galeria');
-      await carregarScript('./JS/expedicao/expedicaoCore.js?v=20261203-fiscal-operacional');
+      await carregarScript('./JS/expedicao/expedicaoCore.js?v=20261203-recebimento-proprio');
 
       instalarAbaLazy();
       instalarAcoesLazy();

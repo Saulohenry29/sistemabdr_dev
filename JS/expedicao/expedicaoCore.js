@@ -374,11 +374,20 @@ function atlasExpedicaoExibirErroCarga(e){
    com a mesma RPC transacional utilizada no módulo Patrimônio. */
 let atlasRemessasPatrimoniais = [];
 let atlasFiscalRemessasIds = new Set();
+let atlasRPReceberIds = new Set();
+async function atlasAtualizarRecebimentosRP(){
+  atlasRPReceberIds=new Set();
+  const {data,error}=await db().rpc('atlas_rp_recebimentos_autorizados');
+  if(error)throw error;
+  if(!Array.isArray(data))throw new Error('Autorização de recebimento indisponível.');
+  atlasRPReceberIds=new Set(data.map(Number));
+}
 let atlasRemessasErro = "";
 
 async function atlasCarregarRemessasPatrimoniais(){
   atlasRemessasPatrimoniais = [];
   atlasFiscalRemessasIds = new Set();
+  atlasRPReceberIds = new Set();
   atlasRemessasErro = "";
   try{
     const resultado = await db().from("atlas_patrimonio_remessas")
@@ -387,6 +396,7 @@ async function atlasCarregarRemessasPatrimoniais(){
       .limit(200);
     if(resultado.error) throw resultado.error;
     atlasRemessasPatrimoniais = resultado.data || [];
+    try{await atlasAtualizarRecebimentosRP();}catch(e){console.warn('Atlas: recebimentos autorizados indisponíveis',e.message||e);}
     const fiscal=await db().rpc('atlas_rp_fiscal_pendentes');
     if(!fiscal.error&&Array.isArray(fiscal.data)){
       atlasFiscalRemessasIds=new Set(fiscal.data.map(r=>Number(r.id)));
@@ -3589,19 +3599,10 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
 
   /* RP utiliza a apresentação oficial do modal, mas nunca o identificador
      nem as operações de um PED. Não altera a proteção de pedidos existente. */
-  // RP e PED são fluxos distintos. O recebimento da RP utiliza a RPC
-  // patrimonial existente e exige a obra OPERACIONAL de destino, não só
-  // o acesso de consulta a obras liberadas ou o perfil MASTER/ADMIN.
+  // RP: o banco valida vínculo de atuação e permissão de própria remessa.
   const atlasRPRecebimentosEmAndamento = new Set();
-
   function atlasPodeReceberRemessaPatrimonial(remessa){
-    if(atlasNorm(remessa?.status).replaceAll(" ","_") !== "EM_TRANSITO") return false;
-    const destinoId=Number(remessa?.obra_destino_id || 0);
-    if(!destinoId || destinoId !== Number(atlasObraOperacionalId || 0)) return false;
-    const usuario=atlasUsuario();
-    if(Number(usuario?.id || usuario?.usuario_id || 0) === 1) return true;
-    // Falhar fechado se o gestor de permissões não estiver carregado.
-    return window.BDRMenuPermissoes?.temPermissao?.("PATRIMONIO_MOVIMENTAR",usuario) === true;
+    return atlasNorm(remessa?.status).replaceAll(" ","_")==="EM_TRANSITO" && atlasRPReceberIds.has(Number(remessa?.id));
   }
 
   async function atlasNotificarOrigemRP(remessa, usuario, divergencia){
@@ -3630,7 +3631,7 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
     if(!Number.isSafeInteger(remessaId) || remessaId < 1 || atlasRPRecebimentosEmAndamento.has(remessaId)) return;
     const remessa=atlasRemessasPatrimoniais.find(r=>Number(r.id)===remessaId);
     if(!remessa || !atlasPodeReceberRemessaPatrimonial(remessa)){
-      return atlasToast("⚠ Somente a obra operacional de destino, com permissão de movimentação, pode receber esta remessa.");
+      return atlasToast("⚠ Recebimento não autorizado. Confira o acesso à obra de destino e a permissão para receber a própria remessa.");
     }
     atlasRPRecebimentosEmAndamento.add(remessaId);
     const botao=document.getElementById("atlasRPBtnReceber");
@@ -3651,7 +3652,7 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
 
       // Não confiar no estado de uma tela que pode estar aberta há minutos.
       // A RPC é a autoridade final sobre a transação, mas revalidamos também aqui.
-      await carregarContextoOperacionalExpedicao();
+      await atlasAtualizarRecebimentosRP();
       const {data:atual,error:erroLeitura}=await db().from("atlas_patrimonio_remessas")
         .select("*").eq("id",remessaId).maybeSingle();
       if(erroLeitura) throw erroLeitura;
@@ -3659,7 +3660,7 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
         throw new Error("A remessa mudou de situação. Atualize a Expedição antes de tentar novamente.");
       }
       if(!atlasPodeReceberRemessaPatrimonial(atual)){
-        throw new Error("Recebimento não autorizado para sua obra operacional de destino.");
+        throw new Error("Recebimento não autorizado para este funcionário.");
       }
       const usuario=atlasUsuario();
       const localizacao=String(document.getElementById("atlasRPLocalRecebimento")?.value || "").trim();
@@ -3785,9 +3786,10 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
       const finalizado=["RECEBIDA","RECEBIDO","RECEBIDA_DIVERGENCIA","RECEBIDO_COM_DIVERGENCIA"].includes(String(remessa.status).toUpperCase());
       const aReceber=atlasNorm(remessa.status).replaceAll(" ","_")==="EM_TRANSITO";
       const podeReceber=atlasPodeReceberRemessaPatrimonial(remessa);
-      const avisoRecebimento=Number(atlasObraOperacionalId || 0)!==Number(remessa.obra_destino_id || 0)
-        ? `Recebimento exclusivo da obra de destino. Sua obra operacional é ${nomeObra(atlasObraOperacionalId) || "não identificada"}.`
-        : "Seu usuário não possui a permissão PATRIMONIO_MOVIMENTAR para confirmar o recebimento.";
+      const uReceb=atlasUsuario(), propria=Number(remessa.enviado_por_id)===Number(uReceb?.id||uReceb?.usuario_id);
+      const avisoRecebimento=propria
+        ? "Confira em Usuários a permissão Receber a própria remessa e o acesso à obra de destino."
+        : "Recebimento reservado a funcionários autorizados a movimentar patrimônios na obra de destino.";
       const comDivergencia=["RECEBIDA_DIVERGENCIA","RECEBIDO_COM_DIVERGENCIA"].includes(atlasNorm(remessa.status));
       const etapas = [
         ["Transferido",true],["Em trânsito",aReceber || finalizado],["A receber",finalizado && !comDivergencia],["Recebido",finalizado && !comDivergencia]
@@ -3832,20 +3834,18 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
     const normalizar = v => atlasNorm(v);
     const nomeAtual = normalizar(u.nome || "");
     const visiveis = atlasRemessasPatrimoniais.filter(r =>
-      atlasFiscalRemessasIds.has(Number(r.id)) || uid === 1 ||
+      atlasRPReceberIds.has(Number(r.id)) || atlasFiscalRemessasIds.has(Number(r.id)) || uid === 1 ||
       escopo.has(Number(r.obra_origem_id)) ||
       escopo.has(Number(r.obra_destino_id)) ||
       (nomeAtual && normalizar(r.enviado_por_nome) === nomeAtual)
     );
 
     const emTransito = r => normalizar(r.status).replaceAll(" ", "_") === "EM_TRANSITO";
-    const destino = visiveis.filter(r => emTransito(r) && operacional &&
-      Number(r.obra_destino_id) === operacional);
-    const transito = visiveis.filter(r => emTransito(r) &&
-      (uid === 1 ||
+    const destino = visiveis.filter(r => atlasPodeReceberRemessaPatrimonial(r));
+    const transito = visiveis.filter(r => emTransito(r) && !atlasPodeReceberRemessaPatrimonial(r) &&
+      (uid === 1 || Number(r.enviado_por_id)===uid ||
        (operacional && Number(r.obra_origem_id) === operacional) ||
-       (nomeAtual && normalizar(r.enviado_por_nome) === nomeAtual)) &&
-      !(uid !== 1 && operacional && Number(r.obra_destino_id) === operacional));
+       (nomeAtual && normalizar(r.enviado_por_nome) === nomeAtual)));
     const fiscal = visiveis.filter(r => ["ANALISE_FISCAL","AGUARDANDO_NFE","AGUARDANDO_EXPEDICAO"].includes(normalizar(r.status).replaceAll(" ","_"))
       && (atlasFiscalRemessasIds.has(Number(r.id)) || uid===1 || escopo.has(Number(r.obra_origem_id)) || Number(r.enviado_por_id)===uid));
     const historico = visiveis.filter(r =>

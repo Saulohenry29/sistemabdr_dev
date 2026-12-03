@@ -5,6 +5,7 @@
 
   const state = {
     remessas:[],
+    recebimentosAutorizados:new Set(),
     itensSelecionados:new Set(),
     schemaDisponivel:null,
     carregando:false,
@@ -40,14 +41,17 @@
     return new Set(ids);
   }
   function remessaVisivel(r){ const set=idsObrasUsuario(); return !set || set.has(texto(r.obra_origem_id)) || set.has(texto(r.obra_destino_id)); }
-  // Recebimento é operacional e endereçado: somente a obra principal/ativa do
-  // usuário pode receber. obras_liberadas, MASTER e visão global não transformam
-  // o usuário em destinatário de outra obra.
-  function obraOperacionalUsuario(){ return texto(usuario().obra_id); }
+  async function atualizarRecebimentosAutorizados(){
+    state.recebimentosAutorizados=new Set();
+    const {data,error}=await db().rpc('atlas_rp_recebimentos_autorizados');
+    if(error)throw error;
+    if(!Array.isArray(data))throw new Error('Autorização de recebimento indisponível.');
+    state.recebimentosAutorizados=new Set(data.map(Number));
+  }
   function remessaDestinoUsuario(r){
-    const destino=texto(r?.obra_destino_id);
-    const operacional=obraOperacionalUsuario();
-    return !!destino && !!operacional && destino===operacional;
+    if(r?.status==='EM_TRANSITO')return state.recebimentosAutorizados.has(Number(r.id));
+    const u=usuario();
+    return Number(r?.recebido_por_id)===Number(u.id||u.usuario_id||0) || texto(r?.obra_destino_id)===texto(u.obra_id);
   }
   function statusAmigavel(status){ return ({ANALISE_FISCAL:'ANÁLISE FISCAL',AGUARDANDO_NFE:'AGUARDANDO NF-e',AGUARDANDO_EXPEDICAO:'LIBERADO',RESERVADO:'RESERVADO',EM_USO:'EM USO',EM_TRANSITO:'EM TRÂNSITO',ESTOQUE:'ESTOQUE',RECEBIDA:'RECEBIDA',RECEBIDA_DIVERGENCIA:'RECEBIDA COM DIVERGÊNCIA',CANCELADA:'RECUSADA'})[texto(status)] || texto(status).replaceAll('_',' '); }
   function statusPatrimonio(p){
@@ -96,6 +100,7 @@
       const {data,error}=await db().from('atlas_patrimonio_remessas').select('*').order('enviado_em',{ascending:false}).limit(200);
       if(error) throw error;
       state.remessas=data||[];
+      try{await atualizarRecebimentosAutorizados();}catch(e){console.warn('Atlas: recebimentos autorizados indisponíveis',e.message||e);}
       await carregarItensEmTransito();
       atualizarResumo();
       if(renderizar!==false && typeof window.renderizarPatrimonios==='function') window.renderizarPatrimonios();
@@ -395,7 +400,7 @@
   async function notificarOrigemRecebida(remessa){
     const gestor=window.AtlasGestorNotificacoes;
     const uid=remessa.solicitado_por_id||remessa.enviado_por_id;
-    if(!uid) return;
+    if(!uid||Number(uid)===Number(usuario().id||usuario().usuario_id)) return;
     const recusada=remessa.status==='CANCELADA';
     const divergencia=remessa.status==='RECEBIDA_DIVERGENCIA';
     const titulo=recusada?'Transferência patrimonial recusada':divergencia?'Transferência recebida com divergência':'Transferência patrimonial recebida';
@@ -615,7 +620,8 @@
     if(!rem)return alert('Remessa não encontrada.');
     if(rem.status!=='EM_TRANSITO')return alert('Esta remessa não está em trânsito.');
     if(!podeMovimentar())return alert('Você não tem permissão para receber patrimônios.');
-    if(!remessaDestinoUsuario(rem))return alert('Esta remessa foi endereçada a outra obra. Somente a obra destinatária pode confirmar o recebimento.');
+    try{await atualizarRecebimentosAutorizados();}catch(e){return aviso('Não foi possível verificar a autorização de recebimento.');}
+    if(!remessaDestinoUsuario(rem))return aviso('Recebimento não autorizado. Confira o acesso ao destino e a permissão de receber a própria remessa.');
     if(!window.AtlasModal?.recebimento)return alert('O recebimento oficial da Expedição não está carregado.');
 
     const decisao=await window.AtlasModal.recebimento({
