@@ -37,7 +37,11 @@ body{
 .logo h1{color:#a4161a;margin-top:10px}
 .logo p{color:#555;margin-top:5px}
 label{display:block;margin-top:15px;margin-bottom:5px;font-weight:bold}
-input{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:15px}
+:root{--atlas-font-campo:15px}
+@media (max-width:768px), (any-pointer:coarse){
+  :root{--atlas-font-campo:16px}
+}
+input{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:var(--atlas-font-campo)}
 .campo-senha{position:relative}
 .campo-senha input{padding-right:48px}
 .btn-mostrar{
