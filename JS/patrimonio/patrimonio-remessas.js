@@ -100,7 +100,17 @@
       const {data,error}=await db().from('atlas_patrimonio_remessas').select('*').order('enviado_em',{ascending:false}).limit(200);
       if(error) throw error;
       state.remessas=data||[];
-      try{await atualizarRecebimentosAutorizados();}catch(e){console.warn('Atlas: recebimentos autorizados indisponíveis',e.message||e);}
+      try{
+        await atualizarRecebimentosAutorizados();
+        const mapa=new Map(state.remessas.map(r=>[Number(r.id),r]));
+        const faltantes=[...state.recebimentosAutorizados].filter(id=>!mapa.has(id));
+        for(let i=0;i<faltantes.length;i+=100){
+          const res=await db().from('atlas_patrimonio_remessas').select('*').in('id',faltantes.slice(i,i+100));
+          if(res.error)throw res.error;
+          (res.data||[]).forEach(r=>mapa.set(Number(r.id),r));
+        }
+        state.remessas=[...mapa.values()];
+      }catch(e){console.warn('Atlas: recebimentos autorizados indisponíveis',e.message||e);}
       await carregarItensEmTransito();
       atualizarResumo();
       if(renderizar!==false && typeof window.renderizarPatrimonios==='function') window.renderizarPatrimonios();
@@ -603,6 +613,13 @@
 
   async function abrirDetalhe(id){
     const rem=state.remessas.find(r=>Number(r.id)===Number(id)); if(!rem)return;
+    try{
+      const atual=await db().from('atlas_patrimonio_remessas').select('*').eq('id',Number(id)).maybeSingle();
+      if(atual.error)throw atual.error;
+      if(!atual.data)throw new Error('Remessa indisponível.');
+      Object.assign(rem,atual.data);
+      if(rem.status==='EM_TRANSITO')await atualizarRecebimentosAutorizados();
+    }catch(e){return aviso('Não foi possível verificar a remessa: '+(e.message||e));}
     const {data:itens,error}=await db().from('atlas_patrimonio_remessa_itens').select('*').eq('remessa_id',id).order('id');
     if(error)return alert(error.message);
     document.getElementById('atlasRemessaDetalheTitulo').textContent=`${rem.codigo} • ${rem.status==='EM_TRANSITO'?'A RECEBER':statusAmigavel(rem.status)}`;

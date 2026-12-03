@@ -396,7 +396,18 @@ async function atlasCarregarRemessasPatrimoniais(){
       .limit(200);
     if(resultado.error) throw resultado.error;
     atlasRemessasPatrimoniais = resultado.data || [];
-    try{await atlasAtualizarRecebimentosRP();}catch(e){console.warn('Atlas: recebimentos autorizados indisponíveis',e.message||e);}
+    try{
+      await atlasAtualizarRecebimentosRP();
+      // A fila de recebimento não depende das 200 remessas mais recentes.
+      const mapa=new Map(atlasRemessasPatrimoniais.map(r=>[Number(r.id),r]));
+      const faltantes=[...atlasRPReceberIds].filter(id=>!mapa.has(id));
+      for(let i=0;i<faltantes.length;i+=100){
+        const res=await db().from("atlas_patrimonio_remessas").select("*").in("id",faltantes.slice(i,i+100));
+        if(res.error)throw res.error;
+        (res.data||[]).forEach(r=>mapa.set(Number(r.id),r));
+      }
+      atlasRemessasPatrimoniais=[...mapa.values()];
+    }catch(e){atlasRemessasErro=String(e.message||e);console.warn('Atlas: recebimentos autorizados indisponíveis',e.message||e);}
     const fiscal=await db().rpc('atlas_rp_fiscal_pendentes');
     if(!fiscal.error&&Array.isArray(fiscal.data)){
       atlasFiscalRemessasIds=new Set(fiscal.data.map(r=>Number(r.id)));
@@ -3722,6 +3733,12 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
       return atlasToast("⚠ Você não possui acesso a esta transferência.");
     }
     try{
+      // Permissões podem ter sido salvas com a tela aberta.
+      const atual=await db().from("atlas_patrimonio_remessas").select("*").eq("id",Number(id)).maybeSingle();
+      if(atual.error)throw atual.error;
+      if(!atual.data)throw new Error("Remessa indisponível.");
+      Object.assign(remessa,atual.data);
+      if(atlasNorm(remessa.status).replaceAll(" ","_")==="EM_TRANSITO")await atlasAtualizarRecebimentosRP();
       const {data,error} = await db().from("atlas_patrimonio_remessa_itens")
         .select("*").eq("remessa_id",Number(id)).order("id",{ascending:true});
       if(error) throw error;
@@ -3788,7 +3805,7 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
       const podeReceber=atlasPodeReceberRemessaPatrimonial(remessa);
       const uReceb=atlasUsuario(), propria=Number(remessa.enviado_por_id)===Number(uReceb?.id||uReceb?.usuario_id);
       const avisoRecebimento=propria
-        ? "Confira em Usuários a permissão Receber a própria remessa e o acesso à obra de destino."
+        ? "Confira em Usuários a permissão Receber a própria remessa (o OWNER tem acesso global às obras da empresa)."
         : "Recebimento reservado a funcionários autorizados a movimentar patrimônios na obra de destino.";
       const comDivergencia=["RECEBIDA_DIVERGENCIA","RECEBIDO_COM_DIVERGENCIA"].includes(atlasNorm(remessa.status));
       const etapas = [
