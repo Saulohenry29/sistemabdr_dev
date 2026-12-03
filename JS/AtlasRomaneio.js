@@ -980,6 +980,24 @@
       leitor.readAsDataURL(arquivo);
     });
   }
+  // A confirmação local e o aviso Realtime podem chegar em qualquer ordem.
+  // O registro vive na shell (mesma origem) e vale só para a ação, usuário e RP.
+  function rpConfirmacaoLocal(doc,tipo){
+    const uid=Number(usuarioAtual()?.id||usuarioAtual()?.usuario_id||0),rid=Number(doc?.id);
+    if(!uid||!rid)return ()=>{};
+    let host=global;
+    try{if(global.parent&&global.parent!==global&&global.parent.document)host=global.parent;}catch(_){}
+    const mapa=host.__atlasRPConfirmacoesLocais||(host.__atlasRPConfirmacoesLocais=new Map());
+    const agora=Date.now();
+    for(const [k,v] of mapa)if(v.ate<=agora)mapa.delete(k);
+    const chave=uid+':'+rid+':'+tipo,registro={ate:agora+60000};
+    mapa.set(chave,registro);
+    return sucesso=>{
+      if(mapa.get(chave)!==registro)return;
+      if(sucesso)registro.ate=Date.now()+30000;
+      else mapa.delete(chave);
+    };
+  }
   async function rpFiscalAtualizar(doc,mensagem){
     try{
       if(documentoAtual===doc)await abrirRemessa(doc.id);
@@ -993,6 +1011,7 @@
     if(fiscalMudou())return aviso('Salve a conferência dos valores fiscais antes de continuar.');
     rpFiscalBusy=true;rpFiscalBotoes(true);
     if(acao==='DISPENSAR'&&(!await confirmarRomaneio('Dispensar NF-e','Confirma a dispensa de NF-e e a liberação fiscal deste romaneio em seu nome?','Assinar e liberar')||documentoAtual!==doc)){rpFiscalBusy=false;rpFiscalBotoes(false);return;}
+    let concluirAviso=null;
     try{
       let xml=null,pdf=null;
       if(acao==='VINCULAR'){
@@ -1002,10 +1021,12 @@
         xml=await ax.text();pdf=await rpPdfBase64(ap);
         if(!pdf)throw new Error('PDF vazio ou inválido.');
       }
+      if(acao!=='EXIGIR')concluirAviso=rpConfirmacaoLocal(doc,'ROMANEIO_RP_LIBERADO');
       const {error}=await db().rpc('atlas_rp_piloto_decidir',{p_id:doc.id,p_acao:acao,p_xml:xml,p_pdf:pdf});
       if(error)throw error;
+      concluirAviso?.(true);
       await rpFiscalAtualizar(doc,acao==='EXIGIR'?'NF-e necessária. Importe a documentação.':'Romaneio liberado. Solicitante notificado.');
-    }catch(e){aviso('Não foi possível concluir a análise fiscal: '+(e.message||e));}
+    }catch(e){concluirAviso?.(false);aviso('Não foi possível concluir a análise fiscal: '+(e.message||e));}
     finally{rpFiscalBusy=false;rpFiscalBotoes(false);}
   }
   async function rpFiscalBaixar(tipo){
@@ -1030,11 +1051,13 @@
     if(rpFiscalBusy||!doc?.rpFiscal?.pode_saida)return;
     rpFiscalBusy=true;rpFiscalBotoes(true);
     if(!await confirmarRomaneio('Confirmar saída','Confirma que o transporte está saindo da obra de origem com os patrimônios e documentos?','Confirmar saída')||documentoAtual!==doc){rpFiscalBusy=false;rpFiscalBotoes(false);return;}
+    const concluirAviso=rpConfirmacaoLocal(doc,'PATRIMONIO_TRANSFERENCIA_EM_TRANSITO');
     try{
       const {error}=await db().rpc('atlas_rp_piloto_saida',{p_id:doc.id});
       if(error)throw error;
+      concluirAviso(true);
       await rpFiscalAtualizar(doc,'Saída confirmada. Remessa em trânsito.');
-    }catch(e){aviso('Não foi possível confirmar a saída: '+(e.message||e));}
+    }catch(e){concluirAviso(false);aviso('Não foi possível confirmar a saída: '+(e.message||e));}
     finally{rpFiscalBusy=false;rpFiscalBotoes(false);}
   }
 

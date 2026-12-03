@@ -502,6 +502,19 @@
     return motorAudio()?.permitido?.('notificacao')===true?'SOM':'VISUAL';
   }
 
+  function ehConfirmacaoLocalRP(n){
+    if(n?.referencia_tabela!=='atlas_patrimonio_remessas'||!['ROMANEIO_RP_LIBERADO','PATRIMONIO_TRANSFERENCIA_EM_TRANSITO'].includes(n?.tipo))return false;
+    const u=usuarioAtualSeguro(),uid=Number(u?.id||u?.usuario_id||0),rid=Number(n.referencia_id);
+    if(!uid||!rid||Number(n.usuario_destino_id)!==uid)return false;
+    let host=window;
+    try{if(window.parent&&window.parent!==window&&window.parent.document)host=window.parent;}catch(_){}
+    const mapa=host.__atlasRPConfirmacoesLocais;
+    if(!mapa)return false;
+    const agora=Date.now();
+    for(const [k,v] of mapa)if(v.ate<=agora)mapa.delete(k);
+    return mapa.has(uid+':'+rid+':'+n.tipo);
+  }
+
   function avisarNovaNotificacao(notificacao){
     /*
      * Mantém compatibilidade com chamadas antigas que enviavam somente texto.
@@ -571,7 +584,7 @@
 
     animarSininho();
 
-    if(ehConfirmacaoPatrimonio || modo === "SILENCIOSO") return;
+    if(ehConfirmacaoPatrimonio || ehConfirmacaoLocalRP(n) || modo === "SILENCIOSO") return;
 
     mostrarToast(textoAviso);
   }
