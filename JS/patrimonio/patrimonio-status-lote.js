@@ -13,7 +13,7 @@
   const el=id=>document.getElementById(id);
 
   function atualizarBotoes(){
-    const pode=bdrModoSelecaoEtiquetas && permitido();
+    const pode=bdrModoSelecaoEtiquetas && !bdrSelecaoGlobalEmCurso && permitido();
     const ajuda=el("bdrLoteAjuda");
     if(pode&&ajuda&&bdrEtiquetasSelecionadas.size){
       ajuda.textContent="Clique no status de um item marcado para alterar toda a seleção.";
