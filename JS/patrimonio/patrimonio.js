@@ -3520,7 +3520,7 @@ function renderizarListaPatrimonios(resultado=null){
   const filtrados = resultado?resultado.itens:patrimonios.filter(p => {
     if(!(atlasPatPodeVer(p) && bdrPatrimonioAtivoNoFiltro(p) &&
       (!filtroObra || String(p.obra_id || "") === String(filtroObra)) &&
-      (!filtroStatus || p.status === filtroStatus) &&
+      (!filtroStatus || (p.__atlas_rp_status||p.status) === filtroStatus || (filtroStatus==="RESERVADO" && p.status==="RESERVADO")) &&
       (!filtroTipo || p.tipo_item === filtroTipo) &&
       (!filtroUsuario || bdrNomeCadastradorPatrimonio(p.usuario_cadastro,usuarioFiltro) === filtroUsuario) &&
       (!filtroAntigo || String(p.codigo_antigo || "").trim() !== "")))return false;
@@ -3584,7 +3584,9 @@ function renderizarListaPatrimonios(resultado=null){
 
   pagina.forEach(p => {
 
-    const statusClasse = String(p.status || "")
+    const statusExibido=p.__atlas_rp_status||p.status||"SEM STATUS";
+    const rotuloStatus=({ANALISE_FISCAL:"Análise Fiscal",AGUARDANDO_NFE:"Aguardando NF-e",AGUARDANDO_EXPEDICAO:"Liberado",RESERVADO:"Reservado",EM_TRANSITO:"Em trânsito"})[statusExibido]||String(statusExibido).replace(/_/g," ");
+    const statusClasse = String(statusExibido)
       .replaceAll(" ", "-")
       .replaceAll("_", "-")
       .replaceAll("Ç", "C")
@@ -3632,7 +3634,7 @@ function renderizarListaPatrimonios(resultado=null){
         </div>
 
         <div class="pat-status status-${statusClasse}">
-          ${String(p.status || "SEM STATUS").replace(/_/g, " ")}
+          ${atlasEscaparHtml(rotuloStatus)}
         </div>
 
       </div>

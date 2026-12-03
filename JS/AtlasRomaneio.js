@@ -387,7 +387,7 @@
       .atlas-rp-fiscal{max-width:1060px;margin:0 auto 14px;padding:15px 18px;border:1px solid #dbe4ef;border-radius:12px;background:#fff;color:#173b64;box-sizing:border-box}
       .atlas-rp-fiscal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
       .atlas-rp-fiscal-head h3{margin:0 0 4px;font-size:17px;color:#172a41}.atlas-rp-fiscal-head small,.atlas-rp-fiscal-card small,.atlas-rp-fiscal-arquivos small,.atlas-rp-fiscal-aprovado small,.atlas-rp-fiscal-saida small{display:block;color:#52667c;line-height:1.45;font-size:13px}
-      .atlas-rp-fiscal-status{border-radius:20px;padding:6px 12px;background:#fff2db;color:#945600;font-size:12px}
+      .atlas-rp-fiscal-status{border-radius:20px;padding:6px 12px;background:#fff2db;color:#945600;font-size:12px}.atlas-rp-fiscal-status.ok{background:#e5f7ed;color:#166534}
       .atlas-rp-fiscal-opcoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
       .atlas-rp-fiscal-card{text-align:left;display:flex;flex-direction:column;gap:5px;background:#fff;border:1px solid #d3dee9;border-radius:11px;padding:13px 15px;color:#122438;cursor:pointer;min-height:112px}
       .atlas-rp-fiscal-card span{color:#15803d;font-size:22px;font-weight:800}.atlas-rp-fiscal-card b{font-size:15px}.atlas-rp-fiscal-card:hover,.atlas-rp-fiscal-card.ativo{border-color:#15803d;background:#f0fdf4}.atlas-rp-fiscal-card:disabled:not(.ativo){opacity:.6;cursor:wait}
@@ -550,17 +550,34 @@
   let pad=null;
 
   function aviso(mensagem){
-    if(global.AtlasModal?.aviso){global.AtlasModal.aviso(mensagem);return;}
-    alert(mensagem);
+    avisoSucesso(mensagem,true);
+  }
+  // Reaproveita o componente oficial, acima da camada do romaneio.
+  let docConfirmando=false;
+  async function confirmarRomaneio(titulo,mensagem,textoConfirmar){
+    if(docConfirmando)return false;
+    if(typeof global.AtlasModal?.confirmar!=='function'){
+      aviso('Confirmação do Atlas indisponível. Reabra o romaneio.');return false;
+    }
+    docConfirmando=true;
+    const antes=new Set(document.querySelectorAll('.atlas-modal-bg'));
+    try{
+      const resposta=global.AtlasModal.confirmar({titulo,subtitulo:'Romaneio patrimonial',mensagem,textoConfirmar});
+      const modal=[...document.querySelectorAll('.atlas-modal-bg')].find(x=>!antes.has(x));
+      if(modal)modal.style.zIndex='2147483646';
+      return (await resposta)===true;
+    }catch(e){aviso('Não foi possível abrir a confirmação: '+(e.message||e));return false;}
+    finally{docConfirmando=false;}
   }
   // Sucesso visual local: não altera as notificações globais do Atlas.
-  function avisoSucesso(mensagem){
+  function avisoSucesso(mensagem,warning=false){
     document.getElementById('atlasDocSucessoToast')?.remove();
     const toast=document.createElement('div');
     toast.id='atlasDocSucessoToast';
     toast.setAttribute('role','status');
     toast.style.cssText='position:fixed;z-index:2147483601;top:16px;left:50%;transform:translateX(-50%);max-width:min(90vw,620px);padding:13px 20px;border:1px solid #86d5a5;border-left:5px solid #16834b;border-radius:11px;background:#e7f8ee;color:#12623a;box-shadow:0 8px 26px #102b2030;font-size:14px;font-weight:700;text-align:center;pointer-events:none';
-    toast.textContent='✓ '+mensagem;
+    if(warning){toast.setAttribute('role','alert');toast.style.background='#fff7ed';toast.style.color='#92400e';toast.style.borderColor='#fdba74';toast.style.borderLeftColor='#d97706';}
+    toast.textContent=(warning?'⚠ ':'✓ ')+mensagem;
     document.body.appendChild(toast);
     setTimeout(()=>{if(toast.isConnected)toast.remove();},5000);
   }
@@ -903,7 +920,7 @@
     const estado=upper(doc.status);
     const liberado=['DISPENSADA','NFE_EMITIDA'].includes(f.decisao);
     const textoDecisao=f.decisao==='DISPENSADA'?'NF-e dispensada':f.decisao==='NFE_EMITIDA'?'NF-e vinculada':f.decisao==='EXIGE_NFE'?'Aguardando NF-e':'Análise Fiscal';
-    let html='<section class="atlas-rp-fiscal atlas-doc-only-screen"><div class="atlas-rp-fiscal-head"><div><h3>Documentação fiscal</h3><small>Romaneio '+esc(referenciaRomaneio(doc))+' · '+esc(textoDecisao)+'</small></div><strong class="atlas-rp-fiscal-status">'+esc(formatoStatus(estado))+'</strong></div>';
+    let html='<section class="atlas-rp-fiscal atlas-doc-only-screen"><div class="atlas-rp-fiscal-head"><div><h3>Documentação fiscal</h3><small>Romaneio '+esc(referenciaRomaneio(doc))+' · '+esc(textoDecisao)+'</small></div><strong class="atlas-rp-fiscal-status '+(liberado?'ok':'')+'">'+esc(formatoStatus(estado))+'</strong></div>';
     if(f.pode_decidir){
       html+='<div class="atlas-rp-fiscal-opcoes">'
         +'<button type="button" class="atlas-rp-fiscal-card" onclick="AtlasRomaneio.rpFiscalAcao(\'DISPENSAR\')"><span aria-hidden="true">✓</span><b>Não necessita de NF-e</b><small>Registra a decisão e libera imediatamente o romaneio.</small></button>'
@@ -963,8 +980,8 @@
     const doc=documentoAtual;
     if(rpFiscalBusy||!doc?.rpFiscal?.pode_decidir||!['DISPENSAR','EXIGIR','VINCULAR'].includes(acao))return;
     if(fiscalMudou())return aviso('Salve a conferência dos valores fiscais antes de continuar.');
-    if(acao==='DISPENSAR'&&!global.confirm('Confirma a dispensa de NF-e e a liberação fiscal deste romaneio em seu nome?'))return;
     rpFiscalBusy=true;rpFiscalBotoes(true);
+    if(acao==='DISPENSAR'&&(!await confirmarRomaneio('Dispensar NF-e','Confirma a dispensa de NF-e e a liberação fiscal deste romaneio em seu nome?','Assinar e liberar')||documentoAtual!==doc)){rpFiscalBusy=false;rpFiscalBotoes(false);return;}
     try{
       let xml=null,pdf=null;
       if(acao==='VINCULAR'){
@@ -1000,8 +1017,8 @@
   async function rpFiscalSaida(){
     const doc=documentoAtual;
     if(rpFiscalBusy||!doc?.rpFiscal?.pode_saida||!assinaturaDo('SAIDA')||!assinaturaDo('MOTORISTA'))return;
-    if(!global.confirm('Confirma que o transporte está saindo da obra de origem com os patrimônios e documentos?'))return;
     rpFiscalBusy=true;rpFiscalBotoes(true);
+    if(!await confirmarRomaneio('Confirmar saída','Confirma que o transporte está saindo da obra de origem com os patrimônios e documentos?','Confirmar saída')||documentoAtual!==doc){rpFiscalBusy=false;rpFiscalBotoes(false);return;}
     try{
       const {error}=await db().rpc('atlas_rp_piloto_saida',{p_id:doc.id});
       if(error)throw error;
@@ -1316,7 +1333,8 @@
     if(!assinaturaPerfil||!documentoAtual||!assinaturasAtivas)return;
     const pronto=prontidaoDocumento(documentoAtual);
     if(!pronto.podeAssinar){aviso(pronto.mensagem);return;}
-    if(!global.confirm('Confirma que conferiu os itens e autoriza sua assinatura cadastrada neste romaneio?'))return;
+    const doc=documentoAtual;
+    if(!await confirmarRomaneio('Assinar romaneio','Confirma que conferiu os itens e autoriza sua assinatura cadastrada neste romaneio?','Assinar romaneio')||documentoAtual!==doc)return;
     try{
       const {error}=await db().rpc('atlas_romaneio_assinar_saida',{p_tipo:documentoAtual.tipo,p_id:documentoAtual.id,p_png:null});
       if(error)throw error;
@@ -1460,10 +1478,10 @@
     const u=usuarioAtual();
     const payload={percentual_valor_romaneio:percentual,valor_total_romaneio:Math.round((total+Number.EPSILON)*100)/100,usuario_decisao_valor_id:Number(u?.id)||null,data_decisao_valor:new Date().toISOString()};
     const {error}=await db().from("pedidos_retirada").update(payload).eq("id",r.pedido.id);
-    if(error){ global.AtlasModal?.erro?.("Não foi possível salvar a escolha do valor: "+error.message) || alert("Não foi possível salvar a escolha do valor: "+error.message); return; }
+    if(error){ aviso("Não foi possível salvar a escolha do valor: "+error.message); return; }
     if(r.snapshot?.id && !r.snapshot.fechado_em){
       const {error:erroRom}=await db().from("romaneios").update({percentual_valor:percentual,valor_total:payload.valor_total_romaneio,updated_at:new Date().toISOString()}).eq("id",r.snapshot.id);
-      if(erroRom){ global.AtlasModal?.erro?.("Valor salvo no pedido, mas não foi possível atualizar o Romaneio: "+erroRom.message) || alert(erroRom.message); return; }
+      if(erroRom){ aviso("Valor salvo no pedido, mas não foi possível atualizar o Romaneio: "+erroRom.message); return; }
     }
     await abrir(r.pedido.id);
   }
@@ -1489,12 +1507,12 @@
     const transportadora=texto(document.getElementById("bdrRtTransp")?.value);
     const placa=upper(document.getElementById("bdrRtPlaca")?.value);
     const motorista=texto(document.getElementById("bdrRtMotorista")?.value);
-    if(!transportadora || !placa || !motorista){ global.AtlasModal?.erro?.("Informe transportadora, placa e motorista.") || alert("Informe transportadora, placa e motorista."); return; }
+    if(!transportadora || !placa || !motorista){ aviso("Informe transportadora, placa e motorista."); return; }
     const {error}=await db().from("pedidos_retirada").update({transportadora,veiculo_placa:placa,motorista_nome:motorista}).eq("id",r.pedido.id);
-    if(error){ global.AtlasModal?.erro?.(error.message) || alert(error.message); return; }
+    if(error){ aviso(error.message); return; }
     if(r.snapshot?.id && !r.snapshot.fechado_em){
       const {error:erroRom}=await db().from("romaneios").update({transportadora,placa,motorista,updated_at:new Date().toISOString()}).eq("id",r.snapshot.id);
-      if(erroRom){ global.AtlasModal?.erro?.(erroRom.message) || alert(erroRom.message); return; }
+      if(erroRom){ aviso(erroRom.message); return; }
     }
     document.getElementById("bdrRomTransporte")?.remove();
     await abrir(r.pedido.id);
@@ -1509,10 +1527,10 @@
       return;
     }
     if(r && (!texto(r.pedido.transportadora) || !texto(r.pedido.veiculo_placa) || !texto(r.pedido.motorista_nome))){
-      global.AtlasModal?.erro?.("Preencha Transportadora, Placa e Motorista antes de registrar a NF-e.") || alert("Preencha Transportadora, Placa e Motorista antes de registrar a NF-e.");
+      aviso("Preencha Transportadora, Placa e Motorista antes de registrar a NF-e.");
       abrirTransporte(); return;
     }
-    if(!global.AtlasFiscal?.registrarNfe){ global.AtlasModal?.erro?.("Módulo fiscal não carregado.") || alert("Módulo fiscal não carregado."); return; }
+    if(!global.AtlasFiscal?.registrarNfe){ aviso("Módulo fiscal não carregado."); return; }
     document.getElementById("bdrRomNfe")?.remove();
     const box=document.createElement("div"); box.id="bdrRomNfe";
     box.style.cssText="position:fixed;inset:0;z-index:2147483647;background:#0f172a88;display:grid;place-items:center;padding:20px";
