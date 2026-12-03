@@ -373,10 +373,12 @@ function atlasExpedicaoExibirErroCarga(e){
    O recebimento de RP em trânsito é tratado separadamente dos pedidos PED,
    com a mesma RPC transacional utilizada no módulo Patrimônio. */
 let atlasRemessasPatrimoniais = [];
+let atlasFiscalRemessasIds = new Set();
 let atlasRemessasErro = "";
 
 async function atlasCarregarRemessasPatrimoniais(){
   atlasRemessasPatrimoniais = [];
+  atlasFiscalRemessasIds = new Set();
   atlasRemessasErro = "";
   try{
     const resultado = await db().from("atlas_patrimonio_remessas")
@@ -385,6 +387,13 @@ async function atlasCarregarRemessasPatrimoniais(){
       .limit(200);
     if(resultado.error) throw resultado.error;
     atlasRemessasPatrimoniais = resultado.data || [];
+    const fiscal=await db().rpc('atlas_rp_fiscal_pendentes');
+    if(!fiscal.error&&Array.isArray(fiscal.data)){
+      atlasFiscalRemessasIds=new Set(fiscal.data.map(r=>Number(r.id)));
+      const mapa=new Map(atlasRemessasPatrimoniais.map(r=>[Number(r.id),r]));
+      fiscal.data.forEach(r=>mapa.set(Number(r.id),{...mapa.get(Number(r.id)),...r}));
+      atlasRemessasPatrimoniais=[...mapa.values()];
+    }else if(fiscal.error)console.warn('Atlas: fila fiscal indisponível',fiscal.error.message);
   }catch(erro){
     atlasRemessasErro = String(erro?.message || erro);
     console.error("Atlas Expedição — consulta de remessas patrimoniais:", erro);
@@ -3823,7 +3832,7 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
     const normalizar = v => atlasNorm(v);
     const nomeAtual = normalizar(u.nome || "");
     const visiveis = atlasRemessasPatrimoniais.filter(r =>
-      uid === 1 ||
+      atlasFiscalRemessasIds.has(Number(r.id)) || uid === 1 ||
       escopo.has(Number(r.obra_origem_id)) ||
       escopo.has(Number(r.obra_destino_id)) ||
       (nomeAtual && normalizar(r.enviado_por_nome) === nomeAtual)
@@ -3838,7 +3847,7 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
        (nomeAtual && normalizar(r.enviado_por_nome) === nomeAtual)) &&
       !(uid !== 1 && operacional && Number(r.obra_destino_id) === operacional));
     const fiscal = visiveis.filter(r => ["ANALISE_FISCAL","AGUARDANDO_NFE","AGUARDANDO_EXPEDICAO"].includes(normalizar(r.status).replaceAll(" ","_"))
-      && (uid===1 || escopo.has(Number(r.obra_origem_id)) || Number(r.enviado_por_id)===uid));
+      && (atlasFiscalRemessasIds.has(Number(r.id)) || uid===1 || escopo.has(Number(r.obra_origem_id)) || Number(r.enviado_por_id)===uid));
     const historico = visiveis.filter(r =>
       ["RECEBIDA", "RECEBIDO", "RECEBIDA_DIVERGENCIA",
        "RECEBIDO_COM_DIVERGENCIA", "CANCELADA"].includes(

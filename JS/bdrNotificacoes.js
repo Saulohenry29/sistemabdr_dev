@@ -115,18 +115,16 @@
     escopoAvisosCache={usuarioId:uid,ids,ate:Date.now()+30000};
     return ids;
   }
-  function avisoPertenceAoEscopo(n,ids,owner){
-    if(owner)return true;
+  function avisoPertenceAoEscopo(n,ids,owner,fiscais){
     const u=usuarioAtualSeguro();
     const perms=(Array.isArray(u?.permissoes)?u.permissoes:String(u?.permissoes||'').split(/[,;|]/)).map(v=>String(v).trim().toUpperCase());
-    // Apenas tarefa fiscal RP piloto, pessoal e da própria empresa.
-    // A autorização de abertura/decisão é verificada novamente pelo banco.
-    if(n.tipo==='ROMANEIO_PATRIMONIAL_ANALISE_FISCAL' &&
-       n.referencia_tabela==='atlas_patrimonio_remessas' && Number(n.referencia_id)>0 &&
-       Number(n.usuario_destino_id)===Number(u?.id||u?.usuario_id||0) &&
-       Number(n.empresa_id)===17 && Number(u?.empresa_id)===17 &&
-       [22,33].includes(Number(n.obra_origem_id)) && [22,33].includes(Number(n.obra_destino_id)) &&
-       perms.includes('EXPEDICAO_FISCAL'))return true;
+    // Tarefa fiscal pessoal confirmada pelo escopo atual do banco.
+    if(n.tipo==='ROMANEIO_PATRIMONIAL_ANALISE_FISCAL' && n.referencia_tabela==='atlas_patrimonio_remessas'){
+      return Number(n.usuario_destino_id)===Number(u?.id||u?.usuario_id||0) &&
+        Number(n.empresa_id)===Number(u?.empresa_id) && perms.includes('EXPEDICAO_FISCAL') &&
+        fiscais.has(Number(n.referencia_id));
+    }
+    if(owner)return true;
     const obras=[n.obra_id,n.obra_origem_id,n.obra_destino_id]
       .filter(v=>v!==null && v!==undefined && String(v)!=='')
       .map(String).filter(v=>/^\d+$/.test(v));
@@ -798,7 +796,13 @@
       const bruto = Array.isArray(data) ? data : [];
       const owner = Number(usuarioId)===1 && usuario?.owner_sistema===true;
       const idsObras = owner ? new Set() : await escopoObrasAvisos(usuario);
-      const rows = bruto.filter(n=>avisoPertenceAoEscopo(n,idsObras,owner)).slice(0,50);
+      let fiscais=new Set();
+      if(bruto.some(n=>n.tipo==='ROMANEIO_PATRIMONIAL_ANALISE_FISCAL'&&n.referencia_tabela==='atlas_patrimonio_remessas')){
+        const f=await window.client.rpc('atlas_rp_fiscal_pendentes');
+        if(!f.error&&Array.isArray(f.data))fiscais=new Set(f.data.map(r=>Number(r.id)));
+        else console.warn('Atlas: escopo fiscal indisponível',f.error?.message);
+      }
+      const rows = bruto.filter(n=>avisoPertenceAoEscopo(n,idsObras,owner,fiscais)).slice(0,50);
       const naoLidas = rows.filter(notificacaoNaoLida).length;
       const primeiraCarga = !BDR_NOTIF.primeiraCargaConcluida;
 

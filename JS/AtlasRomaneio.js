@@ -608,23 +608,26 @@
   async function carregarDocumentoRP(id){
     const banco=db();
     if(!banco)throw new Error('Supabase indisponível.');
-    const {data:rp,error}=await banco.from('atlas_patrimonio_remessas').select('*').eq('id',id).maybeSingle();
-    if(error)throw error;
-    if(!rp)throw new Error('Remessa patrimonial não encontrada.');
-    let rpFiscal=null;
-    if([22,33].includes(Number(rp.obra_origem_id)) && [22,33].includes(Number(rp.obra_destino_id))){
-      const {data,error}=await banco.rpc('atlas_rp_piloto_ler',{p_id:id});
-      if(error){
-        if(['ANALISE_FISCAL','AGUARDANDO_NFE','AGUARDANDO_EXPEDICAO'].includes(upper(rp.status)) || !/PGRST202|Could not find the function/i.test(String(error.code||'')+' '+String(error.message||'')))throw error;
-      }else rpFiscal=data||null;
+    // A autorização fiscal ocorre primeiro no banco, não nas obras do catálogo.
+    const fiscal=await banco.rpc('atlas_rp_piloto_ler',{p_id:id});
+    if(fiscal.error)throw fiscal.error;
+    const rpFiscal=fiscal.data||null;
+    let rp=rpFiscal?.remessa||null,itens=rpFiscal?.itens_remessa||null;
+    if(!rpFiscal){
+      const res=await banco.from('atlas_patrimonio_remessas').select('*').eq('id',id).maybeSingle();
+      if(res.error)throw res.error;
+      rp=res.data;
+      if(!rp)throw new Error('Remessa patrimonial não encontrada.');
+      if(!await podeConsultarDocumentoObras(rp.obra_origem_id,rp.obra_destino_id))throw new Error('Esta remessa não pertence ao seu escopo autorizado.');
+      const resItens=await banco.from('atlas_patrimonio_remessa_itens').select('*').eq('remessa_id',id).order('id',{ascending:true});
+      if(resItens.error)throw resItens.error;
+      itens=resItens.data||[];
     }
-    if(!rpFiscal && !await podeConsultarDocumentoObras(rp.obra_origem_id,rp.obra_destino_id))
-      throw new Error('Esta remessa não pertence ao seu escopo autorizado.');
-    const {data:itens,error:erroItens}=await banco.from('atlas_patrimonio_remessa_itens').select('*').eq('remessa_id',id).order('id',{ascending:true});
-    if(erroItens)throw erroItens;
+    if(!rp||!Array.isArray(itens))throw new Error('Documento fiscal incompleto. Atualize o Atlas.');
     const partes=await consultarPartesRomaneio('RP',id);
     const enderecos=await enderecosDocumento(rp.obra_origem_id,rp.obra_destino_id,partes);
-    const [orig,dest]=await Promise.all([obra(rp.obra_origem_id),obra(rp.obra_destino_id)]);
+    if(rpFiscal&&(!partes?.origem||!partes?.destino))throw new Error('Não foi possível consultar os dados autorizados do romaneio.');
+    const [orig,dest]=await Promise.all([partes?.origem?Promise.resolve(null):obra(rp.obra_origem_id),partes?.destino?Promise.resolve(null):obra(rp.obra_destino_id)]);
     const [empOrigLeg,empDestLeg]=await Promise.all([
       partes?.origem?.empresa?Promise.resolve(null):empresa(orig?.empresa_id||rp.empresa_id),
       partes?.destino?.empresa?Promise.resolve(null):empresa(dest?.empresa_id||rp.empresa_id)
@@ -637,7 +640,7 @@
     const porId=new Map(pats.map(x=>[Number(x.id),x]));
     return {
       tipo:'RP',id,numero:rp.codigo||'RP-'+id,rpFiscal,
-      data:rp.enviado_em||rp.criado_em,status:rp.status||'',
+      data:rp.enviado_em||rp.created_at||rp.criado_em,status:rp.status||'',
       origem:partes?.origem?.nome_obra||rp.obra_origem_nome||fmtObra(orig),
       destino:partes?.destino?.nome_obra||rp.obra_destino_nome||fmtObra(dest),
       dadosOrigem:partes?.origem||null,dadosDestino:partes?.destino||null,
@@ -1384,7 +1387,7 @@
     finally{botoes.forEach(x=>x.disabled=false);}
   }
 
-  function fechar(){ document.getElementById("bdrRomaneioFiscal")?.remove(); }
+  function fechar(){ document.getElementById("bdrRomaneioFiscal")?.remove(); if(global.__atlasSomenteRomaneioRP){try{if(global.parent!==global&&global.parent.Atlas?.navigate){global.parent.Atlas.navigate('patrimonio');return;}}catch(_){} global.location.href='atlas.html?m=patrimonio';} }
   function imprimir(){
     if(fiscalMudou())return aviso('Existem descontos alterados e ainda não salvos. O Fiscal precisa salvar antes de imprimir.');
     const origem=document.querySelector("#bdrRomaneioFiscal .atlas-doc-printable") || document.querySelector("#bdrRomaneioFiscal .bdr-rom");
