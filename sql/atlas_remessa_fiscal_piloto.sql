@@ -4,8 +4,9 @@
 ALTER TABLE public.atlas_patrimonio_remessas
   DROP CONSTRAINT atlas_pat_remessa_status_ck,
   ADD CONSTRAINT atlas_pat_remessa_status_ck CHECK (status IN
-    ('EM_TRANSITO','RECEBIDA','RECEBIDA_DIVERGENCIA','CANCELADA',
-     'ANALISE_FISCAL','AGUARDANDO_NFE','AGUARDANDO_EXPEDICAO'));
+    ('EM_TRANSITO','RECEBIDA','RECEBIDA_DIVERGENCIA','CANCELADA')
+    OR (status IN ('ANALISE_FISCAL','AGUARDANDO_NFE','AGUARDANDO_EXPEDICAO')
+        AND obra_origem_id IN (22,33) AND obra_destino_id IN (22,33)));
 
 CREATE TABLE atlas_private.rp_fiscal_piloto (
   remessa_id bigint PRIMARY KEY REFERENCES public.atlas_patrimonio_remessas(id),
@@ -275,6 +276,9 @@ CREATE FUNCTION atlas_private.rp_piloto_proteger_item() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'pg_catalog', 'pg_temp' AS $$
 DECLARE rid bigint; st text; origem bigint; destino bigint;
 BEGIN
+  IF TG_OP='UPDATE' AND NEW.remessa_id IS DISTINCT FROM OLD.remessa_id AND EXISTS
+      (SELECT 1 FROM atlas_private.rp_fiscal_piloto WHERE remessa_id=NEW.remessa_id)
+    THEN RAISE EXCEPTION 'Não é permitido mover itens para um romaneio piloto.'; END IF;
   rid:=CASE WHEN TG_OP='INSERT' THEN NEW.remessa_id ELSE OLD.remessa_id END;
   SELECT r.status,r.obra_origem_id,r.obra_destino_id INTO st,origem,destino FROM atlas_private.rp_fiscal_piloto f JOIN public.atlas_patrimonio_remessas r ON r.id=f.remessa_id WHERE f.remessa_id=rid;
   IF NOT FOUND THEN IF TG_OP='DELETE' THEN RETURN OLD; END IF; RETURN NEW; END IF;

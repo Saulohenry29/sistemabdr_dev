@@ -3555,7 +3555,9 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
   function atlasCardRemessaPatrimonial(r,painel){
     const origem = r.obra_origem_nome || nomeObra(r.obra_origem_id);
     const destino = r.obra_destino_nome || nomeObra(r.obra_destino_id);
-    const status = String(r.status || "").toUpperCase().replaceAll("_", " ");
+    const rawStatus = String(r.status || "").toUpperCase();
+    const status = ({ANALISE_FISCAL:"Análise Fiscal",AGUARDANDO_NFE:"Aguardando NF-e",AGUARDANDO_EXPEDICAO:"Liberado"})[rawStatus] || rawStatus.replaceAll("_"," ");
+    const pendenteFiscal=["ANALISE_FISCAL","AGUARDANDO_NFE","AGUARDANDO_EXPEDICAO"].includes(rawStatus);
     const quantidade = Number(r.total_itens || 0);
     return `<div class="pedido-card atlas-pedido-compacto" data-atlas-ordem-fila="${painel==='listaHistorico'?atlasTempoFila(r.recebido_em,r.enviado_em):atlasTempoFila(r.enviado_em)}" data-atlas-id-fila="${Number(r.id)||0}" data-remessa-patrimonial="${Number(r.id)}">
       <div class="atlas-pedido-row">
@@ -3571,7 +3573,7 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
           <span class="badge-status ${statusClass(r.status)}">${esc(status)}</span>
           <div class="pedido-small">${quantidade} item(ns)</div>
         </div>
-        <div class="atlas-pedido-actions"><button class="atlas-btn-abrir" type="button" onclick="atlasAbrirRemessaPatrimonial(${Number(r.id)})">Abrir</button></div>
+        <div class="atlas-pedido-actions"><button class="atlas-btn-abrir" type="button" onclick="${pendenteFiscal?'atlasAbrirRomaneioPatrimonial':'atlasAbrirRemessaPatrimonial'}(${Number(r.id)})">${pendenteFiscal?'Romaneio':'Abrir'}</button></div>
       </div>
     </div>`;
   }
@@ -3835,12 +3837,15 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
        (operacional && Number(r.obra_origem_id) === operacional) ||
        (nomeAtual && normalizar(r.enviado_por_nome) === nomeAtual)) &&
       !(uid !== 1 && operacional && Number(r.obra_destino_id) === operacional));
+    const fiscal = visiveis.filter(r => ["ANALISE_FISCAL","AGUARDANDO_NFE","AGUARDANDO_EXPEDICAO"].includes(normalizar(r.status).replaceAll(" ","_"))
+      && (uid===1 || escopo.has(Number(r.obra_origem_id)) || Number(r.enviado_por_id)===uid));
     const historico = visiveis.filter(r =>
       ["RECEBIDA", "RECEBIDO", "RECEBIDA_DIVERGENCIA",
        "RECEBIDO_COM_DIVERGENCIA", "CANCELADA"].includes(
         normalizar(r.status).replaceAll(" ", "_")));
 
     for(const [id, remessas] of [
+      ["listaRetirada", fiscal],
       ["listaTransito", transito],
       ["listaReceber", destino],
       ["listaHistorico", historico]
@@ -3854,7 +3859,7 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
     }
 
     // Mescla a ordem cronológica de PED e RP nas três filas compartilhadas.
-    for(const id of ["listaTransito","listaReceber","listaHistorico"]){
+    for(const id of ["listaRetirada","listaTransito","listaReceber","listaHistorico"]){
       atlasOrdenarFila(document.getElementById(id));
     }
 

@@ -35,3 +35,7 @@ body.atlas-expedicao-nova .notif-item{
   -webkit-user-select:text!important;
   caret-color:auto!important;
 }
+
+/* RP fiscal: apenas novos estados do piloto. */
+.badge-status.st-ANALISE_FISCAL,.badge-status.st-AGUARDANDO_NFE{background:#fff3d6;color:#925400;border:1px solid #f4c879}
+.badge-status.st-AGUARDANDO_EXPEDICAO{background:#e5f7ed;color:#166534;border:1px solid #a5dbb9}

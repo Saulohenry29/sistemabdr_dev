@@ -383,6 +383,20 @@
       /* Valorização fiscal: painel operacional separado do A4 assinado. */
       .atlas-fiscal-painel{max-width:1060px;margin:0 auto 14px;background:#fff;border:1px solid #d4e1ef;border-radius:12px;padding:17px 19px;color:#173b64}
       .atlas-fiscal-topo{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}.atlas-fiscal-topo h3{margin:0 0 5px;font-size:17px}.atlas-fiscal-topo p,.atlas-fiscal-auditoria,.atlas-fiscal-alerta-note{font-size:11px;line-height:1.4;color:#62758c;margin:4px 0}.atlas-fiscal-situacao{font-size:11px;font-weight:800;background:#f0f6ff;color:#174a82;padding:7px 10px;border-radius:15px}.atlas-fiscal-lista{overflow-x:auto;margin:12px 0}.atlas-fiscal-todos{display:inline-flex;gap:8px;align-items:center;cursor:pointer;font-size:12px;font-weight:800;margin:0 0 12px}.atlas-fiscal-painel input[type=checkbox]{width:16px;height:16px;accent-color:#aa1e22}.atlas-fiscal-lista table{border-collapse:collapse;width:100%;font-size:12px;min-width:545px}.atlas-fiscal-lista th{background:#f3f7fc;color:#20486e;text-align:left;padding:9px 7px}.atlas-fiscal-lista td{border-bottom:1px solid #e3eaf1;padding:9px 7px;vertical-align:middle}.atlas-fiscal-lista small{display:block;margin-top:3px;color:#64748b;font-size:10px}.atlas-fiscal-check{display:flex;align-items:center;gap:6px;font-weight:800}.atlas-fiscal-rodape{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid #e1e9f1;padding-top:14px}.atlas-fiscal-totais{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12px}.atlas-fiscal-totais span b{display:block;margin-top:4px}.atlas-fiscal-totais strong{display:block;font-size:17px;color:#9b1b20}.atlas-fiscal-alerta{border-color:#ffc6c6;background:#fff9f9}.atlas-fiscal-alerta-note{margin-top:9px}.atlas-doc-item-fiscal{display:block;margin-top:5px;font-size:9px;color:#12623a}.atlas-doc-resumo-fiscal{margin:13px 0 16px;border:1px solid #c8dcea;border-radius:8px;padding:12px 14px;break-inside:avoid}.atlas-doc-resumo-fiscal h3{margin:0 0 9px;font-size:13px}.atlas-doc-resumo-fiscal-valores{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px}.atlas-doc-resumo-fiscal-valores b{display:block;margin-top:4px}.atlas-doc-resumo-fiscal>small{display:block;font-size:10px;color:#617890;margin-top:9px;line-height:1.35}
+
+      .atlas-rp-fiscal{max-width:1060px;margin:0 auto 14px;padding:15px 18px;border:1px solid #dbe4ef;border-radius:12px;background:#fff;color:#173b64;box-sizing:border-box}
+      .atlas-rp-fiscal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+      .atlas-rp-fiscal-head h3{margin:0 0 4px;font-size:17px;color:#172a41}.atlas-rp-fiscal-head small,.atlas-rp-fiscal-card small,.atlas-rp-fiscal-arquivos small,.atlas-rp-fiscal-aprovado small,.atlas-rp-fiscal-saida small{display:block;color:#52667c;line-height:1.45;font-size:13px}
+      .atlas-rp-fiscal-status{border-radius:20px;padding:6px 12px;background:#fff2db;color:#945600;font-size:12px}
+      .atlas-rp-fiscal-opcoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+      .atlas-rp-fiscal-card{text-align:left;display:flex;flex-direction:column;gap:5px;background:#fff;border:1px solid #d3dee9;border-radius:11px;padding:13px 15px;color:#122438;cursor:pointer;min-height:112px}
+      .atlas-rp-fiscal-card span{color:#15803d;font-size:22px;font-weight:800}.atlas-rp-fiscal-card b{font-size:15px}.atlas-rp-fiscal-card:hover,.atlas-rp-fiscal-card.ativo{border-color:#15803d;background:#f0fdf4}.atlas-rp-fiscal-card:disabled:not(.ativo){opacity:.6;cursor:wait}
+      .atlas-rp-fiscal-arquivos{margin-top:10px;padding:12px;border:1px solid #dbe4ef;border-radius:9px;display:grid;gap:10px;overflow-wrap:anywhere}.atlas-rp-fiscal-arquivos p,.atlas-rp-fiscal-print p{margin:4px 0;font-size:13px}
+      .atlas-rp-fiscal-arquivos label{display:grid;gap:4px;min-width:0}.atlas-rp-fiscal-arquivos input{display:block;max-width:100%;width:100%;font-size:16px;box-sizing:border-box}
+      .atlas-rp-fiscal-downloads,.atlas-rp-fiscal-saida{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.atlas-rp-fiscal-saida{justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid #dbe4ef}
+      .atlas-rp-fiscal-aprovado{background:#effcf3;border:1px solid #bde9cc;color:#166534;border-radius:9px;padding:10px}.atlas-rp-fiscal-pendente{background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;border-radius:8px;padding:10px}
+      .atlas-rp-fiscal-print{border:1px solid #cbd5e1;border-radius:8px;margin:10px 0;padding:9px 12px;font-size:12px;overflow-wrap:anywhere;break-inside:avoid}
+      @media(max-width:600px){.atlas-rp-fiscal{padding:12px}.atlas-rp-fiscal-downloads button,.atlas-rp-fiscal-saida button{width:100%}}
       /* Conferência fiscal integrada à própria tabela de patrimônios (sem painel duplicado). */
       .atlas-doc-fiscal-inline{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 14px;background:#f8fbff;border:1px solid #d1e1f2;border-radius:9px;margin:2px 0 10px;font-size:12px}
       .atlas-doc-fiscal-inline-text{display:flex;flex-direction:column;gap:4px;flex:1;min-width:210px}.atlas-doc-fiscal-inline-text>b{font-size:14px;color:#17487c}.atlas-doc-fiscal-inline-text small{font-size:11px;color:#637790}.atlas-doc-fiscal-inline-status{font-weight:800;color:#168153}.atlas-doc-fiscal-inline-status.pendente{color:#a05d09}
@@ -552,7 +566,7 @@
   }
   function formatoStatus(v){
     const t=upper(v);
-    return ({EM_TRANSITO:'Em trânsito',RECEBIDO:'Recebido',CANCELADO:'Cancelado',RECUSADO:'Recusado',AGUARDANDO_NFE:'Aguardando NF-e'}[t]||texto(v)||'Em preparação');
+    return ({ANALISE_FISCAL:'Análise Fiscal',AGUARDANDO_EXPEDICAO:'Liberado',EM_TRANSITO:'Em trânsito',RECEBIDA:'Recebida',RECEBIDO:'Recebido',CANCELADO:'Cancelado',RECUSADO:'Recusado',AGUARDANDO_NFE:'Aguardando NF-e'}[t]||texto(v)||'Em preparação');
   }
   function documentoUrl(doc){
     const u=new URL('./atlas.html',global.location.href);
@@ -588,8 +602,15 @@
     const pats=[];
     for(let n=0;n<ids.length;n+=100)pats.push(...await patrimonios(ids.slice(n,n+100)));
     const porId=new Map(pats.map(x=>[Number(x.id),x]));
+    let rpFiscal=null;
+    if([22,33].includes(Number(rp.obra_origem_id)) && [22,33].includes(Number(rp.obra_destino_id))){
+      const {data,error}=await banco.rpc('atlas_rp_piloto_ler',{p_id:id});
+      if(error){
+        if(['ANALISE_FISCAL','AGUARDANDO_NFE','AGUARDANDO_EXPEDICAO'].includes(upper(rp.status)) || !/PGRST202|Could not find the function/i.test(String(error.code||'')+' '+String(error.message||'')))throw error;
+      }else rpFiscal=data||null;
+    }
     return {
-      tipo:'RP',id,numero:rp.codigo||'RP-'+id,
+      tipo:'RP',id,numero:rp.codigo||'RP-'+id,rpFiscal,
       data:rp.enviado_em||rp.criado_em,status:rp.status||'',
       origem:partes?.origem?.nome_obra||rp.obra_origem_nome||fmtObra(orig),
       destino:partes?.destino?.nome_obra||rp.obra_destino_nome||fmtObra(dest),
@@ -702,7 +723,7 @@
       });
       if(error)throw error;
       if(!data||!Array.isArray(data.itens))throw new Error('Consulta fiscal retornou dados inválidos.');
-      fiscalAtual=data;
+      fiscalAtual=doc.rpFiscal ? {...data,pode_editar:data.pode_editar===true && doc.rpFiscal.pode_decidir===true} : data;
       fiscalSelecao=new Map(data.itens.map(x=>[Number(x.id),x.desconto===true]));
     }catch(e){
       // A instalação é incremental. Nunca prejudicar o documento nem as assinaturas.
@@ -872,8 +893,125 @@
        <div><small>Tipo de transferência</small><b>Patrimonial</b></div></div>`;
   }
   function numeroItens(doc){return doc.items.reduce((n,x)=>n+num(x.qtd),0);}
+
+  // RP piloto: decisão do Fiscal e documentação dentro do próprio romaneio.
+  // O banco valida a identidade, a obra, a empresa e cada transição.
+  let rpFiscalBusy=false;
+  function rpFiscalPainel(doc){
+    const f=doc?.rpFiscal;
+    if(!f)return '';
+    const estado=upper(doc.status);
+    const liberado=['DISPENSADA','NFE_EMITIDA'].includes(f.decisao);
+    const textoDecisao=f.decisao==='DISPENSADA'?'NF-e dispensada':f.decisao==='NFE_EMITIDA'?'NF-e vinculada':f.decisao==='EXIGE_NFE'?'Aguardando NF-e':'Análise Fiscal';
+    let html='<section class="atlas-rp-fiscal atlas-doc-only-screen"><div class="atlas-rp-fiscal-head"><div><h3>Documentação fiscal</h3><small>Romaneio '+esc(referenciaRomaneio(doc))+' · '+esc(textoDecisao)+'</small></div><strong class="atlas-rp-fiscal-status">'+esc(formatoStatus(estado))+'</strong></div>';
+    if(f.pode_decidir){
+      html+='<div class="atlas-rp-fiscal-opcoes">'
+        +'<button type="button" class="atlas-rp-fiscal-card" onclick="AtlasRomaneio.rpFiscalAcao(\'DISPENSAR\')"><span aria-hidden="true">✓</span><b>Não necessita de NF-e</b><small>Registra a decisão e libera imediatamente o romaneio.</small></button>'
+        +'<button type="button" class="atlas-rp-fiscal-card '+(f.decisao==='EXIGE_NFE'?'ativo':'')+'" onclick="AtlasRomaneio.rpFiscalAcao(\'EXIGIR\')" '+(f.decisao==='EXIGE_NFE'?'disabled':'')+'><span aria-hidden="true">▤</span><b>Necessita de NF-e</b><small>Status: Aguardando NF-e. Emite a nota e importa o XML pelo romaneio.</small></button></div>';
+      if(f.decisao==='EXIGE_NFE'){
+        html+='<div class="atlas-rp-fiscal-arquivos"><p>Emita a NF-e no sistema fiscal da empresa. Vincule o XML autorizado e o DANFE PDF correspondente.</p>'
+          +'<label><b>Importar XML da NF-e</b><small>Até 1 MB</small><input id="atlasRPXml" type="file" accept=".xml,application/xml,text/xml"></label>'
+          +'<label><b>Importar DANFE (PDF)</b><small>Até 2 MB · documento para o motorista</small><input id="atlasRPPdf" type="file" accept=".pdf,application/pdf"></label>'
+          +'<button type="button" class="atlas-doc-button main" onclick="AtlasRomaneio.rpFiscalAcao(\'VINCULAR\')">Vincular NF-e e liberar romaneio</button></div>';
+      }
+    }else if(!liberado){
+      html+='<p class="atlas-rp-fiscal-pendente">A transferência está reservada. Aguarde a decisão do fiscal da empresa de origem; a saída ainda não está autorizada.</p>';
+    }
+    if(liberado){
+      html+='<div class="atlas-rp-fiscal-aprovado"><b>✓ '+esc(textoDecisao)+'</b><small>Decisão autenticada por '+esc(f.fiscal_nome||'—')+' · '+esc(dataHoraBR(f.decidido_em))+'</small></div>';
+      if(f.decisao==='NFE_EMITIDA'){
+        html+='<div class="atlas-rp-fiscal-arquivos"><p>NF-e '+esc(f.numero_nfe)+' · Série '+esc(f.serie_nfe)+'<br>Chave: '+esc(f.chave_nfe)+'</p>'
+          +'<div class="atlas-rp-fiscal-downloads"><button type="button" class="atlas-doc-button main" onclick="AtlasRomaneio.rpFiscalBaixar(\'PDF\')">↓ Baixar DANFE (PDF)</button><button type="button" class="atlas-doc-button" onclick="AtlasRomaneio.rpFiscalBaixar(\'XML\')">↓ Baixar XML</button></div></div>';
+      }
+      if(f.pode_saida){
+        const duas=Boolean(assinaturaDo('SAIDA')&&assinaturaDo('MOTORISTA'));
+        html+='<div class="atlas-rp-fiscal-saida"><small>'+(duas?'Documentos e assinaturas prontos. Confirme somente quando o transporte efetivamente sair.':'Colete as duas assinaturas do transporte abaixo para confirmar a saída.')+'</small><button type="button" class="atlas-doc-button main" onclick="AtlasRomaneio.rpFiscalSaida()" '+(duas?'':'disabled')+'>🚚 Confirmar saída</button></div>';
+      }
+    }
+    return html+'</section>';
+  }
+  function rpFiscalResumoImpresso(doc){
+    const f=doc?.rpFiscal;
+    if(!f)return '';
+    const aprovado=['DISPENSADA','NFE_EMITIDA'].includes(f.decisao);
+    if(!aprovado)return '<section class="atlas-rp-fiscal-print atlas-rp-fiscal-pendente"><b>NÃO LIBERADO PARA TRANSPORTE</b><p>'+esc(formatoStatus(doc.status))+' · Documentação fiscal pendente.</p></section>';
+    return '<section class="atlas-rp-fiscal-print"><b>Liberação fiscal · '+(f.decisao==='DISPENSADA'?'NF-e dispensada':'NF-e vinculada')+'</b><p>Aprovação autenticada: '+esc(f.fiscal_nome||'—')+' · '+esc(dataHoraBR(f.decidido_em))+'</p>'
+      +(f.decisao==='NFE_EMITIDA'?'<p>NF-e '+esc(f.numero_nfe)+' · Série '+esc(f.serie_nfe)+' · Chave '+esc(f.chave_nfe)+'</p>':'')+'</section>';
+  }
+  function rpFiscalBotoes(desabilitar){
+    document.querySelectorAll('#atlasRPFiscalPainel button').forEach(b=>{
+      if(desabilitar){b.dataset.rpFiscalDisabled=b.disabled?'1':'0';b.disabled=true;}
+      else if(b.dataset.rpFiscalDisabled!==undefined){b.disabled=b.dataset.rpFiscalDisabled==='1';delete b.dataset.rpFiscalDisabled;}
+    });
+  }
+  function rpPdfBase64(arquivo){
+    return new Promise((resolve,reject)=>{
+      const leitor=new FileReader();
+      leitor.onerror=()=>reject(new Error('Não foi possível ler o PDF.'));
+      leitor.onload=()=>resolve(String(leitor.result||'').split(',')[1]||'');
+      leitor.readAsDataURL(arquivo);
+    });
+  }
+  async function rpFiscalAtualizar(doc,mensagem){
+    try{
+      if(documentoAtual===doc)await abrirRemessa(doc.id);
+      if(typeof global.carregarTudo==='function')await global.carregarTudo();
+    }catch(e){console.warn('Atlas RP: alteração gravada; reabra o romaneio para atualizar.',e);}
+    avisoSucesso(mensagem);
+  }
+  async function rpFiscalAcao(acao){
+    const doc=documentoAtual;
+    if(rpFiscalBusy||!doc?.rpFiscal?.pode_decidir||!['DISPENSAR','EXIGIR','VINCULAR'].includes(acao))return;
+    if(fiscalMudou())return aviso('Salve a conferência dos valores fiscais antes de continuar.');
+    if(acao==='DISPENSAR'&&!global.confirm('Confirma a dispensa de NF-e e a liberação fiscal deste romaneio em seu nome?'))return;
+    rpFiscalBusy=true;rpFiscalBotoes(true);
+    try{
+      let xml=null,pdf=null;
+      if(acao==='VINCULAR'){
+        const ax=document.getElementById('atlasRPXml')?.files?.[0],ap=document.getElementById('atlasRPPdf')?.files?.[0];
+        if(!ax||!ap)throw new Error('Selecione o XML e o DANFE PDF.');
+        if(ax.size>1000000||ap.size>2000000)throw new Error('Limites: XML 1 MB e PDF 2 MB.');
+        xml=await ax.text();pdf=await rpPdfBase64(ap);
+        if(!pdf)throw new Error('PDF vazio ou inválido.');
+      }
+      const {error}=await db().rpc('atlas_rp_piloto_decidir',{p_id:doc.id,p_acao:acao,p_xml:xml,p_pdf:pdf});
+      if(error)throw error;
+      await rpFiscalAtualizar(doc,acao==='EXIGIR'?'NF-e necessária. Importe a documentação.':'Romaneio liberado. Solicitante notificado.');
+    }catch(e){aviso('Não foi possível concluir a análise fiscal: '+(e.message||e));}
+    finally{rpFiscalBusy=false;rpFiscalBotoes(false);}
+  }
+  async function rpFiscalBaixar(tipo){
+    const doc=documentoAtual;
+    if(rpFiscalBusy||doc?.rpFiscal?.decisao!=='NFE_EMITIDA'||!['PDF','XML'].includes(tipo))return;
+    rpFiscalBusy=true;rpFiscalBotoes(true);
+    try{
+      const {data,error}=await db().rpc('atlas_rp_piloto_arquivo',{p_id:doc.id,p_tipo:tipo});
+      if(error)throw error;
+      if(!data)throw new Error('Arquivo não localizado.');
+      const bytes=tipo==='PDF'?Uint8Array.from(atob(data),c=>c.charCodeAt(0)):data;
+      const blob=new Blob([bytes],{type:tipo==='PDF'?'application/pdf':'application/xml'});
+      const url=URL.createObjectURL(blob),link=document.createElement('a');
+      link.href=url;link.download='RP-'+doc.id+'-NFe-'+doc.rpFiscal.numero_nfe+(tipo==='PDF'?'-DANFE.pdf':'.xml');
+      document.body.appendChild(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),30000);
+    }catch(e){aviso('Não foi possível baixar a documentação: '+(e.message||e));}
+    finally{rpFiscalBusy=false;rpFiscalBotoes(false);}
+  }
+  async function rpFiscalSaida(){
+    const doc=documentoAtual;
+    if(rpFiscalBusy||!doc?.rpFiscal?.pode_saida||!assinaturaDo('SAIDA')||!assinaturaDo('MOTORISTA'))return;
+    if(!global.confirm('Confirma que o transporte está saindo da obra de origem com os patrimônios e documentos?'))return;
+    rpFiscalBusy=true;rpFiscalBotoes(true);
+    try{
+      const {error}=await db().rpc('atlas_rp_piloto_saida',{p_id:doc.id});
+      if(error)throw error;
+      await rpFiscalAtualizar(doc,'Saída confirmada. Remessa em trânsito.');
+    }catch(e){aviso('Não foi possível confirmar a saída: '+(e.message||e));}
+    finally{rpFiscalBusy=false;rpFiscalBotoes(false);}
+  }
+
   function docImpressao(doc){
-    return `<div class="atlas-doc-printable">${cabecalhoDocumento(doc)}${docTabela(doc)}
+    return `<div class="atlas-doc-printable">${cabecalhoDocumento(doc)}${rpFiscalResumoImpresso(doc)}${docTabela(doc)}
       <div class="atlas-doc-total"><b>Total de patrimônios: ${numeroItens(doc).toLocaleString('pt-BR')}</b></div>
       <div class="atlas-doc-print-signatures"><h3>Assinaturas da transferência</h3><div class="atlas-doc-print-sign-grid">${assinaturaImpressao('SAIDA','Responsável pela saída')}${assinaturaImpressao('MOTORISTA','Motorista / transportador')}</div></div>
       <footer class="atlas-doc-print-footer"><div class="atlas-doc-qr-place"><img id="atlasDocQr" alt="QR Code para consultar o documento" style="display:none"><div><b>Consulta do documento</b><small>Escaneie para consultar a remessa. É necessário ter acesso à obra.</small></div></div>
@@ -922,6 +1060,12 @@
     if(!doc)return {podeAssinar:false,tipo:'erro',mensagem:'Documento indisponível.'};
     const st=upper(doc.status).replace(/\s+/g,'_');
     if(doc.tipo==='RP'){
+      if(doc.rpFiscal && ['ANALISE_FISCAL','AGUARDANDO_NFE'].includes(st))return {
+        podeAssinar:false,tipo:'fiscal',mensagem:'Transporte bloqueado até a liberação fiscal do romaneio.'};
+      if(doc.rpFiscal && st==='AGUARDANDO_EXPEDICAO')return {
+        podeAssinar:true,tipo:'ok',mensagem:'Fiscal liberou a remessa. Colete as duas assinaturas e confirme a saída quando o transporte estiver pronto.'};
+      if(doc.rpFiscal && st==='EM_TRANSITO')return {
+        podeAssinar:false,tipo:'ok',mensagem:'Saída confirmada. Remessa em trânsito; assinaturas preservadas.'};
       if(st==='AGUARDANDO_EXPEDICAO')return {
         podeAssinar:true,tipo:'preparo',
         mensagem:'Remessa aguardando expedição. As duas assinaturas podem ser coletadas agora; isso NÃO envia os patrimônios nem substitui a liberação da Expedição.'};
@@ -961,7 +1105,7 @@
       <div class="atlas-doc-sign-quick-top"><div><strong class="atlas-doc-sign-quick-title">✍ Assinaturas do romaneio · ${feito}/2</strong>
       <span class="atlas-doc-sign-quick-help">Para assinar, utilize os botões nos campos do documento abaixo.</span></div>
       <div class="atlas-doc-sign-quick-status"><span class="atlas-doc-sign-pill ${a?'done':''}">${a?'✓':'◷'} Saída ${a?'assinada':'pendente'}</span><span class="atlas-doc-sign-pill ${m?'done':''}">${m?'✓':'◷'} Motorista ${m?'assinado':'pendente'}</span></div></div>
-      <div class="atlas-doc-status-note" role="status" data-estado="${esc(pronto.tipo)}"><span>${pronto.tipo==='fiscal'?'🧾':pronto.tipo==='preparo'?'📦':pronto.tipo==='ok'?'✓':'⚠'}</span><span>${esc(pronto.mensagem)}</span>${pronto.tipo==='fiscal'?`<button class="atlas-doc-button" onclick="AtlasRomaneio.regularizarFiscalPedido()">Registrar NF-e</button>`:''}</div>
+      <div class="atlas-doc-status-note" role="status" data-estado="${esc(pronto.tipo)}"><span>${pronto.tipo==='fiscal'?'🧾':pronto.tipo==='preparo'?'📦':pronto.tipo==='ok'?'✓':'⚠'}</span><span>${esc(pronto.mensagem)}</span>${pronto.tipo==='fiscal'&&documentoAtual?.tipo==='PED'?`<button class="atlas-doc-button" onclick="AtlasRomaneio.regularizarFiscalPedido()">Registrar NF-e</button>`:''}</div>
       <div class="atlas-doc-sign-quick-buttons">
         ${!a&&assinaturaPerfil?`<button class="atlas-doc-button" onclick="AtlasRomaneio.usarAssinaturaPessoal()" ${!habilitado?'disabled':''}>✓ Usar minha assinatura salva</button>`:''}
         ${a&&!m&&linkPublicoLiberado&&!local?`<button class="atlas-doc-button" onclick="AtlasRomaneio.criarLinkMotorista()" ${!habilitado?'disabled':''}>▦ QR / link para o motorista</button>`:''}
@@ -979,6 +1123,8 @@
     if(!detalhe.hidden)detalhe.scrollIntoView({behavior:'smooth',block:'start'});
   }
   function renderAssinaturas(){
+    const painelFiscal=document.getElementById('atlasRPFiscalPainel');
+    if(painelFiscal)painelFiscal.innerHTML=rpFiscalPainel(documentoAtual);
     const resumo=document.getElementById('atlasDocAcoesAssinatura');
     if(resumo)resumo.innerHTML=assinaturaResumo();
     const sec=document.getElementById('atlasDocAssinaturasDetalhes');
@@ -1016,7 +1162,7 @@
     fundo.innerHTML=`<div class="atlas-doc-shell"><header class="atlas-doc-toolbar"><div><h1>Romaneio Patrimonial</h1><small>Documento de transferência · ${esc(referenciaRomaneio(doc))}</small></div>
        <div class="atlas-doc-toolbar-actions"><button class="atlas-doc-button" type="button" onclick="AtlasRomaneio.copiarItensNfe()" title="Copiar os dados conferidos em colunas para colar no Excel ou em um emissor compatível">▤ Copiar itens para NF-e</button><button class="atlas-doc-button" onclick="AtlasRomaneio.imprimir()">▣ Imprimir / salvar PDF</button>
        <button class="atlas-doc-button" onclick="AtlasRomaneio.copiarDocumento()">↗ Copiar link</button><button class="atlas-doc-button atlas-doc-close" onclick="AtlasRomaneio.fechar()" aria-label="Fechar">×</button></div></header>
-       <main class="atlas-doc-content"><div id="atlasDocAcoesAssinatura">${assinaturaResumo()}</div>
+       <main class="atlas-doc-content"><div id="atlasRPFiscalPainel">${rpFiscalPainel(doc)}</div><div id="atlasDocAcoesAssinatura">${assinaturaResumo()}</div>
        ${docImpressao(doc)}<section id="atlasDocAssinaturasDetalhes" class="atlas-doc-sign-details" hidden>${docAssinaturas(doc)}</section></main></div>`;
     document.body.appendChild(fundo);
     await desenharQRCode(doc);
@@ -1469,5 +1615,5 @@
   }
 
   global.addEventListener("click",()=>document.getElementById("bdrExportMenu")?.classList.remove("ativo"));
-  global.AtlasRomaneio={__loaded:true,montar,abrir,abrirRemessa,abrirDocumentoPedido,abaDocumento,regularizarFiscalPedido,mostrarDetalhesAssinaturas,atualizarAssinaturas,assinarSaida,assinarMotoristaNesteAparelho,usarAssinaturaPessoal,criarLinkMotorista,copiarLink,copiarDocumento,copiarItensNfe,limparAssinatura,fecharAssinatura,salvarAssinatura,fechar,imprimir,selecionarValor,marcarItemFiscal,marcarTodosFiscal,salvarValoresFiscais,toggleExportar,exportarExcel,exportarWord,abrirTransporte,salvarTransporte,registrarNfe,fecharModalNfe,confirmarNfe,notificarFiscal,garantirSnapshot,buscarSnapshot,carregarDoSnapshot,obterRomaneio};
+  global.AtlasRomaneio={__loaded:true,rpFiscalAcao,rpFiscalBaixar,rpFiscalSaida,montar,abrir,abrirRemessa,abrirDocumentoPedido,abaDocumento,regularizarFiscalPedido,mostrarDetalhesAssinaturas,atualizarAssinaturas,assinarSaida,assinarMotoristaNesteAparelho,usarAssinaturaPessoal,criarLinkMotorista,copiarLink,copiarDocumento,copiarItensNfe,limparAssinatura,fecharAssinatura,salvarAssinatura,fechar,imprimir,selecionarValor,marcarItemFiscal,marcarTodosFiscal,salvarValoresFiscais,toggleExportar,exportarExcel,exportarWord,abrirTransporte,salvarTransporte,registrarNfe,fecharModalNfe,confirmarNfe,notificarFiscal,garantirSnapshot,buscarSnapshot,carregarDoSnapshot,obterRomaneio};
 })(window);

@@ -49,7 +49,7 @@
     const operacional=obraOperacionalUsuario();
     return !!destino && !!operacional && destino===operacional;
   }
-  function statusAmigavel(status){ return ({EM_USO:'EM USO',EM_TRANSITO:'EM TRÂNSITO',ESTOQUE:'ESTOQUE',RECEBIDA:'RECEBIDA',RECEBIDA_DIVERGENCIA:'RECEBIDA COM DIVERGÊNCIA',CANCELADA:'RECUSADA'})[texto(status)] || texto(status).replaceAll('_',' '); }
+  function statusAmigavel(status){ return ({ANALISE_FISCAL:'ANÁLISE FISCAL',AGUARDANDO_NFE:'AGUARDANDO NF-e',AGUARDANDO_EXPEDICAO:'LIBERADO',RESERVADO:'RESERVADO',EM_USO:'EM USO',EM_TRANSITO:'EM TRÂNSITO',ESTOQUE:'ESTOQUE',RECEBIDA:'RECEBIDA',RECEBIDA_DIVERGENCIA:'RECEBIDA COM DIVERGÊNCIA',CANCELADA:'RECUSADA'})[texto(status)] || texto(status).replaceAll('_',' '); }
   function statusPatrimonio(p){
     const status=texto(p?.status||'SEM STATUS');
     return {texto:statusAmigavel(status),classe:status.replaceAll(' ','-').replaceAll('_','-').replaceAll('Ç','C').replaceAll('Ã','A')};
@@ -209,7 +209,7 @@
     const p=patrimonioPorId(id);
     if(!p)return;
     const status=texto(p.status).toUpperCase();
-    if(checked && (p.ativo===false || status==='EM_TRANSITO')){
+    if(checked && (p.ativo===false || ['EM_TRANSITO','RESERVADO'].includes(status))){
       aviso('Este patrimônio não está disponível para uma nova transferência.');
       document.querySelectorAll(`.atlas-remessa-check[data-pat-id="${CSS.escape(String(id))}"]`).forEach(c=>c.checked=false);
       return;
@@ -536,9 +536,14 @@
     state.enviando=true;
     controles.forEach(el=>el.disabled=true);
     if(btn){btn.textContent='Confirmando...';btn.setAttribute('aria-busy','true');}
+    // Piloto somente nas duas obras de testes. Sem fallback para o envio antigo:
+    // se o banco ainda não estiver preparado, a remessa NÃO sai diretamente.
+    const pilotoFiscal=[22,33].includes(Number(origem)) && [22,33].includes(Number(destino));
     let id;
     try{
-      const {data,error}=await db().rpc('atlas_criar_remessa_patrimonial',payload);
+      const {data,error}=pilotoFiscal
+        ? await db().rpc('atlas_rp_piloto_criar',{p_dados:payload})
+        : await db().rpc('atlas_criar_remessa_patrimonial',payload);
       if(error)throw error;
       id=data;
     }catch(e){
@@ -552,11 +557,11 @@
     }
     // A RPC confirmou a gravação. Feche a etapa atual imediatamente; as
     // tarefas pós-gravação não podem atrasar a confirmação nem simular falha.
-    const remessa={id,codigo,empresa_id:payload.p_empresa_id,obra_origem_id:Number(origem),obra_destino_id:Number(destino),obra_origem_nome:payload.p_obra_origem_nome,obra_destino_nome:payload.p_obra_destino_nome,enviado_por_id:payload.p_enviado_por_id,enviado_por_nome:payload.p_enviado_por_nome,total_itens:itens.length,status:'AGUARDANDO_EXPEDICAO'};
+    const remessa={id,codigo,empresa_id:payload.p_empresa_id,obra_origem_id:Number(origem),obra_destino_id:Number(destino),obra_origem_nome:payload.p_obra_origem_nome,obra_destino_nome:payload.p_obra_destino_nome,enviado_por_id:payload.p_enviado_por_id,enviado_por_nome:payload.p_enviado_por_nome,total_itens:itens.length,status:pilotoFiscal?'ANALISE_FISCAL':'AGUARDANDO_EXPEDICAO'};
     modal('atlasRemessaTransporteModal',false);
     modal('atlasNovaRemessaModal',false);
     cancelarSelecao(false);
-    aviso(`Transferência ${codigo} encaminhada para a Expedição com ${itens.length} patrimônio(s).`);
+    aviso(pilotoFiscal?`Transferência ${codigo} criada. Patrimônio(s) reservado(s) para Análise Fiscal.`:`Transferência ${codigo} encaminhada para a Expedição com ${itens.length} patrimônio(s).`);
     // Mantém os mesmos destinatários e validações. As consultas são
     // independentes: atualização do catálogo e avisos seguem em paralelo.
     const fiscal=async()=>{
@@ -574,8 +579,7 @@
     const tarefas=await Promise.allSettled([
       Promise.resolve().then(()=>api().recarregar?.()),
       carregarRemessas(false),
-      notificarExpedicao(remessa),
-      fiscal()
+      ...(pilotoFiscal?[]:[notificarExpedicao(remessa),fiscal()])
     ]);
     tarefas.forEach(t=>{if(t.status==='rejected')console.warn('Atlas RP: tarefa pós-confirmação não concluída',t.reason);});
   }
