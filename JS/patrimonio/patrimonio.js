@@ -3740,11 +3740,98 @@ function bdrPatrimoniosSelecionadosAtuais(){
   return patrimonios.filter(p=>atlasPatPodeVer(p)&&codigos.has(String(p.codigo_qr || "")));
 }
 
+function bdrAgruparSelecaoTransferencia(itens){
+  const grupos=new Map();
+  for(const p of itens){
+    const id=String(p.obra_id ?? "").trim();
+    if(!grupos.has(id)) grupos.set(id,[]);
+    grupos.get(id).push(p);
+  }
+  return grupos;
+}
+
+function bdrRevisarSelecaoTransferencia(grupos){
+  const anterior=document.getElementById("bdrRevisaoTransferencia");
+  if(anterior){ if(anterior.open) anterior.close(); anterior.remove(); }
+  const dialog=document.createElement("dialog");
+  dialog.id="bdrRevisaoTransferencia";
+  dialog.setAttribute("aria-labelledby","bdrRevisaoTransferenciaTitulo");
+  Object.assign(dialog.style,{width:"min(540px, calc(100% - 32px))",maxHeight:"85vh",boxSizing:"border-box",border:"1px solid #e2e8f0",borderRadius:"16px",padding:"20px",background:"#fff",color:"#172033",boxShadow:"0 24px 70px rgba(15,23,42,.3)",overflow:"auto",fontFamily:"inherit"});
+  const criar=(tag,txt,estilo={})=>{
+    const el=document.createElement(tag);
+    el.textContent=txt;
+    Object.assign(el.style,estilo);
+    return el;
+  };
+  const titulo=criar("h2","Transferência patrimonial",{fontSize:"20px",margin:"0 0 10px"});
+  titulo.id="bdrRevisaoTransferenciaTitulo";
+  dialog.append(titulo,criar("p","Para transferir, todos os patrimônios precisam pertencer à mesma obra de origem.",{margin:"0 0 12px",lineHeight:"1.5"}));
+  const total=[...grupos.values()].reduce((s,lista)=>s+lista.length,0);
+  dialog.append(criar("p",total+" patrimônios selecionados em "+grupos.size+" grupo(s). Escolha qual obra deseja manter na seleção. Os demais itens serão desmarcados.",{fontSize:"14px",lineHeight:"1.5",color:"#475569",margin:"0 0 16px"}));
+  for(const [id,itens] of grupos){
+    const obra=(obras||[]).find(o=>String(o.id)===id);
+    const nome=id?(obra?atlasTextoObra(obra):"Obra ID "+id):"Sem obra de origem";
+    const linha=criar("div","",{display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:"10px",padding:"12px",border:"1px solid #e2e8f0",borderRadius:"10px",marginBottom:"8px"});
+    const info=criar("div","",{flex:"1 1 180px",minWidth:"0",overflowWrap:"anywhere"});
+    info.append(criar("strong",nome,{display:"block",fontSize:"15px"}),criar("span",itens.length+" patrimônio(s)",{display:"block",fontSize:"14px",color:"#64748b",marginTop:"4px"}));
+    linha.append(info);
+    if(id){
+      const botao=criar("button","Manter esta obra",{minHeight:"44px",border:"0",borderRadius:"8px",padding:"10px 14px",background:"#1e3a5f",color:"#fff",fontSize:"15px",fontWeight:"700",cursor:"pointer"});
+      botao.type="button";
+      botao.addEventListener("click",()=>{
+        const manter=new Set(itens.map(p=>String(p.codigo_qr||"").trim()));
+        bdrSincronizarSelecaoTransferencia();
+        for(const codigo of [...bdrEtiquetasSelecionadas]){
+          if(!manter.has(String(codigo))) bdrEtiquetasSelecionadas.delete(codigo);
+        }
+        document.querySelectorAll(".bdr-etiqueta-check").forEach(check=>{check.checked=bdrEtiquetasSelecionadas.has(String(check.dataset.codigo||"").trim());});
+        const cabecalho=document.querySelector(".lista-header .bdr-check-etiqueta input");
+        if(cabecalho){cabecalho.checked=false;cabecalho.indeterminate=false;}
+        const filtro=document.getElementById("filtroObra");
+        if(filtro&&[...filtro.options].some(op=>op.value===id)) filtro.value=id;
+        dialog.close();
+        bdrResetPaginaPatrimonio();
+        bdrAtualizarContadorEtiquetas();
+        renderizarPatrimonios();
+        atlasAvisoPatrimonio("Transferência patrimonial","Seleção revisada. Confira os itens e clique novamente em Transferência.","info");
+      });
+      linha.append(botao);
+    }else{
+      linha.append(criar("span","Não transferível",{fontSize:"13px",color:"#92400e"}));
+    }
+    dialog.append(linha);
+  }
+  const voltar=criar("button","Voltar à seleção",{width:"100%",minHeight:"44px",border:"1px solid #cbd5e1",borderRadius:"9px",background:"#f8fafc",color:"#334155",fontWeight:"700",fontSize:"16px",marginTop:"12px",cursor:"pointer"});
+  voltar.type="button";
+  voltar.addEventListener("click",()=>dialog.close());
+  dialog.append(voltar);
+  dialog.addEventListener("close",()=>dialog.remove(),{once:true});
+  document.body.append(dialog);
+  if(typeof dialog.showModal==="function") dialog.showModal();
+  else {
+    dialog.remove();
+    alert("Revise a seleção por obra:\n"+[...grupos].map(([id,itens])=>{const obra=(obras||[]).find(o=>String(o.id)===id);return (obra?atlasTextoObra(obra):id?"Obra ID "+id:"Sem obra")+" — "+itens.length+" patrimônio(s)";}).join("\n"));
+  }
+}
+
+function bdrSincronizarSelecaoTransferencia(){
+  if(typeof bdrSincronizarSelecaoVisivel==="function") bdrSincronizarSelecaoVisivel();
+}
+
 async function bdrEnviarSelecionadosRemessa(){
+  if(!usuarioTemPermissao("PATRIMONIO_MOVIMENTAR")){
+    atlasAvisoPatrimonio("Transferência patrimonial","Você não tem permissão para transferir patrimônios.","info");
+    return;
+  }
   const itens=bdrPatrimoniosSelecionadosAtuais();
-  if(!itens.length){ atlasAvisoPatrimonio?.("Atlas Patrimônio","Selecione pelo menos um patrimônio.","info"); return; }
-  const obras=[...new Set(itens.map(p=>String(p.obra_id||"")))].filter(Boolean);
-  if(obras.length!==1){ atlasAvisoPatrimonio?.("Transferência patrimonial","Para transferir, selecione patrimônios que estejam atualmente na mesma obra/setor.","info"); return; }
+  if(!itens.length&&!bdrEtiquetasSelecionadas.size){ atlasAvisoPatrimonio("Atlas Patrimônio","Selecione pelo menos um patrimônio.","info"); return; }
+  const codigos=new Set(itens.map(p=>String(p.codigo_qr||"").trim()));
+  if(itens.length!==bdrEtiquetasSelecionadas.size||codigos.size!==itens.length||[...bdrEtiquetasSelecionadas].some(c=>!codigos.has(String(c)))){
+    atlasAvisoPatrimonio("Transferência patrimonial","Há itens selecionados indisponíveis ou fora do acesso atual. Cancele a seleção e selecione novamente para não transferir um lote incompleto.","info");
+    return;
+  }
+  const grupos=bdrAgruparSelecaoTransferencia(itens);
+  if(grupos.size!==1||grupos.has("")){ bdrRevisarSelecaoTransferencia(grupos); return; }
   if(!window.AtlasPatrimonioRemessas?.abrirComPatrimonios){ alert("Transferência patrimonial não está disponível."); return; }
   await window.AtlasPatrimonioRemessas.abrirComPatrimonios(itens.map(p=>p.id));
 }
