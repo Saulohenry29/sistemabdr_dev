@@ -3589,7 +3589,7 @@ function renderizarListaPatrimonios(resultado=null){
     const statusExibido=p.__atlas_rp_status||p.status||"SEM STATUS";
     const rotuloStatus=({"ESTOQUE":"ESTOQUE","EM_USO":"EM USO","ANALISE_FISCAL":"ANÁLISE FISCAL","AGUARDANDO_NFE":"AGUARDANDO NF-E","AGUARDANDO_EXPEDICAO":"LIBERADO","EM_TRANSITO":"EM TRÂNSITO","MANUTENCAO":"MANUTENÇÃO","BAIXADO":"BAIXADO","RESERVADO":"RESERVADO"})[statusExibido]||String(statusExibido).replace(/_/g," ").toUpperCase();
     // Mesmo padrão de tipografia e cores em desktop e celular.
-    const etapaCor=({"ESTOQUE":"#15803d","EM_USO":"#2563eb","ANALISE_FISCAL":"#b45309","AGUARDANDO_NFE":"#9333ea","AGUARDANDO_EXPEDICAO":"#0f766e","EM_TRANSITO":"#c2410c","MANUTENCAO":"#927000","BAIXADO":"#dc2626","RESERVADO":"#64748b"})[statusExibido];
+    const etapaCor=({"ESTOQUE":"#15803d","EM_USO":"#2563eb","ANALISE_FISCAL":"#b45309","AGUARDANDO_NFE":"#a21caf","AGUARDANDO_EXPEDICAO":"#0f766e","EM_TRANSITO":"#c2410c","MANUTENCAO":"#927000","BAIXADO":"#dc2626","RESERVADO":"#64748b"})[statusExibido];
     const etapaEstilo=etapaCor?' style="display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;visibility:visible!important;opacity:1!important;font-family:inherit!important;font-size:9px!important;font-weight:700!important;line-height:1.15!important;letter-spacing:0!important;text-transform:uppercase!important;min-height:20px!important;height:auto!important;padding:4px 9px!important;border:1px solid transparent!important;border-radius:999px!important;white-space:normal!important;text-align:center!important;box-shadow:none!important;color:#fff!important;background:'+etapaCor+'!important;"':'';
     const statusClasse = String(statusExibido)
       .replaceAll(" ", "-")
@@ -3695,12 +3695,20 @@ async function atlasPatTodosFiltrados(vigente){
   if(!escopo)throw Error("Sem acesso à listagem.");
   const atual=()=>vigente()&&escopo===atlasPatChaveEscopo()&&sessao===atlasPatSessao&&filtro===bdrPatrimonioFiltroChave()&&!atlasPatAcessoNegado&&!patrimonioOffline();
   if(!atual())throw Error("Filtros ou sessão alterados. Selecione novamente.");
-  // Página zero é a seleção integral da mesma RPC, em uma única leitura.
-  const {data,error}=await db().rpc("atlas_patrimonio_pagina",{...params,p_pagina:0});
+  // Página -1 usa a seleção integral em formato compacto. Página zero
+  // continua disponível para as versões anteriores do Atlas.
+  const {data,error}=await db().rpc("atlas_patrimonio_pagina",{...params,p_pagina:-1});
   if(error)throw error;
   if(!atual())throw Error("Filtros ou sessão alterados. Selecione novamente.");
-  if(!data||!Array.isArray(data.itens)||!Number.isSafeInteger(Number(data.total))||Number(data.total)<0||data.itens.some(p=>!atlasPatPodeVer(p)))throw Error("Resposta de seleção inválida.");
-  const total=Number(data.total),registros=data.itens;
+  if(!data||data.formato!=="colunas_v1"||!Array.isArray(data.colunas)||!Array.isArray(data.linhas)||!Number.isSafeInteger(Number(data.total))||Number(data.total)<0)throw Error("Resposta de seleção inválida. Atualize o Atlas.");
+  const colunas=data.colunas;
+  if(colunas.some(c=>typeof c!=="string"||!/^[_a-z][_a-z0-9]*$/.test(c)||["__proto__","prototype","constructor"].includes(c))||new Set(colunas).size!==colunas.length||!["id","codigo_qr","obra_id","status","ativo"].every(c=>colunas.includes(c)))throw Error("Formato de seleção inválido.");
+  const total=Number(data.total),registros=data.linhas.map(linha=>{
+    if(!Array.isArray(linha)||linha.length!==colunas.length)throw Error("Registro incompleto.");
+    const p=Object.fromEntries(colunas.map((c,i)=>[c,linha[i]]));
+    if(!atlasPatPodeVer(p))throw Error("Registro fora do acesso atual.");
+    return p;
+  });
   if(total>10000)throw Error("Mais de 10.000 resultados. Refine os filtros para selecionar um lote seguro.");
   const ids=new Set(registros.map(p=>String(p.id||""))),codigos=new Set(registros.map(p=>String(p.codigo_qr||"").trim()));
   if(registros.length!==total||ids.size!==total||codigos.size!==total||ids.has("")||codigos.has(""))throw Error("Não foi possível confirmar todos os registros. Atualize a lista e tente novamente.");
