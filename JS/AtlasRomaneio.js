@@ -392,7 +392,7 @@
       .atlas-rp-fiscal-status[data-etapa="EM_USO"]{background:#2563eb!important;}
       .atlas-rp-fiscal-status[data-etapa="ANALISE_FISCAL"]{background:#b45309!important;}
       .atlas-rp-fiscal-status[data-etapa="AGUARDANDO_NFE"]{background:#a21caf!important;}
-      .atlas-rp-fiscal-status[data-etapa="AGUARDANDO_EXPEDICAO"]{background:#0f766e!important;}
+      .atlas-rp-fiscal-status[data-etapa="AGUARDANDO_EXPEDICAO"]{background:#be185d!important;}
       .atlas-rp-fiscal-status[data-etapa="EM_TRANSITO"]{background:#c2410c!important;}
       .atlas-rp-fiscal-status[data-etapa="MANUTENCAO"]{background:#927000!important;}
       .atlas-rp-fiscal-status[data-etapa="BAIXADO"]{background:#dc2626!important;}

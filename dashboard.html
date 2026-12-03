@@ -3213,7 +3213,7 @@ function gerarGraficos(){
 
   const porStatus = contarPor(filtrados, p => p.status || "-");
   const statusLabels = Object.keys(porStatus);
-  const coresStatus={"ESTOQUE":"#15803d","EM_USO":"#2563eb","ANALISE_FISCAL":"#b45309","AGUARDANDO_NFE":"#a21caf","AGUARDANDO_EXPEDICAO":"#0f766e","EM_TRANSITO":"#c2410c","MANUTENCAO":"#927000","BAIXADO":"#dc2626","RESERVADO":"#64748b"};
+  const coresStatus={"ESTOQUE":"#15803d","EM_USO":"#2563eb","ANALISE_FISCAL":"#b45309","AGUARDANDO_NFE":"#a21caf","AGUARDANDO_EXPEDICAO":"#be185d","EM_TRANSITO":"#c2410c","MANUTENCAO":"#927000","BAIXADO":"#dc2626","RESERVADO":"#64748b"};
   doughnut("graficoStatus", statusLabels, Object.values(porStatus), {
     cores:statusLabels.map(st=>coresStatus[st]||"#64748b"),
     onClick:(index)=> aplicarFiltroKPI(statusLabels[index] || "TODOS")

@@ -1,5 +1,5 @@
 /* BDR ERP - Service Worker V4 SAFE OFFLINE */
-const BDR_CACHE_VERSION = "bdr-erp-v4.0.19-selecao-compacta";
+const BDR_CACHE_VERSION = "bdr-erp-v4.0.20-liberado-rosa";
 
 const BDR_ASSETS = [
   "./",
