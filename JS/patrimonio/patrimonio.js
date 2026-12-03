@@ -3694,26 +3694,16 @@ async function atlasPatTodosFiltrados(vigente){
   const params=atlasPatParametros(),escopo=atlasPatChaveEscopo(),sessao=atlasPatSessao,filtro=bdrPatrimonioFiltroChave();
   if(!escopo)throw Error("Sem acesso à listagem.");
   const atual=()=>vigente()&&escopo===atlasPatChaveEscopo()&&sessao===atlasPatSessao&&filtro===bdrPatrimonioFiltroChave()&&!atlasPatAcessoNegado&&!patrimonioOffline();
-  async function pagina(n){
-    if(!atual())throw Error("Filtros ou sessão alterados. Selecione novamente.");
-    const {data,error}=await db().rpc("atlas_patrimonio_pagina",{...params,p_pagina:n});
-    if(error)throw error;
-    if(!atual())throw Error("Filtros ou sessão alterados. Selecione novamente.");
-    if(!data||!Array.isArray(data.itens)||!Number.isSafeInteger(Number(data.total))||Number(data.total)<0||data.itens.length>30||data.itens.some(p=>!atlasPatPodeVer(p)))throw Error("Resposta de paginação inválida.");
-    return data;
-  }
-  const primeira=await pagina(1),total=Number(primeira.total),registros=[...primeira.itens];
-  const paginas=Math.ceil(total/30);
-  // Limita a concorrência para não sobrecarregar o banco.
-  for(let n=2;n<=paginas;n+=4){
-    const lote=await Promise.all(Array.from({length:Math.min(4,paginas-n+1)},(_,i)=>pagina(n+i)));
-    for(const parte of lote){
-      if(Number(parte.total)!==total)throw Error("A listagem mudou durante a seleção. Tente novamente.");
-      registros.push(...parte.itens);
-    }
-  }
+  if(!atual())throw Error("Filtros ou sessão alterados. Selecione novamente.");
+  // Página zero é a seleção integral da mesma RPC, em uma única leitura.
+  const {data,error}=await db().rpc("atlas_patrimonio_pagina",{...params,p_pagina:0});
+  if(error)throw error;
+  if(!atual())throw Error("Filtros ou sessão alterados. Selecione novamente.");
+  if(!data||!Array.isArray(data.itens)||!Number.isSafeInteger(Number(data.total))||Number(data.total)<0||data.itens.some(p=>!atlasPatPodeVer(p)))throw Error("Resposta de seleção inválida.");
+  const total=Number(data.total),registros=data.itens;
+  if(total>10000)throw Error("Mais de 10.000 resultados. Refine os filtros para selecionar um lote seguro.");
   const ids=new Set(registros.map(p=>String(p.id||""))),codigos=new Set(registros.map(p=>String(p.codigo_qr||"").trim()));
-  if(!atual()||registros.length!==total||ids.size!==total||codigos.size!==total||ids.has("")||codigos.has(""))throw Error("Não foi possível confirmar todos os registros. Atualize a lista e tente novamente.");
+  if(registros.length!==total||ids.size!==total||codigos.size!==total||ids.has("")||codigos.has(""))throw Error("Não foi possível confirmar todos os registros. Atualize a lista e tente novamente.");
   return registros;
 }
 function bdrCancelarSelecaoGlobal(){
