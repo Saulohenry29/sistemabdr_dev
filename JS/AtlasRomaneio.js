@@ -941,8 +941,7 @@
           +'<div class="atlas-rp-fiscal-downloads"><button type="button" class="atlas-doc-button main" onclick="AtlasRomaneio.rpFiscalBaixar(\'PDF\')">↓ Baixar DANFE (PDF)</button><button type="button" class="atlas-doc-button" onclick="AtlasRomaneio.rpFiscalBaixar(\'XML\')">↓ Baixar XML</button></div></div>';
       }
       if(f.pode_saida){
-        const duas=Boolean(assinaturaDo('SAIDA')&&assinaturaDo('MOTORISTA'));
-        html+='<div class="atlas-rp-fiscal-saida"><small>'+(duas?'Documentos e assinaturas prontos. Confirme somente quando o transporte efetivamente sair.':'Colete as duas assinaturas do transporte abaixo para confirmar a saída.')+'</small><button type="button" class="atlas-doc-button main" onclick="AtlasRomaneio.rpFiscalSaida()" '+(duas?'':'disabled')+'>🚚 Confirmar saída</button></div>';
+        html+='<div class="atlas-rp-fiscal-saida"><small>Fiscal liberou o transporte. Imprima os documentos e confirme quando o veículo sair.</small><div class="atlas-rp-fiscal-downloads"><button type="button" class="atlas-doc-button" onclick="AtlasRomaneio.imprimir()">Imprimir romaneio</button><button type="button" class="atlas-doc-button main" onclick="AtlasRomaneio.rpFiscalSaida()">Confirmar saída</button></div></div>';
       }
     }
     return html+'</section>';
@@ -1016,7 +1015,7 @@
   }
   async function rpFiscalSaida(){
     const doc=documentoAtual;
-    if(rpFiscalBusy||!doc?.rpFiscal?.pode_saida||!assinaturaDo('SAIDA')||!assinaturaDo('MOTORISTA'))return;
+    if(rpFiscalBusy||!doc?.rpFiscal?.pode_saida)return;
     rpFiscalBusy=true;rpFiscalBotoes(true);
     if(!await confirmarRomaneio('Confirmar saída','Confirma que o transporte está saindo da obra de origem com os patrimônios e documentos?','Confirmar saída')||documentoAtual!==doc){rpFiscalBusy=false;rpFiscalBotoes(false);return;}
     try{
@@ -1080,7 +1079,7 @@
       if(doc.rpFiscal && ['ANALISE_FISCAL','AGUARDANDO_NFE'].includes(st))return {
         podeAssinar:false,tipo:'fiscal',mensagem:'Transporte bloqueado até a liberação fiscal do romaneio.'};
       if(doc.rpFiscal && st==='AGUARDANDO_EXPEDICAO')return {
-        podeAssinar:true,tipo:'ok',mensagem:'Fiscal liberou a remessa. Colete as duas assinaturas e confirme a saída quando o transporte estiver pronto.'};
+        podeAssinar:true,tipo:'ok',mensagem:'Fiscal liberou a remessa. Imprima os documentos e confirme a saída quando o veículo partir. Assinaturas opcionais.'};
       if(doc.rpFiscal && st==='EM_TRANSITO')return {
         podeAssinar:false,tipo:'ok',mensagem:'Saída confirmada. Remessa em trânsito; assinaturas preservadas.'};
       if(st==='AGUARDANDO_EXPEDICAO')return {
@@ -1119,8 +1118,8 @@
     // Nao habilitar apenas mudando o frontend: requer revisao e GRANT especifico no banco.
     const linkPublicoLiberado=global.ATLAS_ROMANEIO_LINK_PUBLICO_ATIVO===true;
     return `<div class="atlas-doc-sign-quick">
-      <div class="atlas-doc-sign-quick-top"><div><strong class="atlas-doc-sign-quick-title">✍ Assinaturas do romaneio · ${feito}/2</strong>
-      <span class="atlas-doc-sign-quick-help">Para assinar, utilize os botões nos campos do documento abaixo.</span></div>
+      <div class="atlas-doc-sign-quick-top"><div><strong class="atlas-doc-sign-quick-title">✍ Assinaturas do romaneio · ${feito}/2${documentoAtual?.rpFiscal?' (opcionais)':''}</strong>
+      <span class="atlas-doc-sign-quick-help">${documentoAtual?.rpFiscal?'Não bloqueiam a liberação. Utilize os campos abaixo se desejar registrar as assinaturas.':'Para assinar, utilize os botões nos campos do documento abaixo.'}</span></div>
       <div class="atlas-doc-sign-quick-status"><span class="atlas-doc-sign-pill ${a?'done':''}">${a?'✓':'◷'} Saída ${a?'assinada':'pendente'}</span><span class="atlas-doc-sign-pill ${m?'done':''}">${m?'✓':'◷'} Motorista ${m?'assinado':'pendente'}</span></div></div>
       <div class="atlas-doc-status-note" role="status" data-estado="${esc(pronto.tipo)}"><span>${pronto.tipo==='fiscal'?'🧾':pronto.tipo==='preparo'?'📦':pronto.tipo==='ok'?'✓':'⚠'}</span><span>${esc(pronto.mensagem)}</span>${pronto.tipo==='fiscal'&&documentoAtual?.tipo==='PED'?`<button class="atlas-doc-button" onclick="AtlasRomaneio.regularizarFiscalPedido()">Registrar NF-e</button>`:''}</div>
       <div class="atlas-doc-sign-quick-buttons">
@@ -1130,7 +1129,7 @@
         <button class="atlas-doc-button" onclick="AtlasRomaneio.atualizarAssinaturas()">↻ Atualizar</button>
       </div>
       ${linkMotoristaGerado?`<div class="atlas-doc-driver-ready"><b>Link gerado:</b> <a href="${esc(linkMotoristaGerado)}" target="_blank" rel="noopener noreferrer">Abrir</a><button class="atlas-doc-button" onclick="AtlasRomaneio.copiarLink()">Copiar link</button><img id="atlasDocQrMotorista" alt="QR do motorista" width="90" height="90"></div>`:''}
-      <div class="atlas-doc-sign-quick-note">${a&&!m?'Entregue o aparelho ao motorista para ele próprio desenhar a assinatura. O funcionário autenticado será registrado como responsável pela coleta.':!a?'Primeiro o responsável pela saída confirma os itens e assina.': 'As duas assinaturas foram registradas para esta versão do documento.'}
+      <div class="atlas-doc-sign-quick-note">${documentoAtual?.rpFiscal&&!a&&!m?'Assinaturas do transporte opcionais. A decisão fiscal e a confirmação de saída são autenticadas.':a&&!m?'Entregue o aparelho ao motorista para ele próprio desenhar a assinatura. O funcionário autenticado será registrado como responsável pela coleta.':!a?'Primeiro o responsável pela saída confirma os itens e assina.': 'As duas assinaturas foram registradas para esta versão do documento.'}
       ${local?' · QR externo exige endereço HTTPS público.':''}${!linkPublicoLiberado?' · Link externo ainda não liberado no banco.':''}</div>
     </div>`;
   }

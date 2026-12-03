@@ -3586,6 +3586,9 @@ function renderizarListaPatrimonios(resultado=null){
 
     const statusExibido=p.__atlas_rp_status||p.status||"SEM STATUS";
     const rotuloStatus=({ANALISE_FISCAL:"Análise Fiscal",AGUARDANDO_NFE:"Aguardando NF-e",AGUARDANDO_EXPEDICAO:"Liberado",RESERVADO:"Reservado",EM_TRANSITO:"Em trânsito"})[statusExibido]||String(statusExibido).replace(/_/g," ");
+    // Estilo explícito somente para os novos estados, inclusive no shell desktop.
+    const etapaCores=({ANALISE_FISCAL:['#fff3d6','#925400','#f4c879'],AGUARDANDO_NFE:['#fff3d6','#925400','#f4c879'],AGUARDANDO_EXPEDICAO:['#e5f7ed','#166534','#a5dbb9'],RESERVADO:['#fff3d6','#925400','#f4c879']})[statusExibido];
+    const etapaEstilo=etapaCores?' style="display:inline-flex!important;align-items:center!important;justify-content:center!important;visibility:visible!important;opacity:1!important;background:'+etapaCores[0]+'!important;color:'+etapaCores[1]+'!important;border:1px solid '+etapaCores[2]+'!important;border-radius:999px!important;padding:4px 9px!important;min-height:20px!important;height:auto!important;white-space:normal!important;text-align:center!important;line-height:1.25!important;"':'';
     const statusClasse = String(statusExibido)
       .replaceAll(" ", "-")
       .replaceAll("_", "-")
@@ -3633,7 +3636,7 @@ function renderizarListaPatrimonios(resultado=null){
           ${formatarMoeda(p.valor_bem)}
         </div>
 
-        <div class="pat-status status-${statusClasse}">
+        <div class="pat-status status-${statusClasse}"${etapaEstilo}>
           ${atlasEscaparHtml(rotuloStatus)}
         </div>
 
