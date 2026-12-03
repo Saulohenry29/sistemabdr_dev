@@ -3756,28 +3756,55 @@ function bdrRevisarSelecaoTransferencia(grupos){
   const dialog=document.createElement("dialog");
   dialog.id="bdrRevisaoTransferencia";
   dialog.setAttribute("aria-labelledby","bdrRevisaoTransferenciaTitulo");
-  Object.assign(dialog.style,{width:"min(540px, calc(100% - 32px))",maxHeight:"85vh",boxSizing:"border-box",border:"1px solid #e2e8f0",borderRadius:"16px",padding:"20px",background:"#fff",color:"#172033",boxShadow:"0 24px 70px rgba(15,23,42,.3)",overflow:"auto",fontFamily:"inherit"});
+  const vermelho="var(--bdr-red,#a4161a)";
+  const suave="#fff1f2";
+  Object.assign(dialog.style,{width:"min(580px, calc(100% - 24px))",maxHeight:"85vh",boxSizing:"border-box",border:"1px solid #e2e8f0",borderLeft:"5px solid "+vermelho,borderRadius:"12px",padding:"18px",background:"var(--bdr-card,#fff)",color:"var(--bdr-text,#111827)",boxShadow:"0 16px 48px rgba(15,23,42,.22)",overflow:"auto",fontFamily:"Arial,sans-serif",textAlign:"left"});
   const criar=(tag,txt,estilo={})=>{
     const el=document.createElement(tag);
     el.textContent=txt;
     Object.assign(el.style,estilo);
     return el;
   };
-  const titulo=criar("h2","Transferência patrimonial",{fontSize:"20px",margin:"0 0 10px"});
+  const icone=(classe,estilo={})=>{
+    const el=criar("i","",estilo);
+    el.className="fa-solid "+classe;
+    el.setAttribute("aria-hidden","true");
+    return el;
+  };
+  const topo=criar("div","",{display:"flex",alignItems:"center",gap:"10px",margin:"0 0 10px"});
+  const aviso=criar("span","",{display:"inline-flex",alignItems:"center",justifyContent:"center",width:"34px",height:"34px",flex:"0 0 34px",borderRadius:"8px",background:suave,color:vermelho,fontSize:"18px"});
+  aviso.append(icone("fa-triangle-exclamation"));
+  const titulo=criar("h2","Revisar transferência",{fontSize:"17px",fontWeight:"800",lineHeight:"1.3",margin:"0",flex:"1",minWidth:"0",color:"var(--bdr-dark,#0f2238)"});
   titulo.id="bdrRevisaoTransferenciaTitulo";
-  dialog.append(titulo,criar("p","Para transferir, todos os patrimônios precisam pertencer à mesma obra de origem.",{margin:"0 0 12px",lineHeight:"1.5"}));
+  const fechar=criar("button","",{display:"inline-flex",alignItems:"center",justifyContent:"center",width:"30px",minWidth:"30px",maxWidth:"30px",height:"30px",minHeight:"30px",flex:"0 0 30px",margin:"0",padding:"0",border:"0",borderRadius:"7px",background:vermelho,color:"#fff",fontSize:"16px",lineHeight:"1",cursor:"pointer",boxShadow:"none"});
+  fechar.type="button";
+  fechar.setAttribute("aria-label","Fechar revisão de transferência");
+  fechar.title="Fechar";
+  fechar.append(icone("fa-xmark"));
+  fechar.addEventListener("click",()=>dialog.close());
+  topo.append(aviso,titulo,fechar);
+  dialog.append(topo,criar("p",grupos.has("")?"Há patrimônios sem obra de origem ou de obras diferentes.":"Os patrimônios selecionados pertencem a obras diferentes.",{margin:"0 0 12px",fontSize:"14px",lineHeight:"1.45",color:"#475569"}));
   const total=[...grupos.values()].reduce((s,lista)=>s+lista.length,0);
-  dialog.append(criar("p",total+" patrimônios selecionados em "+grupos.size+" grupo(s). Escolha qual obra deseja manter na seleção. Os demais itens serão desmarcados.",{fontSize:"14px",lineHeight:"1.5",color:"#475569",margin:"0 0 16px"}));
+  const resumo=criar("div",total+" patrimônio(s) • "+grupos.size+(grupos.has("")?" grupo(s)":" obra(s)"),{display:"inline-flex",alignItems:"center",borderRadius:"6px",background:suave,color:vermelho,fontSize:"13px",fontWeight:"800",padding:"6px 9px",margin:"0 0 12px",lineHeight:"1.4"});
+  dialog.append(resumo);
+  const lista=criar("div","",{border:"1px solid #e2e8f0",borderRadius:"9px",overflow:"hidden",background:"#fff"});
+  let indice=0;
   for(const [id,itens] of grupos){
     const obra=(obras||[]).find(o=>String(o.id)===id);
     const nome=id?(obra?atlasTextoObra(obra):"Obra ID "+id):"Sem obra de origem";
-    const linha=criar("div","",{display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:"10px",padding:"12px",border:"1px solid #e2e8f0",borderRadius:"10px",marginBottom:"8px"});
-    const info=criar("div","",{flex:"1 1 180px",minWidth:"0",overflowWrap:"anywhere"});
-    info.append(criar("strong",nome,{display:"block",fontSize:"15px"}),criar("span",itens.length+" patrimônio(s)",{display:"block",fontSize:"14px",color:"#64748b",marginTop:"4px"}));
-    linha.append(info);
+    const linha=criar("div","",{display:"flex",flexWrap:"wrap",alignItems:"center",gap:"10px",padding:"10px",borderTop:indice++?"1px solid #e2e8f0":"0"});
+    const marca=criar("span","",{display:"inline-flex",alignItems:"center",justifyContent:"center",width:"32px",height:"32px",flex:"0 0 32px",borderRadius:"7px",background:suave,color:vermelho,fontSize:"15px"});
+    marca.append(icone("fa-warehouse"));
+    const info=criar("div","",{flex:"1 1 150px",minWidth:"0",overflowWrap:"anywhere"});
+    info.append(criar("strong",nome,{display:"block",fontSize:"13px",lineHeight:"1.4",color:"var(--bdr-dark,#0f2238)"}),criar("span",itens.length+(itens.length===1?" patrimônio":" patrimônios"),{display:"block",fontSize:"12px",color:"#64748b",marginTop:"3px"}));
+    linha.append(marca,info);
     if(id){
-      const botao=criar("button","Manter esta obra",{minHeight:"44px",border:"0",borderRadius:"8px",padding:"10px 14px",background:"#1e3a5f",color:"#fff",fontSize:"15px",fontWeight:"700",cursor:"pointer"});
+      const botao=criar("button","",{display:"inline-flex",alignItems:"center",justifyContent:"center",gap:"6px",width:"auto",minWidth:"0",maxWidth:"100%",minHeight:"36px",height:"auto",margin:"0 0 0 auto",border:"1px solid transparent",borderRadius:"6px",padding:"5px 8px",background:"transparent",color:vermelho,fontSize:"13px",fontWeight:"700",lineHeight:"1.3",whiteSpace:"nowrap",cursor:"pointer",boxShadow:"none"});
       botao.type="button";
+      botao.append(icone("fa-square-check"),criar("span","Manter obra"));
+      botao.setAttribute("aria-label","Manter obra "+nome+" na seleção");
+      botao.addEventListener("mouseenter",()=>{botao.style.background=suave;});
+      botao.addEventListener("mouseleave",()=>{botao.style.background="transparent";});
       botao.addEventListener("click",()=>{
         const manter=new Set(itens.map(p=>String(p.codigo_qr||"").trim()));
         bdrSincronizarSelecaoTransferencia();
@@ -3797,14 +3824,11 @@ function bdrRevisarSelecaoTransferencia(grupos){
       });
       linha.append(botao);
     }else{
-      linha.append(criar("span","Não transferível",{fontSize:"13px",color:"#92400e"}));
+      linha.append(criar("span","Não transferível",{fontSize:"12px",color:"#92400e",marginLeft:"auto"}));
     }
-    dialog.append(linha);
+    lista.append(linha);
   }
-  const voltar=criar("button","Voltar à seleção",{width:"100%",minHeight:"44px",border:"1px solid #cbd5e1",borderRadius:"9px",background:"#f8fafc",color:"#334155",fontWeight:"700",fontSize:"16px",marginTop:"12px",cursor:"pointer"});
-  voltar.type="button";
-  voltar.addEventListener("click",()=>dialog.close());
-  dialog.append(voltar);
+  dialog.append(lista,criar("p","Escolha a obra que deseja manter na seleção. As demais serão desmarcadas.",{fontSize:"13px",lineHeight:"1.45",color:"#64748b",margin:"12px 0 0"}));
   dialog.addEventListener("close",()=>dialog.remove(),{once:true});
   document.body.append(dialog);
   if(typeof dialog.showModal==="function") dialog.showModal();
