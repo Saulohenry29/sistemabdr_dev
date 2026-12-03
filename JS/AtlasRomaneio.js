@@ -585,7 +585,14 @@
     const {data:rp,error}=await banco.from('atlas_patrimonio_remessas').select('*').eq('id',id).maybeSingle();
     if(error)throw error;
     if(!rp)throw new Error('Remessa patrimonial não encontrada.');
-    if(!await podeConsultarDocumentoObras(rp.obra_origem_id,rp.obra_destino_id))
+    let rpFiscal=null;
+    if([22,33].includes(Number(rp.obra_origem_id)) && [22,33].includes(Number(rp.obra_destino_id))){
+      const {data,error}=await banco.rpc('atlas_rp_piloto_ler',{p_id:id});
+      if(error){
+        if(['ANALISE_FISCAL','AGUARDANDO_NFE','AGUARDANDO_EXPEDICAO'].includes(upper(rp.status)) || !/PGRST202|Could not find the function/i.test(String(error.code||'')+' '+String(error.message||'')))throw error;
+      }else rpFiscal=data||null;
+    }
+    if(!rpFiscal && !await podeConsultarDocumentoObras(rp.obra_origem_id,rp.obra_destino_id))
       throw new Error('Esta remessa não pertence ao seu escopo autorizado.');
     const {data:itens,error:erroItens}=await banco.from('atlas_patrimonio_remessa_itens').select('*').eq('remessa_id',id).order('id',{ascending:true});
     if(erroItens)throw erroItens;
@@ -599,16 +606,9 @@
     const empOrig=partes?.origem?.empresa||empOrigLeg;
     const empDest=partes?.destino?.empresa||empDestLeg;
     const ids=[...new Set((itens||[]).map(i=>Number(i.patrimonio_id)).filter(n=>Number.isSafeInteger(n)&&n>0))];
-    const pats=[];
-    for(let n=0;n<ids.length;n+=100)pats.push(...await patrimonios(ids.slice(n,n+100)));
+    const pats=Array.isArray(rpFiscal?.dados_itens)?rpFiscal.dados_itens:[];
+    if(!Array.isArray(rpFiscal?.dados_itens))for(let n=0;n<ids.length;n+=100)pats.push(...await patrimonios(ids.slice(n,n+100)));
     const porId=new Map(pats.map(x=>[Number(x.id),x]));
-    let rpFiscal=null;
-    if([22,33].includes(Number(rp.obra_origem_id)) && [22,33].includes(Number(rp.obra_destino_id))){
-      const {data,error}=await banco.rpc('atlas_rp_piloto_ler',{p_id:id});
-      if(error){
-        if(['ANALISE_FISCAL','AGUARDANDO_NFE','AGUARDANDO_EXPEDICAO'].includes(upper(rp.status)) || !/PGRST202|Could not find the function/i.test(String(error.code||'')+' '+String(error.message||'')))throw error;
-      }else rpFiscal=data||null;
-    }
     return {
       tipo:'RP',id,numero:rp.codigo||'RP-'+id,rpFiscal,
       data:rp.enviado_em||rp.criado_em,status:rp.status||'',

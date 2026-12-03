@@ -117,6 +117,16 @@
   }
   function avisoPertenceAoEscopo(n,ids,owner){
     if(owner)return true;
+    const u=usuarioAtualSeguro();
+    const perms=(Array.isArray(u?.permissoes)?u.permissoes:String(u?.permissoes||'').split(/[,;|]/)).map(v=>String(v).trim().toUpperCase());
+    // Apenas tarefa fiscal RP piloto, pessoal e da própria empresa.
+    // A autorização de abertura/decisão é verificada novamente pelo banco.
+    if(n.tipo==='ROMANEIO_PATRIMONIAL_ANALISE_FISCAL' &&
+       n.referencia_tabela==='atlas_patrimonio_remessas' && Number(n.referencia_id)>0 &&
+       Number(n.usuario_destino_id)===Number(u?.id||u?.usuario_id||0) &&
+       Number(n.empresa_id)===17 && Number(u?.empresa_id)===17 &&
+       [22,33].includes(Number(n.obra_origem_id)) && [22,33].includes(Number(n.obra_destino_id)) &&
+       perms.includes('EXPEDICAO_FISCAL'))return true;
     const obras=[n.obra_id,n.obra_origem_id,n.obra_destino_id]
       .filter(v=>v!==null && v!==undefined && String(v)!=='')
       .map(String).filter(v=>/^\d+$/.test(v));
