@@ -387,7 +387,16 @@
       .atlas-rp-fiscal{max-width:1060px;margin:0 auto 14px;padding:15px 18px;border:1px solid #dbe4ef;border-radius:12px;background:#fff;color:#173b64;box-sizing:border-box}
       .atlas-rp-fiscal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
       .atlas-rp-fiscal-head h3{margin:0 0 4px;font-size:17px;color:#172a41}.atlas-rp-fiscal-head small,.atlas-rp-fiscal-card small,.atlas-rp-fiscal-arquivos small,.atlas-rp-fiscal-aprovado small,.atlas-rp-fiscal-saida small{display:block;color:#52667c;line-height:1.45;font-size:13px}
-      .atlas-rp-fiscal-status{border-radius:20px;padding:6px 12px;background:#fff2db;color:#945600;font-size:12px}.atlas-rp-fiscal-status.ok{background:#e5f7ed;color:#166534}
+      .atlas-rp-fiscal-status{display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;visibility:visible!important;opacity:1!important;font-family:inherit!important;font-size:9px!important;font-weight:700!important;line-height:1.15!important;letter-spacing:0!important;text-transform:uppercase!important;min-height:20px!important;height:auto!important;padding:4px 9px!important;border:1px solid transparent!important;border-radius:999px!important;white-space:normal!important;text-align:center!important;box-shadow:none!important;color:#fff!important;background:#64748b!important;}
+      .atlas-rp-fiscal-status[data-etapa="ESTOQUE"]{background:#15803d!important;}
+      .atlas-rp-fiscal-status[data-etapa="EM_USO"]{background:#2563eb!important;}
+      .atlas-rp-fiscal-status[data-etapa="ANALISE_FISCAL"]{background:#b45309!important;}
+      .atlas-rp-fiscal-status[data-etapa="AGUARDANDO_NFE"]{background:#9333ea!important;}
+      .atlas-rp-fiscal-status[data-etapa="AGUARDANDO_EXPEDICAO"]{background:#0f766e!important;}
+      .atlas-rp-fiscal-status[data-etapa="EM_TRANSITO"]{background:#c2410c!important;}
+      .atlas-rp-fiscal-status[data-etapa="MANUTENCAO"]{background:#927000!important;}
+      .atlas-rp-fiscal-status[data-etapa="BAIXADO"]{background:#dc2626!important;}
+      .atlas-rp-fiscal-status[data-etapa="RESERVADO"]{background:#64748b!important;}
       .atlas-rp-fiscal-opcoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
       .atlas-rp-fiscal-card{text-align:left;display:flex;flex-direction:column;gap:5px;background:#fff;border:1px solid #d3dee9;border-radius:11px;padding:13px 15px;color:#122438;cursor:pointer;min-height:112px}
       .atlas-rp-fiscal-card span{color:#15803d;font-size:22px;font-weight:800}.atlas-rp-fiscal-card b{font-size:15px}.atlas-rp-fiscal-card:hover,.atlas-rp-fiscal-card.ativo{border-color:#15803d;background:#f0fdf4}.atlas-rp-fiscal-card:disabled:not(.ativo){opacity:.6;cursor:wait}
@@ -920,7 +929,7 @@
     const estado=upper(doc.status);
     const liberado=['DISPENSADA','NFE_EMITIDA'].includes(f.decisao);
     const textoDecisao=f.decisao==='DISPENSADA'?'NF-e dispensada':f.decisao==='NFE_EMITIDA'?'NF-e vinculada':f.decisao==='EXIGE_NFE'?'Aguardando NF-e':'Análise Fiscal';
-    let html='<section class="atlas-rp-fiscal atlas-doc-only-screen"><div class="atlas-rp-fiscal-head"><div><h3>Documentação fiscal</h3><small>Romaneio '+esc(referenciaRomaneio(doc))+' · '+esc(textoDecisao)+'</small></div><strong class="atlas-rp-fiscal-status '+(liberado?'ok':'')+'">'+esc(formatoStatus(estado))+'</strong></div>';
+    let html='<section class="atlas-rp-fiscal atlas-doc-only-screen"><div class="atlas-rp-fiscal-head"><div><h3>Documentação fiscal</h3><small>Romaneio '+esc(referenciaRomaneio(doc))+' · '+esc(textoDecisao)+'</small></div><strong class="atlas-rp-fiscal-status" data-etapa="'+esc(estado)+'">'+esc(({"ESTOQUE":"ESTOQUE","EM_USO":"EM USO","ANALISE_FISCAL":"ANÁLISE FISCAL","AGUARDANDO_NFE":"AGUARDANDO NF-E","AGUARDANDO_EXPEDICAO":"LIBERADO","EM_TRANSITO":"EM TRÂNSITO","MANUTENCAO":"MANUTENÇÃO","BAIXADO":"BAIXADO","RESERVADO":"RESERVADO"})[estado]||formatoStatus(estado).toUpperCase())+'</strong></div>';
     if(f.pode_decidir){
       html+='<div class="atlas-rp-fiscal-opcoes">'
         +'<button type="button" class="atlas-rp-fiscal-card" onclick="AtlasRomaneio.rpFiscalAcao(\'DISPENSAR\')"><span aria-hidden="true">✓</span><b>Não necessita de NF-e</b><small>Registra a decisão e libera imediatamente o romaneio.</small></button>'

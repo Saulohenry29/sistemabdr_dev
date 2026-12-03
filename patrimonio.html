@@ -326,22 +326,25 @@ button.pat-status.atlas-status-lote-botao:disabled{cursor:wait;opacity:.65}
   #atlasStatusLoteDialog .asl-route{margin-left:0}
   #atlasStatusLoteDialog .asl-footer button{flex:1}
 }
-/* Em trânsito: visual claro e distinto da Manutenção */
-.linha-patrimonio .pat-status.status-RESERVADO,.linha-patrimonio .pat-status.status-ANALISE-FISCAL,.linha-patrimonio .pat-status.status-AGUARDANDO-NFE{
-  background:#fff3d6!important;color:#925400!important;border:1px solid #f4c879!important;
-  box-shadow:none!important;visibility:visible!important;opacity:1!important;min-height:20px;
-  white-space:normal!important;text-align:center;line-height:1.25!important;
-}
-.linha-patrimonio .pat-status.status-AGUARDANDO-EXPEDICAO{
-  background:#e5f7ed!important;color:#166534!important;border:1px solid #a5dbb9!important;
-  box-shadow:none!important;visibility:visible!important;opacity:1!important;min-height:20px;
-}
-.pat-status.status-EM-TRANSITO{
-  background:#fff7ed!important;
-  color:#c2410c!important;
-  border:1px solid #fdba74!important;
-  box-shadow:none!important;
-}
+/* Status patrimoniais — padrão único para desktop e celular. */
+.linha-patrimonio .pat-status.status-ESTOQUE,
+.linha-patrimonio .pat-status.status-EM-USO,
+.linha-patrimonio .pat-status.status-ANALISE-FISCAL,
+.linha-patrimonio .pat-status.status-AGUARDANDO-NFE,
+.linha-patrimonio .pat-status.status-AGUARDANDO-EXPEDICAO,
+.linha-patrimonio .pat-status.status-EM-TRANSITO,
+.linha-patrimonio .pat-status.status-MANUTENCAO,
+.linha-patrimonio .pat-status.status-BAIXADO,
+.linha-patrimonio .pat-status.status-RESERVADO{display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;visibility:visible!important;opacity:1!important;font-family:inherit!important;font-size:9px!important;font-weight:700!important;line-height:1.15!important;letter-spacing:0!important;text-transform:uppercase!important;min-height:20px!important;height:auto!important;padding:4px 9px!important;border:1px solid transparent!important;border-radius:999px!important;white-space:normal!important;text-align:center!important;box-shadow:none!important;color:#fff!important;}
+.linha-patrimonio .pat-status.status-ESTOQUE{background:#15803d!important;}
+.linha-patrimonio .pat-status.status-EM-USO{background:#2563eb!important;}
+.linha-patrimonio .pat-status.status-ANALISE-FISCAL{background:#b45309!important;}
+.linha-patrimonio .pat-status.status-AGUARDANDO-NFE{background:#9333ea!important;}
+.linha-patrimonio .pat-status.status-AGUARDANDO-EXPEDICAO{background:#0f766e!important;}
+.linha-patrimonio .pat-status.status-EM-TRANSITO{background:#c2410c!important;}
+.linha-patrimonio .pat-status.status-MANUTENCAO{background:#927000!important;}
+.linha-patrimonio .pat-status.status-BAIXADO{background:#dc2626!important;}
+.linha-patrimonio .pat-status.status-RESERVADO{background:#64748b!important;}
 </style>
 
 <style>
@@ -955,7 +958,7 @@ button.pat-status.atlas-status-lote-botao:disabled{cursor:wait;opacity:.65}
 <script src="./JS/atlasGestorNotificacoes.js?v=20261202-transferencia-responsiva"></script>
 <script src="./JS/atlasWorkflow.js"></script>
 <script src="./JS/componentes/atlasGaleria.js?v=20261201-carga-paralela"></script>
-<script src="./JS/patrimonio/patrimonio.js?v=20261203-status-fiscal-saida"></script>
+<script src="./JS/patrimonio/patrimonio.js?v=20261203-status-padrao"></script>
 <script src="./JS/patrimonio/patrimonio-status-lote.js?v=20261202-status-baixa"></script>
 <script src="./JS/patrimonio/patrimonio-remessas.js?v=20261203-rp-fiscal-piloto"></script>
 <script src="./JS/patrimonio/patrimonio-etiqueta-individual.js?v=20261116-b1-referencia-git07"></script>

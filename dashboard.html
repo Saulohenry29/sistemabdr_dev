@@ -3170,7 +3170,7 @@ function doughnut(id, labels, data, meta={}){
       labels,
       datasets:[{
         data,
-        backgroundColor:["#2563eb","#16a34a","#f97316","#d71920","#7c3aed","#f59e0b","#0d9488"]
+        backgroundColor:meta.cores||["#2563eb","#16a34a","#f97316","#d71920","#7c3aed","#f59e0b","#0d9488"]
       }]
     },
     options:{
@@ -3213,7 +3213,9 @@ function gerarGraficos(){
 
   const porStatus = contarPor(filtrados, p => p.status || "-");
   const statusLabels = Object.keys(porStatus);
+  const coresStatus={"ESTOQUE":"#15803d","EM_USO":"#2563eb","ANALISE_FISCAL":"#b45309","AGUARDANDO_NFE":"#9333ea","AGUARDANDO_EXPEDICAO":"#0f766e","EM_TRANSITO":"#c2410c","MANUTENCAO":"#927000","BAIXADO":"#dc2626","RESERVADO":"#64748b"};
   doughnut("graficoStatus", statusLabels, Object.values(porStatus), {
+    cores:statusLabels.map(st=>coresStatus[st]||"#64748b"),
     onClick:(index)=> aplicarFiltroKPI(statusLabels[index] || "TODOS")
   });
 

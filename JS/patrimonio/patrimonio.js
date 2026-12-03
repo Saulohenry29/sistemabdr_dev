@@ -3585,10 +3585,10 @@ function renderizarListaPatrimonios(resultado=null){
   pagina.forEach(p => {
 
     const statusExibido=p.__atlas_rp_status||p.status||"SEM STATUS";
-    const rotuloStatus=({ANALISE_FISCAL:"Análise Fiscal",AGUARDANDO_NFE:"Aguardando NF-e",AGUARDANDO_EXPEDICAO:"Liberado",RESERVADO:"Reservado",EM_TRANSITO:"Em trânsito"})[statusExibido]||String(statusExibido).replace(/_/g," ");
-    // Estilo explícito somente para os novos estados, inclusive no shell desktop.
-    const etapaCores=({ANALISE_FISCAL:['#fff3d6','#925400','#f4c879'],AGUARDANDO_NFE:['#fff3d6','#925400','#f4c879'],AGUARDANDO_EXPEDICAO:['#e5f7ed','#166534','#a5dbb9'],RESERVADO:['#fff3d6','#925400','#f4c879']})[statusExibido];
-    const etapaEstilo=etapaCores?' style="display:inline-flex!important;align-items:center!important;justify-content:center!important;visibility:visible!important;opacity:1!important;background:'+etapaCores[0]+'!important;color:'+etapaCores[1]+'!important;border:1px solid '+etapaCores[2]+'!important;border-radius:999px!important;padding:4px 9px!important;min-height:20px!important;height:auto!important;white-space:normal!important;text-align:center!important;line-height:1.25!important;"':'';
+    const rotuloStatus=({"ESTOQUE":"ESTOQUE","EM_USO":"EM USO","ANALISE_FISCAL":"ANÁLISE FISCAL","AGUARDANDO_NFE":"AGUARDANDO NF-E","AGUARDANDO_EXPEDICAO":"LIBERADO","EM_TRANSITO":"EM TRÂNSITO","MANUTENCAO":"MANUTENÇÃO","BAIXADO":"BAIXADO","RESERVADO":"RESERVADO"})[statusExibido]||String(statusExibido).replace(/_/g," ").toUpperCase();
+    // Mesmo padrão de tipografia e cores em desktop e celular.
+    const etapaCor=({"ESTOQUE":"#15803d","EM_USO":"#2563eb","ANALISE_FISCAL":"#b45309","AGUARDANDO_NFE":"#9333ea","AGUARDANDO_EXPEDICAO":"#0f766e","EM_TRANSITO":"#c2410c","MANUTENCAO":"#927000","BAIXADO":"#dc2626","RESERVADO":"#64748b"})[statusExibido];
+    const etapaEstilo=etapaCor?' style="display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;visibility:visible!important;opacity:1!important;font-family:inherit!important;font-size:9px!important;font-weight:700!important;line-height:1.15!important;letter-spacing:0!important;text-transform:uppercase!important;min-height:20px!important;height:auto!important;padding:4px 9px!important;border:1px solid transparent!important;border-radius:999px!important;white-space:normal!important;text-align:center!important;box-shadow:none!important;color:#fff!important;background:'+etapaCor+'!important;"':'';
     const statusClasse = String(statusExibido)
       .replaceAll(" ", "-")
       .replaceAll("_", "-")

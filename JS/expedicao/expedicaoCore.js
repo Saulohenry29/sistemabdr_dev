@@ -3556,7 +3556,7 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
     const origem = r.obra_origem_nome || nomeObra(r.obra_origem_id);
     const destino = r.obra_destino_nome || nomeObra(r.obra_destino_id);
     const rawStatus = String(r.status || "").toUpperCase();
-    const status = ({ANALISE_FISCAL:"Análise Fiscal",AGUARDANDO_NFE:"Aguardando NF-e",AGUARDANDO_EXPEDICAO:"Liberado"})[rawStatus] || rawStatus.replaceAll("_"," ");
+    const status = ({"ESTOQUE":"ESTOQUE","EM_USO":"EM USO","ANALISE_FISCAL":"ANÁLISE FISCAL","AGUARDANDO_NFE":"AGUARDANDO NF-E","AGUARDANDO_EXPEDICAO":"LIBERADO","EM_TRANSITO":"EM TRÂNSITO","MANUTENCAO":"MANUTENÇÃO","BAIXADO":"BAIXADO","RESERVADO":"RESERVADO"})[rawStatus] || rawStatus.replaceAll("_"," ");
     const pendenteFiscal=["ANALISE_FISCAL","AGUARDANDO_NFE","AGUARDANDO_EXPEDICAO"].includes(rawStatus);
     const quantidade = Number(r.total_itens || 0);
     return `<div class="pedido-card atlas-pedido-compacto" data-atlas-ordem-fila="${painel==='listaHistorico'?atlasTempoFila(r.recebido_em,r.enviado_em):atlasTempoFila(r.enviado_em)}" data-atlas-id-fila="${Number(r.id)||0}" data-remessa-patrimonial="${Number(r.id)}">

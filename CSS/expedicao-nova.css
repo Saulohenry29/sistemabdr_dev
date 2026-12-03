@@ -36,6 +36,25 @@ body.atlas-expedicao-nova .notif-item{
   caret-color:auto!important;
 }
 
-/* RP fiscal: apenas novos estados do piloto. */
-.badge-status.st-ANALISE_FISCAL,.badge-status.st-AGUARDANDO_NFE{background:#fff3d6;color:#925400;border:1px solid #f4c879}
-.badge-status.st-AGUARDANDO_EXPEDICAO{background:#e5f7ed;color:#166534;border:1px solid #a5dbb9}
+/* Status patrimoniais e fiscais: mesma paleta da lista patrimonial. */
+body .badge-status.st-ESTOQUE,
+body .badge-status.st-EM_USO,
+body .badge-status.st-ANALISE_FISCAL,
+body .badge-status.st-AGUARDANDO_NFE,
+body .badge-status.st-AGUARDANDO_EXPEDICAO,
+body .badge-status.st-EM_TRANSITO,
+body .badge-status.st-MANUTENCAO,
+body .badge-status.st-BAIXADO,
+body .badge-status.st-RESERVADO,
+body .badge-status.st-DISPONIVEL,
+body .badge-status.st-NO_ESTOQUE{display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;visibility:visible!important;opacity:1!important;font-family:inherit!important;font-size:9px!important;font-weight:700!important;line-height:1.15!important;letter-spacing:0!important;text-transform:uppercase!important;min-height:20px!important;height:auto!important;padding:4px 9px!important;border:1px solid transparent!important;border-radius:999px!important;white-space:normal!important;text-align:center!important;box-shadow:none!important;color:#fff!important;}
+body .badge-status.st-ESTOQUE{background:#15803d!important;}
+body .badge-status.st-EM_USO{background:#2563eb!important;}
+body .badge-status.st-ANALISE_FISCAL{background:#b45309!important;}
+body .badge-status.st-AGUARDANDO_NFE{background:#9333ea!important;}
+body .badge-status.st-AGUARDANDO_EXPEDICAO{background:#0f766e!important;}
+body .badge-status.st-EM_TRANSITO{background:#c2410c!important;}
+body .badge-status.st-MANUTENCAO{background:#927000!important;}
+body .badge-status.st-BAIXADO{background:#dc2626!important;}
+body .badge-status.st-RESERVADO{background:#64748b!important;}
+body .badge-status.st-DISPONIVEL,body .badge-status.st-NO_ESTOQUE{background:#15803d!important;}
