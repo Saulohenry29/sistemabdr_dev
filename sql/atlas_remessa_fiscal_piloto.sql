@@ -82,7 +82,7 @@ BEGIN
   END CASE;
   INSERT INTO public.notificacoes(usuario_destino_id,usuario_destino,empresa_id,obra_id,obra_origem_id,obra_destino_id,
     tipo,titulo,mensagem,link,referencia_tabela,referencia_id,lida)
-  SELECT u.id,u.usuario,r.empresa_id,CASE WHEN p_etapa='TRANSITO' THEN r.obra_destino_id ELSE r.obra_origem_id END,
+  SELECT u.id,u.usuario,coalesce(u.empresa_id,r.empresa_id),CASE WHEN p_etapa='TRANSITO' THEN r.obra_destino_id ELSE r.obra_origem_id END,
     r.obra_origem_id,r.obra_destino_id,v_tipo,v_titulo,v_msg,v_link,'atlas_patrimonio_remessas',r.id,false
   FROM public.usuarios_sistema u
   WHERE u.ativo IS TRUE
@@ -255,8 +255,8 @@ BEGIN
   SELECT * INTO f FROM atlas_private.rp_fiscal_piloto WHERE remessa_id=OLD.id;
   IF NOT FOUND THEN IF TG_OP='DELETE' THEN RETURN OLD; END IF; RETURN NEW; END IF;
   IF TG_OP='DELETE' THEN RAISE EXCEPTION 'Remessa piloto não pode ser excluída diretamente.'; END IF;
-  IF (NEW.id,NEW.codigo,NEW.empresa_id,NEW.obra_origem_id,NEW.obra_destino_id,NEW.enviado_por_id,NEW.motorista,NEW.veiculo,NEW.placa,NEW.total_itens)
-    IS DISTINCT FROM (OLD.id,OLD.codigo,OLD.empresa_id,OLD.obra_origem_id,OLD.obra_destino_id,OLD.enviado_por_id,OLD.motorista,OLD.veiculo,OLD.placa,OLD.total_itens)
+  IF (NEW.id,NEW.codigo,NEW.empresa_id,NEW.obra_origem_id,NEW.obra_destino_id,NEW.enviado_por_id,NEW.motorista,NEW.veiculo,NEW.placa,NEW.total_itens,NEW.enviado_por_nome,NEW.obra_origem_nome,NEW.obra_destino_nome,NEW.observacao,NEW.created_at)
+    IS DISTINCT FROM (OLD.id,OLD.codigo,OLD.empresa_id,OLD.obra_origem_id,OLD.obra_destino_id,OLD.enviado_por_id,OLD.motorista,OLD.veiculo,OLD.placa,OLD.total_itens,OLD.enviado_por_nome,OLD.obra_origem_nome,OLD.obra_destino_nome,OLD.observacao,OLD.created_at)
     THEN RAISE EXCEPTION 'Documento piloto não pode ser alterado diretamente.'; END IF;
   IF NEW.status IS DISTINCT FROM OLD.status THEN
     IF NEW.status='AGUARDANDO_NFE' AND OLD.status='ANALISE_FISCAL' AND f.decisao='EXIGE_NFE' THEN RETURN NEW;
@@ -301,6 +301,10 @@ BEGIN
     WHERE i.patrimonio_id=OLD.id AND r.status IN ('ANALISE_FISCAL','AGUARDANDO_NFE','AGUARDANDO_EXPEDICAO','EM_TRANSITO') LIMIT 1;
   IF NOT FOUND THEN IF TG_OP='DELETE' THEN RETURN OLD; END IF; RETURN NEW; END IF;
   IF TG_OP='DELETE' THEN RAISE EXCEPTION 'Patrimônio vinculado a remessa piloto em andamento.'; END IF;
+  IF (SELECT jsonb_object_agg(k,to_jsonb(NEW)->k) FROM unnest(ARRAY['codigo_qr','nome_bem','numero_serie','placa','ncm','numero_nfe','valor_bem','valor_aquisicao','marca','modelo','chassi','renavam','codigo_insumo']) AS t(k))
+      IS DISTINCT FROM
+     (SELECT jsonb_object_agg(k,to_jsonb(OLD)->k) FROM unnest(ARRAY['codigo_qr','nome_bem','numero_serie','placa','ncm','numero_nfe','valor_bem','valor_aquisicao','marca','modelo','chassi','renavam','codigo_insumo']) AS t(k))
+    THEN RAISE EXCEPTION 'Dados do patrimônio congelados durante a remessa piloto.'; END IF;
   IF st<>'EM_TRANSITO' AND (NEW.status,NEW.obra_id,NEW.empresa_id,NEW.ativo) IS DISTINCT FROM (OLD.status,OLD.obra_id,OLD.empresa_id,OLD.ativo)
     THEN RAISE EXCEPTION 'Patrimônio reservado para análise fiscal/transporte.'; END IF;
   IF st='EM_TRANSITO' AND OLD.status='RESERVADO' AND NEW.status='EM_TRANSITO' AND NEW.obra_id=origem AND NEW.empresa_id=OLD.empresa_id AND NEW.ativo IS NOT DISTINCT FROM OLD.ativo THEN
