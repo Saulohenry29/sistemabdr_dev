@@ -936,9 +936,55 @@
       <h3><span>${m.title}</span>${switchCabecalho}</h3>
       ${linhas}
       ${obras}
+      ${m.id==="EXPEDICAO"&&currentIsOwner()?`<div class="atlas-permission-row atlas-expedition-works-row"><label>Responsabilidade fiscal<small>Obras que geram tarefas fiscais para este funcionário, sem alterar acesso operacional.</small></label><button type="button" class="atlas-btn light atlas-expedition-works-btn" data-config-fiscal ${permsOf(STATE.selected).has("EXPEDICAO_FISCAL")?"":"disabled"}><i class="fa-solid fa-file-invoice"></i> Configurar</button></div>`:""}
     </section>`;
   }
 
+  let fiscalEdicao=null;
+  async function abrirResponsabilidadeFiscal(){
+    if(!currentIsOwner()||!STATE.selected||!permsOf(STATE.selected).has("EXPEDICAO_FISCAL"))return;
+    const alvo=STATE.selected, token={id:Number(alvo.id)};
+    fiscalEdicao=token;
+    $("#fiscalUsuarioNome").textContent=alvo.nome||"Funcionário";
+    $("#fiscalEscopoConteudo").hidden=true;
+    $("#fiscalEscopoMensagem").textContent="Carregando responsabilidade fiscal…";
+    $("#btnSalvarFiscalEscopo").disabled=true;
+    modal("modalFiscalEscopo",true);
+    try{
+      const {data,error}=await db().rpc("atlas_fiscal_escopo_ler",{p_usuario_id:token.id});
+      if(fiscalEdicao!==token||STATE.selected!==alvo||$("#modalFiscalEscopo").hidden)return;
+      if(error)throw error;
+      if(Number(data?.usuario_id)!==token.id||!Array.isArray(data?.disponiveis))throw Error("Resposta inválida.");
+      token.data=data;
+      $("#fiscalEscopoModo").value=data.modo;
+      $("#fiscalEscopoTestes").checked=data.testes===true;
+      const ids=new Set((data.obras||[]).map(String));
+      $("#fiscalEscopoObras").innerHTML=data.disponiveis.map(o=>`<label class="atlas-permission-row"><span>${esc(o.codigo||"")} ${esc(o.nome||"")}</span><input type="checkbox" data-fiscal-obra="${esc(o.id)}" ${ids.has(String(o.id))?"checked":""}></label>`).join("");
+      $("#fiscalEscopoConteudo").hidden=false;
+      $("#fiscalEscopoMensagem").textContent="";
+      $("#btnSalvarFiscalEscopo").disabled=false;
+      atualizarFiscalEscopo();
+    }catch(e){if(fiscalEdicao===token)$("#fiscalEscopoMensagem").textContent=e.message||"Não foi possível carregar.";}
+  }
+  function atualizarFiscalEscopo(){
+    $("#fiscalEscopoObras").hidden=$("#fiscalEscopoModo").value!=="SELECIONADAS";
+  }
+  async function salvarResponsabilidadeFiscal(){
+    const token=fiscalEdicao;
+    if(!currentIsOwner()||!token?.data||token.id!==Number(STATE.selected?.id)||token.salvando)return;
+    const modo=$("#fiscalEscopoModo").value,testes=$("#fiscalEscopoTestes").checked;
+    const ids=modo==="SELECIONADAS"?$("[data-fiscal-obra]:checked",$("#fiscalEscopoObras")).map(x=>Number(x.dataset.fiscalObra)):[];
+    if(modo==="SELECIONADAS"&&!ids.length&&!testes){$("#fiscalEscopoMensagem").textContent="Selecione pelo menos uma obra ou habilite testes.";return;}
+    token.salvando=true;$("#btnSalvarFiscalEscopo").disabled=true;
+    $("#fiscalEscopoMensagem").textContent="Salvando responsabilidade fiscal…";
+    try{
+      const {data,error}=await db().rpc("atlas_fiscal_escopo_salvar",{p_usuario_id:token.id,p_modo:modo,p_obras:ids,p_testes:testes});
+      if(error)throw error;
+      if(Number(data?.usuario_id)!==token.id)throw Error("Não foi possível confirmar a gravação.");
+      if(fiscalEdicao===token){modal("modalFiscalEscopo",false);fiscalEdicao=null;toast("Responsabilidade fiscal salva.");}
+    }catch(e){if(fiscalEdicao===token)$("#fiscalEscopoMensagem").textContent=e.message||"Falha ao salvar.";}
+    finally{token.salvando=false;if(fiscalEdicao===token)$("#btnSalvarFiscalEscopo").disabled=false;}
+  }
   function renderPermissions(){
     $("#permissionModules").innerHTML=PERMISSION_MODULES.map(moduleHtml).join("");
     syncModuleMasters();
@@ -2361,6 +2407,8 @@
     if($("#btnSalvarUsuario"))$("#btnSalvarUsuario").onclick=saveUser;
     if($("#btnSalvarModeloPerfil"))$("#btnSalvarModeloPerfil").onclick=saveProfileModel;
     if($("#btnSalvarPermissoes"))$("#btnSalvarPermissoes").onclick=savePermissions;
+    if($("#btnSalvarFiscalEscopo"))$("#btnSalvarFiscalEscopo").onclick=salvarResponsabilidadeFiscal;
+    if($("#fiscalEscopoModo"))$("#fiscalEscopoModo").onchange=atualizarFiscalEscopo;
     if($("#btnDescartar"))$("#btnDescartar").onclick=()=>STATE.selected&&selectUser(STATE.selected.id);
     if($("#btnTestarSom"))$("#btnTestarSom").onclick=testAudio;
 
@@ -2373,6 +2421,7 @@
     });
 
     $("#permissionModules")?.addEventListener("click",event=>{
+      if(event.target.closest("[data-config-fiscal]")){event.preventDefault();void abrirResponsabilidadeFiscal();return;}
       const btn=event.target.closest("[data-config-expedition-works]");
       if(btn){
         event.preventDefault();
