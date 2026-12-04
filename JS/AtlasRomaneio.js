@@ -967,6 +967,8 @@
     const f=doc?.rpFiscal;
     if(!f)return '';
     const estado=upper(doc.status);
+    // Após a saída o documento é de consulta; a aprovação continua no A4.
+    if(['EM_TRANSITO','RECEBIDA','RECEBIDO','RECEBIDA_DIVERGENCIA','RECEBIDO_COM_DIVERGENCIA','CANCELADA','CANCELADO'].includes(estado))return '';
     const liberado=['DISPENSADA','NFE_EMITIDA','PDF_TESTE'].includes(f.decisao);
     const textoDecisao=f.decisao==='DISPENSADA'?'NF-e dispensada':f.decisao==='NFE_EMITIDA'?'NF-e vinculada':f.decisao==='PDF_TESTE'?'PDF de teste anexado':f.decisao==='EXIGE_NFE'?'Aguardando NF-e':'Análise Fiscal';
     let html='<section class="atlas-rp-fiscal atlas-doc-only-screen"><div class="atlas-rp-fiscal-head"><div><h3>Documentação fiscal</h3><small>Romaneio '+esc(referenciaRomaneio(doc))+' · '+esc(textoDecisao)+'</small></div><strong class="atlas-rp-fiscal-status" data-etapa="'+esc(estado)+'">'+esc(({"ESTOQUE":"ESTOQUE","EM_USO":"EM USO","ANALISE_FISCAL":"ANÁLISE FISCAL","AGUARDANDO_NFE":"AGUARDANDO NF-E","AGUARDANDO_EXPEDICAO":"LIBERADO","EM_TRANSITO":"EM TRÂNSITO","MANUTENCAO":"MANUTENÇÃO","BAIXADO":"BAIXADO","RESERVADO":"RESERVADO"})[estado]||formatoStatus(estado).toUpperCase())+'</strong></div>';
@@ -1076,7 +1078,7 @@
     finally{rpFiscalBusy=false;rpFiscalBotoes(false);}
   }
   // Mesmo download autenticado para o romaneio e os detalhes da remessa.
-  async function baixarArquivoRPFiscal(id,f,tipo){
+  async function obterArquivoRPFiscal(id,f,tipo){
     id=Number(id);tipo=upper(tipo);
     if(!Number.isSafeInteger(id)||id<1||!['NFE_EMITIDA','PDF_TESTE'].includes(f?.decisao)||!['PDF','XML'].includes(tipo)||(f.decisao==='PDF_TESTE'&&tipo!=='PDF'))throw new Error('Documento fiscal não disponível.');
     const {data,error}=await db().rpc('atlas_rp_piloto_arquivo',{p_id:id,p_tipo:tipo});
@@ -1084,19 +1086,46 @@
     if(!data)throw new Error('Arquivo não localizado.');
     const bytes=tipo==='PDF'?Uint8Array.from(atob(data),c=>c.charCodeAt(0)):data;
     const blob=new Blob([bytes],{type:tipo==='PDF'?'application/pdf':'application/xml'});
+    const nome=f.decisao==='PDF_TESTE'?'RP-'+id+'-DOCUMENTO-TESTE.pdf':'RP-'+id+'-NFe-'+f.numero_nfe+(tipo==='PDF'?'-DANFE.pdf':'.xml');
+    return {blob,nome};
+  }
+  function baixarBlobRP({blob,nome}){
     const url=URL.createObjectURL(blob),link=document.createElement('a');
-    link.href=url;link.download=f.decisao==='PDF_TESTE'?'RP-'+id+'-DOCUMENTO-TESTE.pdf':'RP-'+id+'-NFe-'+f.numero_nfe+(tipo==='PDF'?'-DANFE.pdf':'.xml');
+    link.href=url;link.download=nome;
     document.body.appendChild(link);
     try{link.click();}finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
   }
-  async function baixarDocumentoRemessa(id,tipo){
+  async function baixarArquivoRPFiscal(id,f,tipo){
+    baixarBlobRP(await obterArquivoRPFiscal(id,f,tipo));
+  }
+  async function obterDocumentoRemessa(id,tipo){
     id=Number(id);tipo=upper(tipo);
     if(!Number.isSafeInteger(id)||id<1||!['PDF','XML'].includes(tipo))throw new Error('Documento inválido.');
-    // Revalida o escopo do usuário e o documento no banco a cada download.
     const {data,error}=await db().rpc('atlas_rp_piloto_ler',{p_id:id});
     if(error)throw error;
     if(!data||(tipo==='PDF'&&data.tem_pdf!==true)||(tipo==='XML'&&data.tem_xml!==true))throw new Error('Documento não disponível para esta remessa.');
-    await baixarArquivoRPFiscal(id,data,tipo);
+    return obterArquivoRPFiscal(id,data,tipo);
+  }
+  async function baixarDocumentoRemessa(id,tipo){
+    baixarBlobRP(await obterDocumentoRemessa(id,tipo));
+  }
+  // Aba aberta pelo clique, antes de qualquer await, para evitar o bloqueio de popups.
+  async function visualizarDocumentoRemessa(id,aba){
+    if(!aba||aba.closed)throw new Error('Permita a abertura de uma nova aba para visualizar o PDF.');
+    const {blob}=await obterDocumentoRemessa(id,'PDF');
+    if(aba.closed)return;
+    const url=URL.createObjectURL(blob);
+    try{aba.location.replace(url);}
+    catch(e){URL.revokeObjectURL(url);throw e;}
+    const timer=setInterval(()=>{if(aba.closed){clearInterval(timer);URL.revokeObjectURL(url);}},1000);
+  }
+  async function visualizarFiscalAtual(){
+    const doc=documentoAtual;
+    if(!doc||doc.tipo!=='RP')return;
+    const aba=global.open('about:blank','_blank');
+    if(!aba)return aviso('Permita popups para visualizar o PDF.');
+    try{aba.opener=null;await visualizarDocumentoRemessa(doc.id,aba);}
+    catch(e){try{aba.close();}catch(_){}aviso('Não foi possível visualizar o documento: '+(e.message||e));}
   }
   async function rpFiscalBaixar(tipo){
     const doc=documentoAtual;
@@ -1256,7 +1285,8 @@
        <div class="atlas-doc-toolbar-actions"><details class="atlas-doc-menu atlas-doc-toolbar-menu"><summary><i class="fa-solid fa-ellipsis" aria-hidden="true"></i> Ações <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
        <div class="atlas-doc-menu-list"><button type="button" onclick="AtlasRomaneio.imprimir()"><i class="fa-solid fa-print" style="color:#a4161a" aria-hidden="true"></i> Imprimir / salvar PDF</button>
        <button type="button" onclick="AtlasRomaneio.copiarItensNfe()"><i class="fa-solid fa-copy" aria-hidden="true"></i> Copiar itens para NF-e</button>
-       <button type="button" onclick="AtlasRomaneio.copiarDocumento()"><i class="fa-solid fa-link" aria-hidden="true"></i> Copiar link</button><hr>
+       <button type="button" onclick="AtlasRomaneio.copiarDocumento()"><i class="fa-solid fa-link" aria-hidden="true"></i> Copiar link</button>
+       ${doc.rpFiscal?.tem_pdf&&['NFE_EMITIDA','PDF_TESTE'].includes(doc.rpFiscal.decisao)?`<hr><button type="button" onclick="AtlasRomaneio.visualizarFiscalAtual()"><i class="fa-solid fa-eye" aria-hidden="true"></i> Visualizar ${doc.rpFiscal.decisao==='PDF_TESTE'?'PDF de teste':'DANFE'}</button><button type="button" onclick="AtlasRomaneio.rpFiscalBaixar('PDF')"><i class="fa-solid fa-download" aria-hidden="true"></i> Baixar ${doc.rpFiscal.decisao==='PDF_TESTE'?'PDF de teste':'DANFE'}</button>${doc.rpFiscal.decisao==='NFE_EMITIDA'&&doc.rpFiscal.tem_xml?`<button type="button" onclick="AtlasRomaneio.rpFiscalBaixar('XML')"><i class="fa-solid fa-file-code" aria-hidden="true"></i> Baixar XML</button>`:''}`:''}<hr>
        <button type="button" onclick="AtlasRomaneio.mostrarDetalhesAssinaturas()"><i class="fa-solid fa-file-signature" aria-hidden="true"></i> Detalhes das assinaturas</button>
        <button type="button" onclick="AtlasRomaneio.atualizarAssinaturas()"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Atualizar documento</button></div></details>
        <button type="button" class="atlas-doc-close" onclick="AtlasRomaneio.fechar()" aria-label="Fechar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div></header>
@@ -1711,5 +1741,5 @@
   }
 
   global.addEventListener("click",()=>document.getElementById("bdrExportMenu")?.classList.remove("ativo"));
-  global.AtlasRomaneio={__loaded:true,rpFiscalAcao,rpFiscalBaixar,baixarDocumentoRemessa,rpFiscalSaida,montar,abrir,abrirRemessa,abrirDocumentoPedido,abaDocumento,regularizarFiscalPedido,mostrarDetalhesAssinaturas,atualizarAssinaturas,assinarSaida,assinarMotoristaNesteAparelho,usarAssinaturaPessoal,criarLinkMotorista,copiarLink,copiarDocumento,copiarItensNfe,limparAssinatura,fecharAssinatura,salvarAssinatura,fechar,imprimir,selecionarValor,marcarItemFiscal,marcarTodosFiscal,salvarValoresFiscais,toggleExportar,exportarExcel,exportarWord,abrirTransporte,salvarTransporte,registrarNfe,fecharModalNfe,confirmarNfe,notificarFiscal,garantirSnapshot,buscarSnapshot,carregarDoSnapshot,obterRomaneio};
+  global.AtlasRomaneio={__loaded:true,rpFiscalAcao,rpFiscalBaixar,baixarDocumentoRemessa,visualizarDocumentoRemessa,visualizarFiscalAtual,rpFiscalSaida,montar,abrir,abrirRemessa,abrirDocumentoPedido,abaDocumento,regularizarFiscalPedido,mostrarDetalhesAssinaturas,atualizarAssinaturas,assinarSaida,assinarMotoristaNesteAparelho,usarAssinaturaPessoal,criarLinkMotorista,copiarLink,copiarDocumento,copiarItensNfe,limparAssinatura,fecharAssinatura,salvarAssinatura,fechar,imprimir,selecionarValor,marcarItemFiscal,marcarTodosFiscal,salvarValoresFiscais,toggleExportar,exportarExcel,exportarWord,abrirTransporte,salvarTransporte,registrarNfe,fecharModalNfe,confirmarNfe,notificarFiscal,garantirSnapshot,buscarSnapshot,carregarDoSnapshot,obterRomaneio};
 })(window);

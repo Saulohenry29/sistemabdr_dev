@@ -3724,36 +3724,54 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
   function atlasRPDocumentos(remessaId,fiscal,indisponivel=false){
     const id=Number(remessaId);
     if(!Number.isSafeInteger(id)||id<1)return '';
-    const btn=(tipo,rotulo)=>'<button type="button" class="atlas-rp-doc-btn" onclick="atlasBaixarDocumentoRP('+id+',\''+tipo+'\',this)"><i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i> '+rotulo+'</button>';
-    let html='<button type="button" class="atlas-rp-doc-btn" onclick="atlasAbrirRomaneioPatrimonial('+id+')"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> Abrir romaneio</button>';
-    if(fiscal?.decisao==='NFE_EMITIDA'){
-      if(fiscal.tem_pdf===true)html+=btn('PDF','Baixar NF-e / DANFE');
-      if(fiscal.tem_xml===true)html+=btn('XML','Baixar XML');
-      if(fiscal.numero_nfe)html+='<small>NF-e '+esc(String(fiscal.numero_nfe))+'</small>';
-      if(fiscal.tem_pdf!==true&&fiscal.tem_xml!==true)html+='<small>Arquivos fiscais indisponíveis.</small>';
-    }else if(fiscal?.decisao==='PDF_TESTE'){
-      if(fiscal.tem_pdf===true)html+=btn('PDF','Baixar PDF de teste');
-      html+='<small>Documento de teste, sem validade fiscal.</small>';
-    }else if(fiscal?.decisao==='DISPENSADA'){
-      html+='<small>NF-e dispensada pelo Fiscal.</small>';
-    }else if(fiscal?.decisao==='EXIGE_NFE'){
-      html+='<small>Aguardando NF-e.</small>';
-    }else{
-      html+='<small>'+(indisponivel?'Documentação fiscal indisponível. Consulte o romaneio.':'Sem NF-e vinculada.')+'</small>';
+    const btn=(icone,rotulo,acao)=>'<button type="button" class="atlas-rp-doc-icon" title="'+rotulo+'" aria-label="'+rotulo+'" onclick="'+acao+'"><i class="fa-solid '+icone+'" aria-hidden="true"></i></button>';
+    const linha=(icone,titulo,sub,acoes)=>'<div class="atlas-rp-doc-linha"><i class="fa-solid '+icone+' atlas-rp-doc-tipo" aria-hidden="true"></i><div class="atlas-rp-doc-nome"><b>'+titulo+'</b><small>'+sub+'</small></div><div class="atlas-rp-doc-acoes">'+acoes+'</div></div>';
+    let html=linha('fa-file-lines','Romaneio patrimonial','RP-'+id+' · PDF',
+      btn('fa-eye','Visualizar romaneio','atlasAbrirRomaneioPatrimonial('+id+')')+
+      btn('fa-download','Salvar romaneio em PDF (impressão)','atlasSalvarRomaneioRP('+id+',this)'));
+    if(['NFE_EMITIDA','PDF_TESTE'].includes(fiscal?.decisao)&&fiscal.tem_pdf===true){
+      const teste=fiscal.decisao==='PDF_TESTE';
+      html+=linha('fa-file-pdf',teste?'PDF de teste':'Nota fiscal — DANFE',teste?'Sem validade fiscal · PDF':(fiscal.numero_nfe?'NF-e '+esc(String(fiscal.numero_nfe))+' · PDF':'Documento fiscal · PDF'),
+        btn('fa-eye',teste?'Visualizar PDF de teste':'Visualizar DANFE','atlasVisualizarDocumentoRP('+id+',this)')+
+        btn('fa-download',teste?'Baixar PDF de teste':'Baixar DANFE','atlasBaixarDocumentoRP('+id+',\'PDF\',this)'));
     }
-    return html;
+    if(fiscal?.decisao==='NFE_EMITIDA'&&fiscal.tem_xml===true)html+=linha('fa-file-code','XML da NF-e','Arquivo fiscal',btn('fa-download','Baixar XML','atlasBaixarDocumentoRP('+id+',\'XML\',this)'));
+    if(fiscal?.decisao==='DISPENSADA')html+='<small>NF-e dispensada pelo Fiscal.</small>';
+    else if(fiscal?.decisao==='EXIGE_NFE')html+='<small>Aguardando NF-e.</small>';
+    else if(fiscal?.decisao==='PDF_TESTE'&&fiscal.tem_pdf!==true)html+='<small>PDF de teste indisponível. Sem validade fiscal.</small>';
+    else if(fiscal?.decisao==='NFE_EMITIDA'&&fiscal.tem_pdf!==true)html+='<small>DANFE indisponível.</small>';
+    else if(!fiscal?.decisao||fiscal.decisao==='PENDENTE')html+='<small>'+(indisponivel?'Documentação fiscal indisponível. Consulte o romaneio.':'Sem NF-e vinculada.')+'</small>';
+    return html+'<div class="atlas-rp-doc-legenda"><span><i class="fa-solid fa-eye" aria-hidden="true"></i> Visualizar</span><span><i class="fa-solid fa-download" aria-hidden="true"></i> Salvar / baixar PDF</span></div>';
   }
-  window.atlasBaixarDocumentoRP=async function(id,tipo,botao){
-    if(botao?.disabled)return;
-    const anterior=botao?.innerHTML;
-    if(botao){botao.disabled=true;botao.textContent='Baixando…';}
+  async function atlasAcaoDocumentoRP(botao,acao){
+    if(botao?.disabled)return false;
+    if(botao)botao.disabled=true;
     try{
       if(!window.AtlasExpedicaoLoader?.modulo)throw new Error('Módulo fiscal indisponível.');
       await window.AtlasExpedicaoLoader.modulo('fiscal');
-      if(!window.AtlasRomaneio?.baixarDocumentoRemessa)throw new Error('Atualize a Expedição para baixar o documento.');
-      await window.AtlasRomaneio.baixarDocumentoRemessa(id,tipo);
-    }catch(e){if(window.AtlasModal?.erro)window.AtlasModal.erro('Não foi possível baixar o documento: '+(e.message||e));else atlasToast('⚠ '+(e.message||e));}
-    finally{if(botao?.isConnected){botao.disabled=false;botao.innerHTML=anterior;}}
+      await acao(window.AtlasRomaneio);
+      return true;
+    }catch(e){if(window.AtlasModal?.erro)window.AtlasModal.erro('Não foi possível acessar o documento: '+(e.message||e));else atlasToast('⚠ '+(e.message||e));return false;}
+    finally{if(botao?.isConnected)botao.disabled=false;}
+  }
+  window.atlasBaixarDocumentoRP=async function(id,tipo,botao){
+    await atlasAcaoDocumentoRP(botao,r=>r.baixarDocumentoRemessa(id,tipo));
+  };
+  window.atlasVisualizarDocumentoRP=async function(id,botao){
+    if(botao?.disabled)return;
+    const aba=window.open('about:blank','_blank');
+    if(!aba)return atlasToast('⚠ Permita a abertura de uma nova aba para visualizar o PDF.');
+    try{aba.opener=null;}catch(_){}
+    const ok=await atlasAcaoDocumentoRP(botao,r=>r.visualizarDocumentoRemessa(id,aba));
+    // location.replace inicia navegação assíncrona: não inspecionar href aqui.
+    if(!ok){try{aba.close();}catch(_){}}
+  };
+  window.atlasSalvarRomaneioRP=async function(id,botao){
+    await atlasAcaoDocumentoRP(botao,async r=>{
+      if(!r?.abrirRemessa||!r?.imprimir)throw new Error('Romaneio indisponível.');
+      await r.abrirRemessa(Number(id));
+      r.imprimir();
+    });
   };
 
   window.atlasAbrirRemessaPatrimonial = async function(id){
@@ -3833,6 +3851,16 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
           .atlas-rp-layout .atlas-rp-docs>strong{font-size:11px;color:#334155;font-weight:700}
           .atlas-rp-layout .atlas-rp-doc-btn{display:flex;align-items:center;gap:7px;justify-content:flex-start;text-align:left;width:100%;padding:6px 8px;min-height:28px;border:1px solid #dbe4ef;border-radius:6px;background:#fff;color:#174986;font-size:11px;font-weight:700;cursor:pointer;box-shadow:none}
           .atlas-rp-layout .atlas-rp-doc-btn:hover{background:#f1f5f9}.atlas-rp-layout .atlas-rp-doc-btn:disabled{opacity:.55;cursor:wait}
+          .atlas-rp-layout .atlas-rp-doc-linha{display:flex;align-items:center;gap:7px;min-width:0;border-top:1px solid #eef2f7;padding:7px 0}
+          .atlas-rp-layout .atlas-rp-doc-tipo{width:24px;height:26px;display:grid;place-items:center;flex-shrink:0;border-radius:5px;background:#eff6ff;color:#174986;font-size:12px}
+          .atlas-rp-layout .atlas-rp-doc-nome{min-width:0;flex:1}
+          .atlas-rp-layout .atlas-rp-doc-nome b{display:block;font-size:11px;line-height:1.3;overflow-wrap:anywhere}
+          .atlas-rp-layout .atlas-rp-doc-acoes{display:flex;gap:4px;flex-shrink:0}
+          .atlas-rp-layout .atlas-rp-doc-icon{width:28px;height:28px;display:grid;place-items:center;border:1px solid #dbe4ef;border-radius:6px;background:#fff;color:#174986;padding:0!important;cursor:pointer;box-shadow:none;font-size:12px}
+          .atlas-rp-layout .atlas-rp-doc-icon:hover{background:#eff6ff;border-color:#bfdbfe}
+          .atlas-rp-layout .atlas-rp-doc-icon:disabled{opacity:.5;cursor:wait}
+          .atlas-rp-layout .atlas-rp-doc-legenda{display:flex;flex-wrap:wrap;gap:5px 9px;color:#64748b;font-size:9px;padding-top:3px}
+          .atlas-rp-layout .atlas-rp-doc-legenda i{margin-right:2px}
           .atlas-rp-layout .atlas-rp-footer{display:flex;align-items:flex-end;gap:8px;padding:10px 14px;border-top:1px solid #e2e8f0;background:#f8fafc;flex-shrink:0}
           .atlas-rp-layout .atlas-rp-local{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;color:#475569;font-size:10px;font-weight:650}
           .atlas-rp-layout .atlas-rp-local input{width:100%;box-sizing:border-box;padding:8px 9px;border:1px solid #cbd5e1;border-radius:7px;font:inherit;font-size:13px;min-height:35px;background:#fff;color:#0f172a}
@@ -3881,7 +3909,7 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
             <div class="atlas-rp-itens"><div class="atlas-rp-secao-titulo">Patrimônios (${itens.length})</div><div class="atlas-rp-itens-lista">${itens.map(i=>`<div class="atlas-rp-item"><b>${e(i.codigo_qr)}</b><span>${e(i.nome_bem)}</span><span class="atlas-rp-qtd">1 UN</span></div>`).join("") || '<div class="cart-empty">Nenhum patrimônio encontrado.</div>'}</div></div>
             <div class="atlas-rp-baixo">
               <details class="atlas-rp-historico" id="atlasRecHistorico"><summary>Histórico da remessa</summary><p>Saída: ${e(dataBR(remessa.enviado_em))}<br>${e(origem)} → ${e(destino)}<br>Enviado por: ${e(remessa.enviado_por_nome)}${remessa.recebido_em?`<br>Recebimento: ${e(dataBR(remessa.recebido_em))}<br>Recebido por: ${e(remessa.recebido_por_nome)}`:""}${remessa.observacao_recebimento?`<br>Observação: ${e(remessa.observacao_recebimento)}`:""}</p></details>
-              <section class="atlas-rp-docs"><strong>Documentos</strong>${atlasRPDocumentos(remessa.id,fiscal,fiscalIndisponivel)}</section>
+              <section class="atlas-rp-docs"><strong>Documentos da remessa</strong>${atlasRPDocumentos(remessa.id,fiscal,fiscalIndisponivel)}</section>
             </div>
           </div>
           ${podeReceber?`<div class="atlas-rp-footer"><label class="atlas-rp-local">Localização final (opcional)<input id="atlasRPLocalRecebimento" maxlength="180" placeholder="Ex.: Almoxarifado / Sala 2"></label><button id="atlasRPBtnReceber" class="atlas-rp-confirmar" type="button" onclick="atlasConfirmarRecebimentoRemessaPatrimonial(${Number(remessa.id)})">✓ Confirmar recebimento</button></div>`:aReceber?`<div class="atlas-rp-aviso">⚠ ${e(avisoRecebimento)}</div>`:!finalizado?`<div class="atlas-rp-aviso">⚠ Remessa em ${e(String(remessa.status).replaceAll("_"," "))}. Conclua a expedição antes do recebimento.</div>`:""}
