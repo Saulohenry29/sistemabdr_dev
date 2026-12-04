@@ -3957,13 +3957,32 @@ async function bdrEnviarSelecionadosRemessa(){
   await window.AtlasPatrimonioRemessas.abrirComPatrimonios(itens.map(p=>p.id));
 }
 
+let bdrManutencaoCarregando=null;
+async function bdrCarregarManutencaoPatrimonio(){
+  if(window.AtlasManutencao?.abrirPatrimoniosSelecionados)return;
+  if(bdrManutencaoCarregando)return bdrManutencaoCarregando;
+  bdrManutencaoCarregando=(async()=>{
+    const carregar=(url,css=false)=>new Promise((resolve,reject)=>{
+      const el=document.createElement(css?"link":"script");
+      if(css){el.rel="stylesheet";el.href=url;}else el.src=url;
+      el.onload=()=>resolve();el.onerror=()=>{el.remove();reject(new Error("Não foi possível carregar a manutenção."));};
+      document.head.appendChild(el);
+    });
+    if(!document.querySelector('link[href*="atlasManutencao.css"]'))await carregar("./CSS/atlasManutencao.css",true);
+    if(!window.AtlasWorkflowManutencao)await carregar("./JS/atlasWorkflowManutencao.js?v=20261110-escopo-obra01");
+    if(!window.AtlasManutencao?.abrirPatrimoniosSelecionados)await carregar("./JS/atlasManutencao.js?v=20261204-multiobra");
+  })().finally(()=>{bdrManutencaoCarregando=null;});
+  return bdrManutencaoCarregando;
+}
 async function bdrEnviarSelecionadosManutencao(){
+  if(!usuarioTemPermissao("MANUTENCAO_CRIAR"))return atlasAvisoPatrimonio("Manutenção patrimonial","Você não tem permissão para criar manutenção.","info");
   const itens=bdrPatrimoniosSelecionadosAtuais();
-  if(!itens.length){ atlasAvisoPatrimonio?.("Atlas Patrimônio","Selecione pelo menos um patrimônio.","info"); return; }
-  const obras=[...new Set(itens.map(p=>String(p.obra_id||"")))].filter(Boolean);
-  if(obras.length!==1){ atlasAvisoPatrimonio?.("Manutenção patrimonial","Para manutenção, selecione patrimônios que estejam atualmente na mesma obra/setor.","info"); return; }
-  if(!window.AtlasManutencao?.abrirPatrimoniosSelecionados){ alert("Central de Manutenção não está disponível."); return; }
-  await window.AtlasManutencao.abrirPatrimoniosSelecionados(itens.map(p=>p.id));
+  if(!itens.length||itens.length!==bdrEtiquetasSelecionadas.size)return atlasAvisoPatrimonio("Manutenção patrimonial","Seleção incompleta. Confira os patrimônios selecionados.","info");
+  if(itens.some(p=>!p.obra_id||p.ativo!==true||!["ESTOQUE","EM_USO","MANUTENCAO"].includes(p.status)||p.__offline_pendente||p.__atlas_remessa))return atlasAvisoPatrimonio("Manutenção patrimonial","Selecione apenas patrimônios ativos, sem remessa ou sincronização pendente.","info");
+  try{
+    await bdrCarregarManutencaoPatrimonio();
+    await window.AtlasManutencao.abrirPatrimoniosSelecionados(itens.map(p=>p.id));
+  }catch(e){atlasAvisoPatrimonio("Manutenção patrimonial",e?.message||"Não foi possível abrir a manutenção.","info");}
 }
 
 function bdrEntrarModoSelecaoEtiquetas(){

@@ -683,16 +683,18 @@
 
   function modalFilaPatrimonios(itens,{origem="patrimonio"}={}){
     if(!itens?.length){aviso("Selecione pelo menos um patrimônio.","danger");return;}
+    const obrasIds=new Set(itens.map(p=>String(p.obra_id)));
+    const multiobra=obrasIds.size>1;
     const corpo=`
-      <div class="atlas-manut-lote-info"><b>${itens.length} patrimônio(s)</b><span>Origem: ${esc(nomeObraPatrimonio(itens[0]))}</span><span>${itens.length > 1 ? `Será preparado <b>1 lote de manutenção</b>. Cada patrimônio mantém diagnóstico, orçamento e histórico próprios.` : `Será preparada <b>1 manutenção individual</b>.`}</span></div>
+      <div class="atlas-manut-lote-info"><b>${itens.length} patrimônio(s)</b><span>${multiobra?obrasIds.size+" obras": "Origem: "+esc(nomeObraPatrimonio(itens[0]))}</span><span>${multiobra?"As ordens serão preparadas na fila de manutenção. O envio físico será feito separadamente por obra.":itens.length > 1 ? `Será preparado <b>1 lote de manutenção</b>. Cada patrimônio mantém diagnóstico, orçamento e histórico próprios.` : `Será preparada <b>1 manutenção individual</b>.`}</span></div>
       <div class="atlas-manut-form-grid">
         <label>Tipo de manutenção<select id="amfTipo"><option value="CORRETIVA">Corretiva</option><option value="PREVENTIVA">Preventiva</option><option value="GARANTIA">Garantia</option><option value="INSPECAO">Inspeção / diagnóstico</option></select></label>
         <label>Prioridade<select id="amfPrioridade"><option value="NORMAL">Normal</option><option value="ALTA">Alta</option><option value="URGENTE">Urgente</option></select></label>
         <label class="wide">Motivo padrão<textarea id="amfMotivoPadrao" placeholder="Ex.: não liga, vazamento, revisão preventiva..."></textarea></label>
       </div>
-      <div class="atlas-manut-lote-review">${itens.map(p=>`<label class="atlas-manut-lote-review-item"><span><b>${esc(p.codigo_qr||p.codigo_antigo||"-")}</b> ${esc(p.nome_bem||"")}</span><textarea data-fila-motivo="${p.id}" placeholder="Defeito / motivo desta OS"></textarea></label>`).join("")}</div>`;
+      <div class="atlas-manut-lote-review">${itens.map(p=>`<label class="atlas-manut-lote-review-item"><span><b>${esc(p.codigo_qr||p.codigo_antigo||"-")}</b> ${esc(p.nome_bem||"")}${multiobra?`<small> • ${esc(p.obra_nome||("Obra "+p.obra_id))}</small>`:""}</span><textarea data-fila-motivo="${p.id}" placeholder="Defeito / motivo desta OS"></textarea></label>`).join("")}</div>`;
     const emLote=itens.length>1;
-    const bg=modalBase("atlasManutModalFila",emLote?"🔧 Criar lote de manutenção":"🔧 Encaminhar para manutenção",corpo,`<button class="atlas-btn light" data-cancelar>Cancelar</button><button class="atlas-btn primary" data-criar>${emLote?"🔧 Criar lote de manutenção":"🛠 Criar manutenção"}</button>`);
+    const bg=modalBase("atlasManutModalFila",multiobra?"🔧 Preparar manutenções por obra":emLote?"🔧 Criar lote de manutenção":"🔧 Encaminhar para manutenção",corpo,`<button class="atlas-btn light" data-cancelar>Cancelar</button><button class="atlas-btn primary" data-criar>${multiobra?"Preparar manutenções":emLote?"🔧 Criar lote de manutenção":"🛠 Criar manutenção"}</button>`);
     $("[data-cancelar]",bg).onclick=()=>bg.remove();
     $("#amfMotivoPadrao",bg)?.addEventListener("input",e=>{
       $$('[data-fila-motivo]',bg).forEach(c=>{if(!c.dataset.editado)c.value=e.target.value;});
@@ -704,8 +706,16 @@
       const invalido=itens.find(p=>(motivos.get(String(p.id))||"").length<5);
       if(invalido){aviso(`Informe o motivo de ${invalido.codigo_qr||invalido.nome_bem} com pelo menos 5 caracteres.`,"danger");return;}
       btn.disabled=true;
+      const fechar=$("[data-close]",bg),cancelar=$("[data-cancelar]",bg);
+      fechar.disabled=true;cancelar.disabled=true;
       const criadas=[];
       try{
+        if(!temPermissao("MANUTENCAO_CRIAR"))throw new Error("Sem permissão para criar manutenção.");
+        // Confere todas as origens e vínculos antes da primeira gravação.
+        for(const p of itens){
+          const atual=await buscarPatrimonioId(p.id);
+          if(!atual||String(atual.obra_id)!==String(p.obra_id)||atual.ativo!==true||!["ESTOQUE","EM_USO","MANUTENCAO"].includes(atual.status)||await wf().abertaPorPatrimonio(p.id))throw new Error("Patrimônio indisponível ou com manutenção em aberto: "+(p.codigo_qr||p.id));
+        }
         for(let i=0;i<itens.length;i++){
           btn.textContent=`Criando ${i+1} de ${itens.length}...`;
           const p=itens[i];
@@ -722,7 +732,13 @@
         }
         bg.remove();
         resetSelecaoPatrimonio();
+        window.bdrCancelarSelecaoEtiquetas?.();
         if(typeof window.renderizarPatrimonios==="function") window.renderizarPatrimonios();
+        if(multiobra){
+          aviso(criadas.length+" patrimônios preparados em "+obrasIds.size+" obras. Envie cada origem separadamente pela Central de Manutenção.");
+          if(document.querySelector("#atlasManutencaoApp"))await carregar();
+          return;
+        }
 
         // Em lote, as OS continuam existindo internamente para histórico individual,
         // mas o usuário trabalha com UMA única unidade: o lote de manutenção.
@@ -757,8 +773,16 @@
           },180);
         }
       }catch(e){
-        console.error(e);aviso(e.message||"Erro ao preparar a manutenção.","danger");
-        btn.disabled=false;btn.textContent=emLote?"🔧 Criar lote de manutenção":"🛠 Criar manutenção";
+        console.error(e);
+        // A rotina legada cria uma OS por vez. Se houver falha, não repetir cegamente.
+        if(criadas.length||btn.textContent.startsWith("Criando ")){
+          bg.remove();
+          aviso(criadas.length+" ordem(ns) confirmada(s). Confira a Central antes de repetir: "+(e.message||"falha na criação"),"danger");
+          window.bdrCancelarSelecaoEtiquetas?.();
+        }else{
+          aviso(e.message||"Erro ao preparar a manutenção.","danger");
+          btn.disabled=false;fechar.disabled=false;cancelar.disabled=false;btn.textContent=multiobra?"Preparar manutenções":emLote?"🔧 Criar lote de manutenção":"🛠 Criar manutenção";
+        }
       }
     };
   }
@@ -768,14 +792,18 @@
   }
 
   async function abrirPatrimoniosSelecionados(ids){
+    if(!exigirPermissao("MANUTENCAO_CRIAR","Você não possui permissão para criar manutenção."))return;
+    const chaves=[...new Set((ids||[]).map(Number))];
+    if(!chaves.length||chaves.some(id=>!Number.isSafeInteger(id)||id<1)){aviso("Seleção inválida.","danger");return;}
     const itens=[];
-    for(const id of (ids||[])){
-      const p=await buscarPatrimonioId(id);
-      if(p) itens.push(p);
+    for(let i=0;i<chaves.length;i+=100){
+      const {data,error}=await db().from("patrimonio").select("*").in("id",chaves.slice(i,i+100));
+      if(error)throw error;
+      itens.push(...(data||[]));
     }
-    if(!itens.length){ aviso("Selecione pelo menos um patrimônio.","danger"); return; }
-    const obras=[...new Set(itens.map(p=>String(p.obra_id||"")))].filter(Boolean);
-    if(obras.length!==1){ aviso("Para manutenção, todos os patrimônios selecionados precisam estar atualmente na mesma obra/setor.","danger"); return; }
+    if(itens.length!==chaves.length||itens.some(p=>!p.obra_id||p.ativo!==true||!["ESTOQUE","EM_USO","MANUTENCAO"].includes(p.status))){
+      aviso("Há patrimônios indisponíveis ou fora do acesso atual. Nenhuma manutenção criada.","danger");return;
+    }
     modalFilaPatrimonios(itens,{origem:"patrimonio"});
   }
 

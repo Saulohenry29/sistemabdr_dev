@@ -127,21 +127,22 @@
     if(!itens.length||itens.length!==bdrEtiquetasSelecionadas.size)return aviso("Seleção desatualizada. Cancele e selecione novamente.");
     if(itens.length>1000)return aviso("Selecione até 1.000 patrimônios por operação.");
     if(itens.some(p=>!apto(p)))return aviso("Selecione somente patrimônios ativos em estoque, em uso ou manutenção, sem remessa ou sincronização pendente.");
-    if(new Set(itens.map(p=>String(p.obra_id))).size!==1)return aviso("Selecione patrimônios de uma única obra.");
-    const obraId=String(itens[0].obra_id);
-    if(!usuarioPodeVerTodasObras()&&!idsObrasAtuacaoUsuarioBDR().includes(obraId))return aviso("Você não tem acesso a essa obra.");
+    const obrasIds=[...new Set(itens.map(p=>String(p.obra_id)))];
+    const obraId=obrasIds.length===1?obrasIds[0]:null;
+    const autorizadas=new Set(idsObrasAtuacaoUsuarioBDR().map(String));
+    if(!usuarioPodeVerTodasObras()&&obrasIds.some(id=>!autorizadas.has(id)))return aviso("Você não tem acesso a uma das obras selecionadas.");
     const origem=new Set(itens.map(p=>p.status)).size===1?itens[0].status:"MISTO";
-    selecao={obraId,origem,itens:itens.map(p=>({id:String(p.id),status:p.status})),ids:itens.map(p=>String(p.id)),codigos:itens.map(p=>String(p.codigo_qr))};
+    selecao={obraId,origem,itens:itens.map(p=>({id:String(p.id),obra_id:String(p.obra_id),status:p.status})),ids:itens.map(p=>String(p.id)),codigos:itens.map(p=>String(p.codigo_qr))};
     criarModal();
     const obra=obras.find(o=>String(o.id)===obraId);
-    el("atlasStatusLoteResumo").textContent=obra?(obra.codigo_obra+" - "+obra.nome):"Obra "+obraId;
+    el("atlasStatusLoteResumo").textContent=obraId?(obra?(obra.codigo_obra+" - "+obra.nome):"Obra "+obraId):obrasIds.length+" obras • Cada patrimônio permanece na sua origem";
     el("atlasStatusLoteQtd").textContent=itens.length;
     const origemVisual=el("atlasStatusLoteOrigemVisual");
     origemVisual.dataset.status=origem;
     origemVisual.textContent=rotulo(origem);
     modal.querySelector(".asl-items").open=false;
     const grupos=new Map();
-    itens.forEach(p=>{const nome=p.nome_bem||"Sem descrição";if(!grupos.has(nome))grupos.set(nome,[]);grupos.get(nome).push(String(p.codigo_qr));});
+    itens.forEach(p=>{const o=obras.find(x=>String(x.id)===String(p.obra_id));const nome=(obrasIds.length>1?(o?(o.codigo_obra+" - "+o.nome):"Obra "+p.obra_id)+" • ":"")+(p.nome_bem||"Sem descrição");if(!grupos.has(nome))grupos.set(nome,[]);grupos.get(nome).push(String(p.codigo_qr));});
     const lista=el("atlasStatusLoteGrupos");lista.replaceChildren();
     [...grupos].sort((a,b)=>a[0].localeCompare(b[0],"pt-BR")).forEach(([nome,codigos])=>{
       const li=document.createElement("li"), detalhes=document.createElement("details"), titulo=document.createElement("summary"), cod=document.createElement("div");
