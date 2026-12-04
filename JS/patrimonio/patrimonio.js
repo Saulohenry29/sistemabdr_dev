@@ -9,6 +9,9 @@ let patrimonios = [];
 let atlasPatPaginaOnline = false;
 let atlasPatConsultaVersao = 0;
 let atlasPatConsultaAbort = null;
+let atlasPatUltimoResultado = null;
+let atlasPatUltimaConsultaEm = 0;
+let atlasPatSyncEmCurso = false;
 let atlasPatSessao = null;
 let atlasPatAuthUid = null;
 let atlasPatAcessoNegado = false;
@@ -3188,7 +3191,7 @@ function atlasPatCancelarConsulta(){
 async function atlasPatCarregarOffline(){
   if(atlasPatAcessoNegado)return;
   if(atlasPatOfflineCarregando)return atlasPatOfflineCarregando;
-  atlasPatCancelarConsulta();atlasPatPaginaOnline=false;
+  atlasPatCancelarConsulta();atlasPatPaginaOnline=false;atlasPatUltimoResultado=null;
   const chave=atlasPatChaveEscopo();
   atlasPatOfflineCarregando=(async()=>{
     const cache=await window.BDROfflineDB?.lerTabela?.("patrimonio")||[];
@@ -3207,7 +3210,7 @@ function atlasPatParametros(){
     p_antigo:document.getElementById("filtroAntigo")?.getAttribute("aria-pressed")==="true",
     p_inativos:atlasMostrarInativos&&atlasPodeVerInativos()};
 }
-async function atlasPatConsultarPagina(){
+async function atlasPatConsultarPagina({silenciosa=false}={}){
   const lista=document.getElementById("lista");if(!lista)return;
   const escopo=atlasPatChaveEscopo(),sessao=atlasPatSessao;
   if(!escopo){atlasPatCancelarConsulta();atlasPatAcessoNegado=true;patrimonios=[];lista.replaceChildren();lista.inert=false;lista.removeAttribute("aria-busy");return;}
@@ -3216,7 +3219,8 @@ async function atlasPatConsultarPagina(){
   atlasPatCancelarConsulta();
   const versao=atlasPatConsultaVersao, params=atlasPatParametros(), abort=new AbortController();atlasPatConsultaAbort=abort;
   const atual=()=>versao===atlasPatConsultaVersao&&sessao===atlasPatSessao&&escopo===atlasPatChaveEscopo()&&chave===bdrPatrimonioFiltroChave()&&params.p_pagina===bdrPatrimonioPaginaAtual;
-  lista.inert=true;lista.setAttribute("aria-busy","true");
+  atlasPatUltimaConsultaEm=Date.now();
+  if(!silenciosa){lista.inert=true;lista.setAttribute("aria-busy","true");}
   try{
     let q=db().rpc("atlas_patrimonio_pagina",params);
     if(typeof q.abortSignal==="function")q=q.abortSignal(abort.signal);
@@ -3224,18 +3228,26 @@ async function atlasPatConsultarPagina(){
     if(!atual())return;
     if(error)throw error;
     if(!data||!Array.isArray(data.itens)||!Array.isArray(data.cadastradores)||!Number.isInteger(Number(data.total))||Number(data.total)<0||data.itens.length>30||data.itens.some(p=>!atlasPatPodeVer(p)))throw Error("Resposta de paginação inválida.");
+    // Uma atualização em segundo plano nunca interrompe pesquisa, edição ou seleção.
+    if(silenciosa&&!atlasPatPodeAtualizarSilencioso(true))return;
+    const assinatura=JSON.stringify([escopo,sessao,chave,params.p_pagina,data]);
+    if(silenciosa&&atlasPatUltimoResultado===assinatura)return;
     // Os filtros dependentes podem limpar uma seleção que deixou de existir.
     bdrSincronizarFiltrosObraCadastrador(data.cadastradores);
-    if(chave!==bdrPatrimonioFiltroChave()){bdrPatrimonioPaginaAtual=1;return atlasPatConsultarPagina();}
+    if(chave!==bdrPatrimonioFiltroChave()){bdrPatrimonioPaginaAtual=1;return atlasPatConsultarPagina({silenciosa});}
     const paginas=Math.max(1,Math.ceil(Number(data.total)/30));
-    if(bdrPatrimonioPaginaAtual>paginas){bdrPatrimonioPaginaAtual=paginas;return atlasPatConsultarPagina();}
+    if(bdrPatrimonioPaginaAtual>paginas){bdrPatrimonioPaginaAtual=paginas;return atlasPatConsultarPagina({silenciosa});}
     atlasPatAcessoNegado=false;
     atlasPatMesclarMemoria(data.itens);
     renderizarListaPatrimonios(data);
+    atlasPatUltimoResultado=assinatura;
     atlasAtualizarBotaoInativos();atlasPatAgendarCache();
   }catch(e){
     if(!atual()||abort.signal.aborted)return;
     if(patrimonioErroInternet(e)||navigator.onLine===false){BDR_PATRIMONIO_ONLINE_REAL=false;window.BDR_PATRIMONIO_ONLINE_REAL=false;await atlasPatCarregarOffline();return;}
+    // Erro transitório em segundo plano não apaga uma lista válida; recusa de acesso continua bloqueando.
+    if(silenciosa&&String(e?.code)!=="42501"&&Number(e?.status)!==401&&Number(e?.status)!==403&&!["PGRST301","PGRST302"].includes(String(e?.code))){console.warn("Patrimônio: atualização em segundo plano indisponível.",e?.message||e);return;}
+    atlasPatUltimoResultado=null;
     // Nunca contornar uma recusa de permissão da RPC por uma consulta ampla.
     console.warn("Patrimônio: consulta paginada indisponível.",e?.message||e);
     lista.innerHTML='<p>Não foi possível consultar os patrimônios. <button type="button" onclick="renderizarPatrimonios()">Tentar novamente</button></p>';
@@ -3282,7 +3294,7 @@ async function carregarPatrimonios(onlineInicial,opcoes={}){
     }catch(e){if(patrimonioErroInternet(e))return atlasPatCarregarOffline();console.warn("Patrimônio: consulta legada indisponível.",e?.message||e);}
   }else{
     atlasPatPaginaOnline=true;
-    await atlasPatConsultarPagina();
+    if(!opcoes.silenciosa||atlasPatPodeAtualizarSilencioso(false,true))await atlasPatConsultarPagina({silenciosa:opcoes.silenciosa===true});
   }
   if(opcoes.inicial)atlasTemposPatrimonio.lista_pronta_ms=Math.round(performance.now()-inicio);
   void atlasCarregarAReceber();
@@ -5962,10 +5974,11 @@ async function iniciar(){
 
 
 async function bdrTentarSincronizarPendenciasPatrimonio(){
-  const onlineReal = await patrimonioOnlineReal();
-  if(!onlineReal) return;
-
+  if(atlasPatSyncEmCurso)return;
+  atlasPatSyncEmCurso=true;
   try{
+    const onlineReal = await patrimonioOnlineReal();
+    if(!onlineReal) return;
     if(typeof BDRSyncCenter?.atualizar === "function"){
       await BDRSyncCenter.atualizar();
     }
@@ -5978,12 +5991,33 @@ async function bdrTentarSincronizarPendenciasPatrimonio(){
       await sincronizarOffline();
     }
 
-    await carregarPatrimonios();
+    await carregarPatrimonios(undefined,{silenciosa:atlasPatPaginaOnline});
     await Promise.all([atlasCarregarCatalogoGlobalPatrimonio(),carregarManutencoesPatrimonio()]);
   }catch(e){
     console.warn("Patrimônio: tentativa de sincronização automática falhou:", e);
-  }
+  }finally{atlasPatSyncEmCurso=false;}
 }
+
+// Reconsulta leve da página autorizada; não baixa a base inteira, não sincroniza
+// fila offline e não substitui a tela durante a edição ou seleção em lote.
+function atlasPatPodeAtualizarSilencioso(emConsulta=false,duranteSync=false){
+  if(document.hidden||window.frameElement?.getAttribute("aria-hidden")==="true")return false;
+  if(!atlasPatPaginaOnline||!atlasPatAuthUid||!atlasPatSessao||atlasPatAcessoNegado||patrimonioOffline()||!bdrPatrimonioOnlineLocalRapido())return false;
+  if((!emConsulta&&atlasPatConsultaAbort)||bdrBuscaPatrimonioTimer||bdrModoSelecaoEtiquetas||bdrSelecaoGlobalEmCurso)return false;
+  if(!emConsulta&&!duranteSync&&atlasPatSyncEmCurso)return false;
+  const modal=document.getElementById("modalBg");
+  if(modal&&getComputedStyle(modal).display!=="none")return false;
+  const lista=document.getElementById("lista");
+  if(!lista||lista.contains(document.activeElement))return false;
+  return !patrimonios.some(p=>p.__offline_pendente);
+}
+function atlasPatAtualizarSilencioso(){
+  if(!atlasPatPodeAtualizarSilencioso()||Date.now()-atlasPatUltimaConsultaEm<1800)return;
+  void atlasPatConsultarPagina({silenciosa:true});
+}
+window.addEventListener("atlas:ativar",atlasPatAtualizarSilencioso);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)atlasPatAtualizarSilencioso();});
+setInterval(atlasPatAtualizarSilencioso,6000);
 
 function bdrPatrimonioOnlineLocalRapido(){
   // Não consulta Supabase aqui. Evita flood offline.
