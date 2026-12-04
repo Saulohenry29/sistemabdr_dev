@@ -224,7 +224,7 @@
       }
       await carregarScript('./JS/expedicao/expedicaoImagens.js');
       await carregarScript('./JS/componentes/atlasGaleria.js?v=20261130-galeria');
-      await carregarScript('./JS/expedicao/expedicaoCore.js?v=20261204-documentos-rp');
+      await carregarScript('./JS/expedicao/expedicaoCore.js?v=20261204-linha-tempo-rp');
 
       instalarAbaLazy();
       instalarAcoesLazy();

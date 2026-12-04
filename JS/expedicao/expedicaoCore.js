@@ -3825,11 +3825,13 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
           .atlas-rp-layout .atlas-rp-scroll{min-height:0;overflow:auto;padding:12px 14px;display:grid;gap:10px;overscroll-behavior:contain}
           .atlas-rp-layout .atlas-rp-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
           .atlas-rp-layout .atlas-rp-num{font-size:20px;line-height:1.15;font-weight:850;display:flex;gap:8px;align-items:center}
-          .atlas-rp-layout .atlas-rp-etapas{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:#94a3b8;font-size:10px;font-weight:650}
-          .atlas-rp-layout .atlas-rp-etapa{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
-          .atlas-rp-layout .atlas-rp-etapa:before{content:"";width:6px;height:6px;border-radius:50%;background:#cbd5e1}
-          .atlas-rp-layout .atlas-rp-etapa.ok{color:#15803d}.atlas-rp-layout .atlas-rp-etapa.ok:before{background:#15803d}
-          .atlas-rp-layout .atlas-rp-etapa.atual{color:#1d4ed8}.atlas-rp-layout .atlas-rp-etapa.atual:before{background:#2563eb}
+          .atlas-rp-layout .atlas-rp-etapas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;position:relative;flex:0 1 350px;min-width:290px;max-width:100%}
+          .atlas-rp-layout .atlas-rp-etapas:before{content:"";position:absolute;top:13px;left:12.5%;right:12.5%;height:2px;background:#dbe4ef}
+          .atlas-rp-layout .atlas-rp-etapa{position:relative;text-align:center;font-size:9px;color:#64748b;font-weight:800;line-height:1.3}
+          .atlas-rp-layout .atlas-rp-etapa i{width:27px;height:27px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 5px;background:#e2e8f0;color:#64748b;font-size:10px;font-style:normal}
+          .atlas-rp-layout .atlas-rp-etapa.ok i{background:#16a34a;color:#fff}
+          .atlas-rp-layout .atlas-rp-etapa.atual i{background:#2563eb;color:#fff}
+          @media(max-width:560px){.atlas-rp-layout .atlas-rp-etapas{flex:1 1 100%;min-width:0;width:100%}}
           .atlas-rp-layout .atlas-rp-rota{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);align-items:center;gap:9px;padding:9px 10px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc}
           .atlas-rp-layout .atlas-rp-rota>i{text-align:center;color:#94a3b8;font-size:12px}
           .atlas-rp-layout small{display:block;color:#64748b;font-size:10px;line-height:1.4;font-weight:550}
@@ -3892,10 +3894,10 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
         : "Recebimento reservado a funcionários autorizados a movimentar patrimônios na obra de destino.";
       const comDivergencia=["RECEBIDA_DIVERGENCIA","RECEBIDO_COM_DIVERGENCIA"].includes(atlasNorm(remessa.status));
       const etapas = [
-        ["Enviado",true],["Em trânsito",aReceber || finalizado],["A receber",finalizado && !comDivergencia],["Recebido",finalizado && !comDivergencia]
+        ["Transferido",true],["Em trânsito",aReceber || finalizado],["A receber",finalizado && !comDivergencia],["Recebido",finalizado && !comDivergencia]
       ].map(([label,ok],idx)=>{
         const emDestaque=!finalizado && ((aReceber && idx===(podeReceber?2:1)) || (!aReceber && idx===0));
-        return `<span class="atlas-rp-etapa ${ok?"ok":emDestaque?"atual":""}">${label}</span>`;
+        return `<div class="atlas-rp-etapa ${ok?"ok":emDestaque?"atual":""}"${emDestaque&&!ok?' aria-current="step"':""}><i aria-hidden="true">${ok?"✓":idx+1}</i>${label}</div>`;
       }).join("");
       modal.classList.add("atlas-recebimento");
       titulo.textContent="Detalhes da remessa";
