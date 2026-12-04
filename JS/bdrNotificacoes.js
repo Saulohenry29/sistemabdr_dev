@@ -844,6 +844,9 @@
           .filter(Boolean)
       );
 
+      if(novas.some(n=>n.referencia_tabela==='atlas_patrimonio_remessas')){
+        window.dispatchEvent(new CustomEvent('atlas:rp-notificacao'));
+      }
       if(novas.length > 0){
         avisarNovaNotificacao(novas[0]);
       }

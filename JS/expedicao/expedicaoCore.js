@@ -1981,13 +1981,16 @@ let atlasExpedicaoRealtimeTimer = null;
 
 function atlasExpedicaoModuloAtivo(){
   try{
-    const paramsHash = new URLSearchParams(String(window.location.hash || "").replace(/^#/, ""));
-    const paramsSearch = new URLSearchParams(window.location.search || "");
-    const modulo = paramsHash.get("m") || paramsSearch.get("m");
-    return (modulo === "expedicao" || (!modulo&&/\/expedicao\.html$/i.test(window.location.pathname))) && !!document.querySelector("#tab-catalogo, #tab-solicitacoes, #tab-transito, #tab-receber, #tab-historico");
-  }catch(_){
-    return false;
-  }
+    if(!document.querySelector("#tab-catalogo, #tab-solicitacoes, #tab-transito, #tab-receber, #tab-historico"))return false;
+    if(window.parent!==window){
+      const frame=window.frameElement;
+      return frame?.dataset?.modulo==="expedicao" && frame.classList.contains("atlas-active");
+    }
+    const paramsHash=new URLSearchParams(String(window.location.hash||"").replace(/^#/,""));
+    const paramsSearch=new URLSearchParams(window.location.search||"");
+    const modulo=paramsHash.get("m")||paramsSearch.get("m");
+    return modulo==="expedicao"||(!modulo&&String(window.location.pathname||"").toLowerCase().endsWith("/expedicao.html"));
+  }catch(_){return false;}
 }
 
 function atlasExpedicaoAgendarAtualizacaoRealtime(){
@@ -1998,21 +2001,35 @@ function atlasExpedicaoAgendarAtualizacaoRealtime(){
   }, 350);
 }
 
-let atlasRPSyncEmCurso=false,atlasRPSyncTimer=null;
+let atlasRPSyncEmCurso=false,atlasRPSyncTimer=null,atlasRPSyncPendente=false;
+function atlasRPFilaAssinatura(){
+  return JSON.stringify([atlasRemessasPatrimoniais,[...atlasRPReceberIds].sort(),[...atlasFiscalRemessasIds].sort(),atlasRemessasErro]);
+}
 async function atlasSincronizarFilaRP(){
-  if(atlasRPSyncEmCurso||atlasCargaGeral||!atlasExpedicaoModuloAtivo()||document.hidden||navigator.onLine===false)return;
+  if(!atlasExpedicaoModuloAtivo()||document.hidden||navigator.onLine===false)return;
+  if(atlasRPSyncEmCurso){atlasRPSyncPendente=true;return;}
   atlasRPSyncEmCurso=true;
   try{
+    if(atlasCargaGeral)await atlasCargaGeral;
+    if(!atlasExpedicaoModuloAtivo()||document.hidden||navigator.onLine===false)return;
+    const antes=atlasRPFilaAssinatura();
     await atlasCarregarRemessasPatrimoniais();
-    if(atlasExpedicaoModuloAtivo()&&!document.hidden)renderizarPedidos();
+    if(atlasExpedicaoModuloAtivo()&&!document.hidden&&antes!==atlasRPFilaAssinatura())renderizarPedidos();
   }catch(e){console.warn("Atlas RP: falha na atualização automática",e?.message||e);}
-  finally{atlasRPSyncEmCurso=false;}
+  finally{
+    atlasRPSyncEmCurso=false;
+    if(atlasRPSyncPendente){
+      atlasRPSyncPendente=false;
+      if(atlasExpedicaoModuloAtivo()&&!document.hidden)setTimeout(atlasSincronizarFilaRP,150);
+    }
+  }
 }
 function atlasIniciarSyncRP(){
   if(atlasRPSyncTimer!==null)return;
-  atlasRPSyncTimer=setInterval(atlasSincronizarFilaRP,12000);
+  atlasRPSyncTimer=setInterval(atlasSincronizarFilaRP,8000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)void atlasSincronizarFilaRP();});
   window.addEventListener("focus",()=>void atlasSincronizarFilaRP());
+  window.addEventListener("atlas:ativar",()=>void atlasSincronizarFilaRP());
   window.addEventListener("atlas:rp-notificacao",()=>void atlasSincronizarFilaRP());
 }
 function atlasExpedicaoIniciarRealtime(){

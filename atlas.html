@@ -46,7 +46,7 @@
   <script src="./JS/atlasDialog.js" defer></script>
   <script src="./JS/pwa-update.js?v=20261126-pwa-login" defer></script>
   <script src="./JS/atlasBadge.js?v=20261126-pwa-update" defer></script>
-  <script src="./JS/bdrNotificacoes.js?v=20261204-retorno-rp" defer></script>
+  <script src="./JS/bdrNotificacoes.js?v=20261204-sync-rp-shell" defer></script>
   <script src="./JS/bdrMenuPermissoes.js" defer></script>
   <script src="./JS/atlasTopbar.js" defer></script>
   <!-- NIIMBOT: instancia BLE na janela principal (Bluefy/iPhone e navegadores Web Bluetooth). -->
@@ -244,6 +244,14 @@
       }catch(err){console.error('Atlas shell: falha ao integrar módulo',err);}
     }
 
+    // Encaminha o evento da central ao módulo já montado, sem recarregar.
+    window.addEventListener('atlas:rp-notificacao',()=>{
+      const frame=frames.get('expedicao');
+      try{
+        const w=frame?.contentWindow;
+        if(w)w.dispatchEvent(new w.CustomEvent('atlas:rp-notificacao'));
+      }catch(e){console.warn('Atlas: atualização da fila RP pendente',e?.message||e);}
+    });
     function obterFrame(modulo, parametros=''){
       let frame=frames.get(modulo);
       if(!frame){
