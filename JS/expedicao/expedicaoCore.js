@@ -3720,6 +3720,42 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
     }
   };
 
+  // Botões documentais exclusivos da RP. PED mantém o fluxo existente.
+  function atlasRPDocumentos(remessaId,fiscal,indisponivel=false){
+    const id=Number(remessaId);
+    if(!Number.isSafeInteger(id)||id<1)return '';
+    const btn=(tipo,rotulo)=>'<button type="button" class="atlas-rp-doc-btn" onclick="atlasBaixarDocumentoRP('+id+',\''+tipo+'\',this)"><i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i> '+rotulo+'</button>';
+    let html='<button type="button" class="atlas-rp-doc-btn" onclick="atlasAbrirRomaneioPatrimonial('+id+')"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> Abrir romaneio</button>';
+    if(fiscal?.decisao==='NFE_EMITIDA'){
+      if(fiscal.tem_pdf===true)html+=btn('PDF','Baixar NF-e / DANFE');
+      if(fiscal.tem_xml===true)html+=btn('XML','Baixar XML');
+      if(fiscal.numero_nfe)html+='<small>NF-e '+esc(String(fiscal.numero_nfe))+'</small>';
+      if(fiscal.tem_pdf!==true&&fiscal.tem_xml!==true)html+='<small>Arquivos fiscais indisponíveis.</small>';
+    }else if(fiscal?.decisao==='PDF_TESTE'){
+      if(fiscal.tem_pdf===true)html+=btn('PDF','Baixar PDF de teste');
+      html+='<small>Documento de teste, sem validade fiscal.</small>';
+    }else if(fiscal?.decisao==='DISPENSADA'){
+      html+='<small>NF-e dispensada pelo Fiscal.</small>';
+    }else if(fiscal?.decisao==='EXIGE_NFE'){
+      html+='<small>Aguardando NF-e.</small>';
+    }else{
+      html+='<small>'+(indisponivel?'Documentação fiscal indisponível. Consulte o romaneio.':'Sem NF-e vinculada.')+'</small>';
+    }
+    return html;
+  }
+  window.atlasBaixarDocumentoRP=async function(id,tipo,botao){
+    if(botao?.disabled)return;
+    const anterior=botao?.innerHTML;
+    if(botao){botao.disabled=true;botao.textContent='Baixando…';}
+    try{
+      if(!window.AtlasExpedicaoLoader?.modulo)throw new Error('Módulo fiscal indisponível.');
+      await window.AtlasExpedicaoLoader.modulo('fiscal');
+      if(!window.AtlasRomaneio?.baixarDocumentoRemessa)throw new Error('Atualize a Expedição para baixar o documento.');
+      await window.AtlasRomaneio.baixarDocumentoRemessa(id,tipo);
+    }catch(e){if(window.AtlasModal?.erro)window.AtlasModal.erro('Não foi possível baixar o documento: '+(e.message||e));else atlasToast('⚠ '+(e.message||e));}
+    finally{if(botao?.isConnected){botao.disabled=false;botao.innerHTML=anterior;}}
+  };
+
   window.atlasAbrirRemessaPatrimonial = async function(id){
     const remessa = atlasRemessasPatrimoniais.find(r=>Number(r.id)===Number(id));
     if(!remessa) return atlasToast("⚠ Transferência não encontrada. Atualize a tela.");
@@ -3739,61 +3775,80 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
       if(!atual.data)throw new Error("Remessa indisponível.");
       Object.assign(remessa,atual.data);
       if(atlasNorm(remessa.status).replaceAll(" ","_")==="EM_TRANSITO")await atlasAtualizarRecebimentosRP();
-      const {data,error} = await db().from("atlas_patrimonio_remessa_itens")
-        .select("*").eq("remessa_id",Number(id)).order("id",{ascending:true});
-      if(error) throw error;
-      const itens = data || [];
+      // A RPC já devolve os itens e os metadados fiscais sem baixar PDF/XML.
+      let fiscal=null,fiscalIndisponivel=false;
+      try{
+        const res=await db().rpc('atlas_rp_piloto_ler',{p_id:Number(id)});
+        if(res.error)throw res.error;
+        fiscal=res.data||null;
+      }catch(e){fiscalIndisponivel=true;console.warn('Atlas RP: documentação fiscal indisponível',e.message||e);}
+      let itens=fiscal?.itens_remessa;
+      if(!Array.isArray(itens)){
+        const {data,error}=await db().from("atlas_patrimonio_remessa_itens").select("*").eq("remessa_id",Number(id)).order("id",{ascending:true});
+        if(error)throw error;
+        itens=data||[];
+      }
       const modal = document.getElementById("modalDetalhe");
       const titulo = document.getElementById("modalTitulo");
       const box = document.getElementById("modalConteudo");
       if(!modal || !box) throw new Error("Modal oficial da Expedição indisponível.");
-      // Usa as classes CSS oficiais carregadas pelo módulo de recebimento.
-      // O CSS é instalado pela função original ao abrir um PED em trânsito.
+      // Estilo exclusivo da RP: não interfere no modal de pedidos PED.
       if(!document.getElementById("atlasRecebimentoRPDetalheCss")){
-        // O CSS oficial é local ao módulo; reproduz apenas as classes existentes
-        // para RP sem modificar o fluxo de pedidos.
-        const css = document.createElement("style");
-        css.id = "atlasRecebimentoRPDetalheCss";
-        css.textContent = `
-          #modalDetalhe.atlas-recebimento .modal{width:min(1160px,calc(100vw - 32px));max-height:calc(100dvh - 28px);overflow:hidden}
-          #modalDetalhe.atlas-recebimento .modal-head{padding:12px 16px}
-          #modalDetalhe.atlas-recebimento .modal-body{padding:0;overflow:hidden;display:flex;flex-direction:column;min-height:0}
-          .atlas-rec-scroll{padding:16px 18px 12px;overflow-y:auto;overflow-x:hidden;min-height:0;box-sizing:border-box}
-          .atlas-rec-top{display:grid;grid-template-columns:minmax(200px,.85fr) minmax(0,1.55fr);gap:18px;align-items:center;padding-bottom:14px;border-bottom:1px solid #e5e7eb}
-          .atlas-rec-pedido{display:flex;align-items:center;gap:8px;min-width:0}
-          .atlas-rec-pedido-num{font-size:24px;line-height:1;font-weight:950;color:#0f172a}
-          .atlas-rec-codigo{font-size:10px;color:#64748b;font-weight:800;margin-top:5px}
-          .atlas-rec-etapas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;position:relative}
-          .atlas-rec-etapas:before{content:"";position:absolute;top:13px;left:10%;right:10%;height:2px;background:#dbe4ef}
-          .atlas-rec-etapa{position:relative;text-align:center;font-size:9px;color:#64748b;font-weight:800}
-          .atlas-rec-etapa i{width:27px;height:27px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 5px;background:#e2e8f0;font-style:normal}
-          .atlas-rec-etapa.ok i{background:#16a34a;color:#fff}
-          .atlas-rec-etapa.atual i{background:#2563eb;color:#fff}
-          .atlas-rec-resumo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
-          .atlas-rec-card{border:1px solid #e2e8f0;background:#f8fafc;border-radius:12px;padding:9px 11px;min-width:0}
-          .atlas-rec-card small{display:block;font-size:9px;color:#64748b;font-weight:900;text-transform:uppercase;margin-bottom:3px}
-          .atlas-rec-card b{display:block;font-size:12px;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-          .atlas-rec-transporte{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:12px;align-items:center;background:#eff6ff;border:1px solid #dbeafe;border-radius:12px;padding:10px 12px;margin-bottom:12px}
-          .atlas-rec-transporte strong{font-size:12px}.atlas-rec-transporte small{display:block;font-size:9px;font-weight:900;color:#64748b;text-transform:uppercase}
-          .atlas-rec-transporte b{font-size:11px}.atlas-rec-link{border:1px solid #bfdbfe;background:white;color:#1d4ed8;border-radius:9px;padding:7px 10px;font-size:10px;font-weight:900;cursor:pointer}
-          .atlas-rec-secao{border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;margin-bottom:10px}
-          .atlas-rec-secao-head{padding:9px 12px;font-size:12px;font-weight:950}
-          .atlas-rec-itens{max-height:180px;overflow-y:auto}
-          .atlas-rec-item{display:grid;grid-template-columns:30px minmax(145px,1.35fr) minmax(110px,1.15fr) 68px 42px;gap:8px;align-items:center;padding:9px 12px;border-top:1px solid #eef2f7;font-size:11px}
-          .atlas-rec-item-num{width:26px;height:26px;border-radius:9px;background:#eff6ff;color:#2563eb;display:flex;align-items:center;justify-content:center;font-weight:950}
-          .atlas-rec-item-cod,.atlas-rec-qtd{font-weight:950}.atlas-rec-item-desc{color:#334155}
-          .atlas-rec-compactos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-          .atlas-rec-dobra{border:1px solid #e2e8f0;border-radius:11px}
-          .atlas-rec-dobra-titulo{padding:9px 12px;font-size:11px;font-weight:900}
-          .atlas-rec-dobra-conteudo{padding:0 12px 10px;font-size:10px;line-height:1.55}
-          .atlas-rp-footer{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 18px;border-top:1px solid #dbe4ef;background:#f8fafc}
-          .atlas-rp-local{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;color:#475569;font-size:11px;font-weight:800}
-          .atlas-rp-local input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:#fff;color:#0f172a}
-          .atlas-rp-confirmar{background:#15803d;border:0;border-radius:10px;color:white;font-size:12px;font-weight:900;padding:12px 16px;cursor:pointer;white-space:nowrap}
-          .atlas-rp-confirmar:disabled{opacity:.55;cursor:wait}
-          .atlas-rp-aviso{padding:11px 18px;margin:0;color:#92400e;background:#fffbeb;font-size:11px;font-weight:800;border-top:1px solid #fde68a}
-          @media(max-width:800px){.atlas-rp-footer{flex-direction:column;align-items:stretch}}
-          @media(max-width:800px){.atlas-rec-top{grid-template-columns:1fr}.atlas-rec-resumo{grid-template-columns:1fr 1fr}.atlas-rec-transporte{grid-template-columns:1fr 1fr}.atlas-rec-item{grid-template-columns:30px 1fr 70px}.atlas-rec-item-desc{grid-column:2}.atlas-rec-item-un{display:none}.atlas-rec-compactos{grid-template-columns:1fr}}
+        const css=document.createElement("style");
+        css.id="atlasRecebimentoRPDetalheCss";
+        css.textContent=`
+          #modalDetalhe:has(.atlas-rp-layout){background:rgba(15,23,42,.53)}
+          #modalDetalhe.atlas-recebimento:has(.atlas-rp-layout) .modal{width:min(680px,calc(100vw - 24px))!important;max-width:680px!important;max-height:calc(100dvh - 24px);padding:0!important;border-radius:13px;overflow:hidden}
+          #modalDetalhe:has(.atlas-rp-layout) .modal-head{padding:10px 14px;background:#fff;color:#991b1b;border-bottom:1px solid #e5e7eb;font-size:13px;font-weight:750}
+          #modalDetalhe:has(.atlas-rp-layout) .fechar-modal{display:grid;place-items:center;min-width:28px;width:28px;height:28px;padding:0!important;border:1px solid #e2e8f0;border-radius:7px;background:#fff;color:#475569;font-size:13px;line-height:1;box-shadow:none}
+          #modalDetalhe:has(.atlas-rp-layout) .fechar-modal:hover{background:#fff1f2;color:#991b1b;border-color:#fecdd3}
+          #modalDetalhe:has(.atlas-rp-layout) .modal-body{padding:0!important;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+          .atlas-rp-layout{display:flex;flex-direction:column;min-height:0;color:#17233a;font-size:12px}
+          .atlas-rp-layout .atlas-rp-scroll{min-height:0;overflow:auto;padding:12px 14px;display:grid;gap:10px;overscroll-behavior:contain}
+          .atlas-rp-layout .atlas-rp-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+          .atlas-rp-layout .atlas-rp-num{font-size:20px;line-height:1.15;font-weight:850;display:flex;gap:8px;align-items:center}
+          .atlas-rp-layout .atlas-rp-etapas{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:#94a3b8;font-size:10px;font-weight:650}
+          .atlas-rp-layout .atlas-rp-etapa{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+          .atlas-rp-layout .atlas-rp-etapa:before{content:"";width:6px;height:6px;border-radius:50%;background:#cbd5e1}
+          .atlas-rp-layout .atlas-rp-etapa.ok{color:#15803d}.atlas-rp-layout .atlas-rp-etapa.ok:before{background:#15803d}
+          .atlas-rp-layout .atlas-rp-etapa.atual{color:#1d4ed8}.atlas-rp-layout .atlas-rp-etapa.atual:before{background:#2563eb}
+          .atlas-rp-layout .atlas-rp-rota{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);align-items:center;gap:9px;padding:9px 10px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc}
+          .atlas-rp-layout .atlas-rp-rota>i{text-align:center;color:#94a3b8;font-size:12px}
+          .atlas-rp-layout small{display:block;color:#64748b;font-size:10px;line-height:1.4;font-weight:550}
+          .atlas-rp-layout .atlas-rp-rota b{display:block;overflow-wrap:anywhere;font-size:12px;line-height:1.3}
+          .atlas-rp-layout .atlas-rp-meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:0 2px}
+          .atlas-rp-layout .atlas-rp-meta b,.atlas-rp-layout .atlas-rp-transporte b{font-size:11px;font-weight:650;overflow-wrap:anywhere}
+          .atlas-rp-layout .atlas-rp-transporte{display:grid;grid-template-columns:minmax(0,1fr) minmax(65px,.6fr) minmax(0,1fr);gap:8px;padding:8px 10px;border-top:1px solid #eef2f7;border-bottom:1px solid #eef2f7}
+          .atlas-rp-layout .atlas-rp-itens{border:1px solid #e2e8f0;border-radius:8px;overflow:hidden}
+          .atlas-rp-layout .atlas-rp-secao-titulo{padding:7px 10px;font-size:11px;font-weight:750;background:#f8fafc;color:#334155}
+          .atlas-rp-layout .atlas-rp-itens-lista{max-height:168px;overflow:auto}
+          .atlas-rp-layout .atlas-rp-item{display:grid;grid-template-columns:minmax(100px,.8fr) minmax(0,1.5fr) auto;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid #eef2f7;font-size:11px}
+          .atlas-rp-layout .atlas-rp-item b,.atlas-rp-layout .atlas-rp-item span{overflow-wrap:anywhere}
+          .atlas-rp-layout .atlas-rp-item .atlas-rp-qtd{white-space:nowrap;color:#475569;font-weight:650}
+          .atlas-rp-layout .atlas-rp-baixo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
+          .atlas-rp-layout .atlas-rp-historico,.atlas-rp-layout .atlas-rp-docs{border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;min-width:0}
+          .atlas-rp-layout .atlas-rp-historico summary{cursor:pointer;font-size:11px;font-weight:700;color:#334155}
+          .atlas-rp-layout .atlas-rp-historico p{margin:7px 0 0;font-size:10px;line-height:1.5;color:#475569;overflow-wrap:anywhere}
+          .atlas-rp-layout .atlas-rp-docs{display:grid;gap:5px}
+          .atlas-rp-layout .atlas-rp-docs>strong{font-size:11px;color:#334155;font-weight:700}
+          .atlas-rp-layout .atlas-rp-doc-btn{display:flex;align-items:center;gap:7px;justify-content:flex-start;text-align:left;width:100%;padding:6px 8px;min-height:28px;border:1px solid #dbe4ef;border-radius:6px;background:#fff;color:#174986;font-size:11px;font-weight:700;cursor:pointer;box-shadow:none}
+          .atlas-rp-layout .atlas-rp-doc-btn:hover{background:#f1f5f9}.atlas-rp-layout .atlas-rp-doc-btn:disabled{opacity:.55;cursor:wait}
+          .atlas-rp-layout .atlas-rp-footer{display:flex;align-items:flex-end;gap:8px;padding:10px 14px;border-top:1px solid #e2e8f0;background:#f8fafc;flex-shrink:0}
+          .atlas-rp-layout .atlas-rp-local{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;color:#475569;font-size:10px;font-weight:650}
+          .atlas-rp-layout .atlas-rp-local input{width:100%;box-sizing:border-box;padding:8px 9px;border:1px solid #cbd5e1;border-radius:7px;font:inherit;font-size:13px;min-height:35px;background:#fff;color:#0f172a}
+          .atlas-rp-layout .atlas-rp-confirmar{background:#15803d;border:0;border-radius:7px;color:#fff;font-size:11px;font-weight:750;padding:9px 12px;min-height:35px;cursor:pointer;white-space:nowrap}
+          .atlas-rp-layout .atlas-rp-confirmar:disabled{opacity:.55;cursor:wait}
+          .atlas-rp-layout .atlas-rp-aviso{padding:9px 14px;margin:0;color:#92400e;background:#fffbeb;font-size:11px;border-top:1px solid #fde68a}
+          @media(max-width:560px){
+            #modalDetalhe.atlas-recebimento:has(.atlas-rp-layout) .modal{width:100%!important;max-height:calc(100dvh - 12px)}
+            .atlas-rp-layout .atlas-rp-scroll{padding:10px;gap:8px}
+            .atlas-rp-layout .atlas-rp-rota{gap:5px;padding:7px}
+            .atlas-rp-layout .atlas-rp-meta,.atlas-rp-layout .atlas-rp-transporte{gap:6px}
+            .atlas-rp-layout .atlas-rp-item{grid-template-columns:minmax(88px,.9fr) minmax(0,1.15fr) auto;gap:5px;padding:7px}
+            .atlas-rp-layout .atlas-rp-baixo{grid-template-columns:1fr}
+            .atlas-rp-layout .atlas-rp-footer{flex-direction:column;align-items:stretch;padding:9px 10px;padding-bottom:max(9px,env(safe-area-inset-bottom))}
+            .atlas-rp-layout .atlas-rp-local input{font-size:16px}
+          }
         `;
         document.head.appendChild(css);
       }
@@ -3809,33 +3864,28 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
         : "Recebimento reservado a funcionários autorizados a movimentar patrimônios na obra de destino.";
       const comDivergencia=["RECEBIDA_DIVERGENCIA","RECEBIDO_COM_DIVERGENCIA"].includes(atlasNorm(remessa.status));
       const etapas = [
-        ["Transferido",true],["Em trânsito",aReceber || finalizado],["A receber",finalizado && !comDivergencia],["Recebido",finalizado && !comDivergencia]
+        ["Enviado",true],["Em trânsito",aReceber || finalizado],["A receber",finalizado && !comDivergencia],["Recebido",finalizado && !comDivergencia]
       ].map(([label,ok],idx)=>{
         const emDestaque=!finalizado && ((aReceber && idx===(podeReceber?2:1)) || (!aReceber && idx===0));
-        return `<div class="atlas-rec-etapa ${ok?"ok":emDestaque?"atual":""}"><i>${ok?"✓":idx+1}</i>${label}</div>`;
+        return `<span class="atlas-rp-etapa ${ok?"ok":emDestaque?"atual":""}">${label}</span>`;
       }).join("");
       modal.classList.add("atlas-recebimento");
-      titulo.textContent="🚚 Detalhes da remessa";
+      titulo.textContent="Detalhes da remessa";
       box.innerHTML=`
-        <div class="atlas-rec-scroll">
-          <div class="atlas-rec-top"><div class="atlas-rec-pedido"><div><div class="atlas-rec-pedido-num">RP-${Number(remessa.id)}</div></div><span class="badge-status ${statusClass(remessa.status)}">${e(String(remessa.status).replaceAll("_"," "))}</span></div><div class="atlas-rec-etapas">${etapas}</div></div>
-          <div class="atlas-rec-resumo">
-            <div class="atlas-rec-card"><small>Responsável</small><b>${e(remessa.enviado_por_nome)}</b></div>
-            <div class="atlas-rec-card"><small>Origem</small><b title="${e(origem)}">${e(origem)}</b></div>
-            <div class="atlas-rec-card"><small>Destino</small><b title="${e(destino)}">${e(destino)}</b></div>
-            <div class="atlas-rec-card"><small>Data de saída</small><b>${e(dataBR(remessa.enviado_em))}</b></div>
+        <div class="atlas-rp-layout">
+          <div class="atlas-rp-scroll">
+            <div class="atlas-rp-top"><div class="atlas-rp-num">RP-${Number(remessa.id)} <span class="badge-status ${statusClass(remessa.status)}">${e(String(remessa.status).replaceAll("_"," "))}</span></div><div class="atlas-rp-etapas">${etapas}</div></div>
+            <div class="atlas-rp-rota"><div><small>Origem</small><b>${e(origem)}</b></div><i class="fa-solid fa-arrow-right" aria-hidden="true"></i><div><small>Destino</small><b>${e(destino)}</b></div></div>
+            <div class="atlas-rp-meta"><div><small>Responsável pelo envio</small><b>${e(remessa.enviado_por_nome)}</b></div><div><small>Data da saída</small><b>${e(dataBR(remessa.enviado_em))}</b></div></div>
+            <div class="atlas-rp-transporte"><div><small>Motorista</small><b>${e(remessa.motorista || remessa.motorista_nome || "—")}</b></div><div><small>Placa</small><b>${e(remessa.placa || remessa.veiculo_placa || "—")}</b></div><div><small>Veículo / transportadora</small><b>${e(remessa.veiculo || remessa.transportadora || "—")}</b></div></div>
+            <div class="atlas-rp-itens"><div class="atlas-rp-secao-titulo">Patrimônios (${itens.length})</div><div class="atlas-rp-itens-lista">${itens.map(i=>`<div class="atlas-rp-item"><b>${e(i.codigo_qr)}</b><span>${e(i.nome_bem)}</span><span class="atlas-rp-qtd">1 UN</span></div>`).join("") || '<div class="cart-empty">Nenhum patrimônio encontrado.</div>'}</div></div>
+            <div class="atlas-rp-baixo">
+              <details class="atlas-rp-historico" id="atlasRecHistorico"><summary>Histórico da remessa</summary><p>Saída: ${e(dataBR(remessa.enviado_em))}<br>${e(origem)} → ${e(destino)}<br>Enviado por: ${e(remessa.enviado_por_nome)}${remessa.recebido_em?`<br>Recebimento: ${e(dataBR(remessa.recebido_em))}<br>Recebido por: ${e(remessa.recebido_por_nome)}`:""}${remessa.observacao_recebimento?`<br>Observação: ${e(remessa.observacao_recebimento)}`:""}</p></details>
+              <section class="atlas-rp-docs"><strong>Documentos</strong>${atlasRPDocumentos(remessa.id,fiscal,fiscalIndisponivel)}</section>
+            </div>
           </div>
-          <div class="atlas-rec-transporte"><strong>🚚 Transporte</strong><div><small>Motorista</small><b>${e(remessa.motorista || remessa.motorista_nome || "Não informado")}</b></div><div><small>Placa</small><b>${e(remessa.placa || remessa.veiculo_placa || "Não informada")}</b></div><div><small>Veículo / transportadora</small><b>${e(remessa.veiculo || remessa.transportadora || "Não informado")}</b></div></div>
-          <div class="atlas-rec-secao"><div class="atlas-rec-secao-head">📦 Patrimônios da transferência (${itens.length})</div><div class="atlas-rec-itens">${itens.map((i,idx)=>`<div class="atlas-rec-item"><div class="atlas-rec-item-num">${idx+1}</div><div class="atlas-rec-item-cod">${e(i.codigo_qr)}</div><div class="atlas-rec-item-desc">${e(i.nome_bem)}</div><div class="atlas-rec-qtd">Qtd. 1</div><div class="atlas-rec-item-un">UN</div></div>`).join("") || '<div class="cart-empty">Nenhum patrimônio encontrado.</div>'}</div></div>
-          <div class="atlas-rec-compactos">
-            <section class="atlas-rec-dobra" id="atlasRecHistorico"><div class="atlas-rec-dobra-titulo">📄 Histórico da remessa</div><div class="atlas-rec-dobra-conteudo">Saída: ${e(dataBR(remessa.enviado_em))}<br>${e(origem)} → ${e(destino)}<br>Responsável: ${e(remessa.enviado_por_nome)}</div></section>
-            <section class="atlas-rec-dobra"><div class="atlas-rec-dobra-titulo">🧾 Documentos relacionados</div><div class="atlas-rec-dobra-conteudo">
-              <button type="button" class="atlas-rec-link" onclick="atlasAbrirRomaneioPatrimonial(${Number(remessa.id)})">📄 Abrir romaneio</button>
-              <small>Documento de conferência da remessa. NF-e e dispensa fiscal dependem de análise do responsável autorizado.</small>
-            </div></section>
-          </div>
-        </div>
-        ${podeReceber?`<div class="atlas-rp-footer"><label class="atlas-rp-local">Localização final no destino (opcional)<input id="atlasRPLocalRecebimento" maxlength="180" placeholder="Ex.: Almoxarifado / Alojamento / Sala 2"></label><button id="atlasRPBtnReceber" class="atlas-rp-confirmar" type="button" onclick="atlasConfirmarRecebimentoRemessaPatrimonial(${Number(remessa.id)})">✓ Confirmar recebimento</button></div>`:aReceber?`<div class="atlas-rp-aviso">⚠ ${e(avisoRecebimento)}</div>`:!finalizado?`<div class="atlas-rp-aviso">⚠ Remessa em ${e(String(remessa.status).replaceAll("_"," "))}. É necessário concluir a expedição na origem antes de permitir o recebimento no destino.</div>`:""}`;
+          ${podeReceber?`<div class="atlas-rp-footer"><label class="atlas-rp-local">Localização final (opcional)<input id="atlasRPLocalRecebimento" maxlength="180" placeholder="Ex.: Almoxarifado / Sala 2"></label><button id="atlasRPBtnReceber" class="atlas-rp-confirmar" type="button" onclick="atlasConfirmarRecebimentoRemessaPatrimonial(${Number(remessa.id)})">✓ Confirmar recebimento</button></div>`:aReceber?`<div class="atlas-rp-aviso">⚠ ${e(avisoRecebimento)}</div>`:!finalizado?`<div class="atlas-rp-aviso">⚠ Remessa em ${e(String(remessa.status).replaceAll("_"," "))}. Conclua a expedição antes do recebimento.</div>`:""}
+        </div>`;
       modal.classList.add("ativo");
     }catch(erro){
       console.error("Atlas: não foi possível abrir remessa patrimonial",erro);

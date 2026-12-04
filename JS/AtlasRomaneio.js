@@ -1075,21 +1075,35 @@
     }catch(e){concluirAviso?.(false);aviso('Não foi possível concluir a análise fiscal: '+(e.message||e));}
     finally{rpFiscalBusy=false;rpFiscalBotoes(false);}
   }
+  // Mesmo download autenticado para o romaneio e os detalhes da remessa.
+  async function baixarArquivoRPFiscal(id,f,tipo){
+    id=Number(id);tipo=upper(tipo);
+    if(!Number.isSafeInteger(id)||id<1||!['NFE_EMITIDA','PDF_TESTE'].includes(f?.decisao)||!['PDF','XML'].includes(tipo)||(f.decisao==='PDF_TESTE'&&tipo!=='PDF'))throw new Error('Documento fiscal não disponível.');
+    const {data,error}=await db().rpc('atlas_rp_piloto_arquivo',{p_id:id,p_tipo:tipo});
+    if(error)throw error;
+    if(!data)throw new Error('Arquivo não localizado.');
+    const bytes=tipo==='PDF'?Uint8Array.from(atob(data),c=>c.charCodeAt(0)):data;
+    const blob=new Blob([bytes],{type:tipo==='PDF'?'application/pdf':'application/xml'});
+    const url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=url;link.download=f.decisao==='PDF_TESTE'?'RP-'+id+'-DOCUMENTO-TESTE.pdf':'RP-'+id+'-NFe-'+f.numero_nfe+(tipo==='PDF'?'-DANFE.pdf':'.xml');
+    document.body.appendChild(link);
+    try{link.click();}finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+  }
+  async function baixarDocumentoRemessa(id,tipo){
+    id=Number(id);tipo=upper(tipo);
+    if(!Number.isSafeInteger(id)||id<1||!['PDF','XML'].includes(tipo))throw new Error('Documento inválido.');
+    // Revalida o escopo do usuário e o documento no banco a cada download.
+    const {data,error}=await db().rpc('atlas_rp_piloto_ler',{p_id:id});
+    if(error)throw error;
+    if(!data||(tipo==='PDF'&&data.tem_pdf!==true)||(tipo==='XML'&&data.tem_xml!==true))throw new Error('Documento não disponível para esta remessa.');
+    await baixarArquivoRPFiscal(id,data,tipo);
+  }
   async function rpFiscalBaixar(tipo){
     const doc=documentoAtual;
     if(rpFiscalBusy||!['NFE_EMITIDA','PDF_TESTE'].includes(doc?.rpFiscal?.decisao)||!['PDF','XML'].includes(tipo)||(doc.rpFiscal.decisao==='PDF_TESTE'&&tipo!=='PDF'))return;
     rpFiscalBusy=true;rpFiscalBotoes(true);
-    try{
-      const {data,error}=await db().rpc('atlas_rp_piloto_arquivo',{p_id:doc.id,p_tipo:tipo});
-      if(error)throw error;
-      if(!data)throw new Error('Arquivo não localizado.');
-      const bytes=tipo==='PDF'?Uint8Array.from(atob(data),c=>c.charCodeAt(0)):data;
-      const blob=new Blob([bytes],{type:tipo==='PDF'?'application/pdf':'application/xml'});
-      const url=URL.createObjectURL(blob),link=document.createElement('a');
-      link.href=url;link.download=doc.rpFiscal.decisao==='PDF_TESTE'?'RP-'+doc.id+'-DOCUMENTO-TESTE.pdf':'RP-'+doc.id+'-NFe-'+doc.rpFiscal.numero_nfe+(tipo==='PDF'?'-DANFE.pdf':'.xml');
-      document.body.appendChild(link);link.click();link.remove();
-      setTimeout(()=>URL.revokeObjectURL(url),30000);
-    }catch(e){aviso('Não foi possível baixar a documentação: '+(e.message||e));}
+    try{await baixarArquivoRPFiscal(doc.id,doc.rpFiscal,tipo);}
+    catch(e){aviso('Não foi possível baixar a documentação: '+(e.message||e));}
     finally{rpFiscalBusy=false;rpFiscalBotoes(false);}
   }
   async function rpFiscalSaida(){
@@ -1697,5 +1711,5 @@
   }
 
   global.addEventListener("click",()=>document.getElementById("bdrExportMenu")?.classList.remove("ativo"));
-  global.AtlasRomaneio={__loaded:true,rpFiscalAcao,rpFiscalBaixar,rpFiscalSaida,montar,abrir,abrirRemessa,abrirDocumentoPedido,abaDocumento,regularizarFiscalPedido,mostrarDetalhesAssinaturas,atualizarAssinaturas,assinarSaida,assinarMotoristaNesteAparelho,usarAssinaturaPessoal,criarLinkMotorista,copiarLink,copiarDocumento,copiarItensNfe,limparAssinatura,fecharAssinatura,salvarAssinatura,fechar,imprimir,selecionarValor,marcarItemFiscal,marcarTodosFiscal,salvarValoresFiscais,toggleExportar,exportarExcel,exportarWord,abrirTransporte,salvarTransporte,registrarNfe,fecharModalNfe,confirmarNfe,notificarFiscal,garantirSnapshot,buscarSnapshot,carregarDoSnapshot,obterRomaneio};
+  global.AtlasRomaneio={__loaded:true,rpFiscalAcao,rpFiscalBaixar,baixarDocumentoRemessa,rpFiscalSaida,montar,abrir,abrirRemessa,abrirDocumentoPedido,abaDocumento,regularizarFiscalPedido,mostrarDetalhesAssinaturas,atualizarAssinaturas,assinarSaida,assinarMotoristaNesteAparelho,usarAssinaturaPessoal,criarLinkMotorista,copiarLink,copiarDocumento,copiarItensNfe,limparAssinatura,fecharAssinatura,salvarAssinatura,fechar,imprimir,selecionarValor,marcarItemFiscal,marcarTodosFiscal,salvarValoresFiscais,toggleExportar,exportarExcel,exportarWord,abrirTransporte,salvarTransporte,registrarNfe,fecharModalNfe,confirmarNfe,notificarFiscal,garantirSnapshot,buscarSnapshot,carregarDoSnapshot,obterRomaneio};
 })(window);
