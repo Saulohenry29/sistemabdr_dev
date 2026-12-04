@@ -967,18 +967,18 @@
     const f=doc?.rpFiscal;
     if(!f)return '';
     const estado=upper(doc.status);
-    const liberado=['DISPENSADA','NFE_EMITIDA'].includes(f.decisao);
-    const textoDecisao=f.decisao==='DISPENSADA'?'NF-e dispensada':f.decisao==='NFE_EMITIDA'?'NF-e vinculada':f.decisao==='EXIGE_NFE'?'Aguardando NF-e':'Análise Fiscal';
+    const liberado=['DISPENSADA','NFE_EMITIDA','PDF_TESTE'].includes(f.decisao);
+    const textoDecisao=f.decisao==='DISPENSADA'?'NF-e dispensada':f.decisao==='NFE_EMITIDA'?'NF-e vinculada':f.decisao==='PDF_TESTE'?'PDF de teste anexado':f.decisao==='EXIGE_NFE'?'Aguardando NF-e':'Análise Fiscal';
     let html='<section class="atlas-rp-fiscal atlas-doc-only-screen"><div class="atlas-rp-fiscal-head"><div><h3>Documentação fiscal</h3><small>Romaneio '+esc(referenciaRomaneio(doc))+' · '+esc(textoDecisao)+'</small></div><strong class="atlas-rp-fiscal-status" data-etapa="'+esc(estado)+'">'+esc(({"ESTOQUE":"ESTOQUE","EM_USO":"EM USO","ANALISE_FISCAL":"ANÁLISE FISCAL","AGUARDANDO_NFE":"AGUARDANDO NF-E","AGUARDANDO_EXPEDICAO":"LIBERADO","EM_TRANSITO":"EM TRÂNSITO","MANUTENCAO":"MANUTENÇÃO","BAIXADO":"BAIXADO","RESERVADO":"RESERVADO"})[estado]||formatoStatus(estado).toUpperCase())+'</strong></div>';
     if(f.pode_decidir){
       html+='<div class="atlas-rp-fiscal-opcoes">'
         +'<button type="button" class="atlas-rp-fiscal-card" onclick="AtlasRomaneio.rpFiscalAcao(\'DISPENSAR\')"><span aria-hidden="true">✓</span><b>Não necessita de NF-e</b><small>Registra a decisão e libera imediatamente o romaneio.</small></button>'
         +'<button type="button" class="atlas-rp-fiscal-card '+(f.decisao==='EXIGE_NFE'?'ativo':'')+'" onclick="AtlasRomaneio.rpFiscalAcao(\'EXIGIR\')" '+(f.decisao==='EXIGE_NFE'?'disabled':'')+'><span aria-hidden="true">▤</span><b>Necessita de NF-e</b><small>Status: Aguardando NF-e. Emite a nota e importa o XML pelo romaneio.</small></button></div>';
       if(f.decisao==='EXIGE_NFE'){
-        html+='<div class="atlas-rp-fiscal-arquivos"><p>Emita a NF-e no sistema fiscal da empresa. Vincule o XML autorizado e o DANFE PDF correspondente.</p>'
-          +'<label><b>Importar XML da NF-e</b><small>Até 1 MB</small><input id="atlasRPXml" type="file" accept=".xml,application/xml,text/xml"></label>'
+        html+='<div class="atlas-rp-fiscal-arquivos"><p>'+(f.permite_pdf_teste?'Obras de teste: selecione somente um PDF para simular a liberação, ou XML autorizado e DANFE correspondente para o fluxo normal.':'Emita a NF-e no sistema fiscal da empresa. Vincule o XML autorizado e o DANFE PDF correspondente.')+'</p>'
+          +'<label><b>Importar XML da NF-e</b><small>Até 1 MB'+(f.permite_pdf_teste?' · opcional no teste':'')+'</small><input id="atlasRPXml" type="file" accept=".xml,application/xml,text/xml"></label>'
           +'<label><b>Importar DANFE (PDF)</b><small>Até 2 MB · documento para o motorista</small><input id="atlasRPPdf" type="file" accept=".pdf,application/pdf"></label>'
-          +'<button type="button" class="atlas-doc-button main" onclick="AtlasRomaneio.rpFiscalAcao(\'VINCULAR\')">Vincular NF-e e liberar romaneio</button></div>';
+          +'<button type="button" class="atlas-doc-button main" onclick="AtlasRomaneio.rpFiscalAcao(\'VINCULAR\')">'+(f.permite_pdf_teste?'Anexar documentação e liberar':'Vincular NF-e e liberar romaneio')+'</button></div>';
       }
     }else if(!liberado){
       html+='<p class="atlas-rp-fiscal-pendente">A transferência está reservada. Aguarde a decisão do fiscal da empresa de origem; a saída ainda não está autorizada.</p>';
@@ -989,6 +989,9 @@
         html+='<div class="atlas-rp-fiscal-arquivos"><p>NF-e '+esc(f.numero_nfe)+' · Série '+esc(f.serie_nfe)+'<br>Chave: '+esc(f.chave_nfe)+'</p>'
           +'<div class="atlas-rp-fiscal-downloads"><button type="button" class="atlas-doc-button main" onclick="AtlasRomaneio.rpFiscalBaixar(\'PDF\')">↓ Baixar DANFE (PDF)</button><button type="button" class="atlas-doc-button" onclick="AtlasRomaneio.rpFiscalBaixar(\'XML\')">↓ Baixar XML</button></div></div>';
       }
+      if(f.decisao==='PDF_TESTE'){
+        html+='<div class="atlas-rp-fiscal-arquivos"><p><b>Documento de teste, sem validade fiscal.</b> NF-e não conferida; XML não anexado.</p><div class="atlas-rp-fiscal-downloads"><button type="button" class="atlas-doc-button main" onclick="AtlasRomaneio.rpFiscalBaixar(\'PDF\')">↓ Baixar PDF de teste</button></div></div>';
+      }
       if(f.pode_saida){
         html+='<div class="atlas-rp-fiscal-saida"><small>Fiscal liberou o transporte. Imprima os documentos e confirme quando o veículo sair.</small><div class="atlas-rp-fiscal-downloads"><button type="button" class="atlas-doc-button" onclick="AtlasRomaneio.imprimir()">Imprimir romaneio</button><button type="button" class="atlas-doc-button main" onclick="AtlasRomaneio.rpFiscalSaida()">Confirmar saída</button></div></div>';
       }
@@ -998,8 +1001,9 @@
   function rpFiscalResumoImpresso(doc){
     const f=doc?.rpFiscal;
     if(!f)return '';
-    const aprovado=['DISPENSADA','NFE_EMITIDA'].includes(f.decisao);
+    const aprovado=['DISPENSADA','NFE_EMITIDA','PDF_TESTE'].includes(f.decisao);
     if(!aprovado)return '<section class="atlas-rp-fiscal-print atlas-rp-fiscal-pendente"><b>NÃO LIBERADO PARA TRANSPORTE</b><p>'+esc(formatoStatus(doc.status))+' · Documentação fiscal pendente.</p></section>';
+    if(f.decisao==='PDF_TESTE')return '<section class="atlas-rp-fiscal-print"><b>OPERAÇÃO DE TESTE — SEM VALIDADE FISCAL</b><p>PDF anexado sem validação de NF-e. Liberação de teste por '+esc(f.fiscal_nome||'—')+' · '+esc(dataHoraBR(f.decidido_em))+'</p></section>';
     return '<section class="atlas-rp-fiscal-print"><b>Liberação fiscal · '+(f.decisao==='DISPENSADA'?'NF-e dispensada':'NF-e vinculada')+'</b><p>Aprovação autenticada: '+esc(f.fiscal_nome||'—')+' · '+esc(dataHoraBR(f.decidido_em))+'</p>'
       +(f.decisao==='NFE_EMITIDA'?'<p>NF-e '+esc(f.numero_nfe)+' · Série '+esc(f.serie_nfe)+' · Chave '+esc(f.chave_nfe)+'</p>':'')+'</section>';
   }
@@ -1053,22 +1057,27 @@
       let xml=null,pdf=null;
       if(acao==='VINCULAR'){
         const ax=document.getElementById('atlasRPXml')?.files?.[0],ap=document.getElementById('atlasRPPdf')?.files?.[0];
-        if(!ax||!ap)throw new Error('Selecione o XML e o DANFE PDF.');
-        if(ax.size>1000000||ap.size>2000000)throw new Error('Limites: XML 1 MB e PDF 2 MB.');
-        xml=await ax.text();pdf=await rpPdfBase64(ap);
+        if(!ap||(!ax&&!doc.rpFiscal.permite_pdf_teste))throw new Error(doc.rpFiscal.permite_pdf_teste?'Selecione um PDF para o teste.':'Selecione o XML e o DANFE PDF.');
+        if((ax&&ax.size>1000000)||ap.size>2000000)throw new Error('Limites: XML 1 MB e PDF 2 MB.');
+        if(!ax){
+          const ok=await confirmarRomaneio('Anexar PDF de teste','Este PDF não será validado como NF-e. A liberação é exclusiva das obras de teste, sem validade fiscal. Deseja continuar?','Liberar teste');
+          if(!ok||documentoAtual!==doc)return;
+          acao='PDF_TESTE';
+        }else xml=await ax.text();
+        pdf=await rpPdfBase64(ap);
         if(!pdf)throw new Error('PDF vazio ou inválido.');
       }
       if(acao!=='EXIGIR')concluirAviso=rpConfirmacaoLocal(doc,'ROMANEIO_RP_LIBERADO');
       const {error}=await db().rpc('atlas_rp_piloto_decidir',{p_id:doc.id,p_acao:acao,p_xml:xml,p_pdf:pdf});
       if(error)throw error;
       concluirAviso?.(true);
-      await rpFiscalAtualizar(doc,acao==='EXIGIR'?'NF-e necessária. Importe a documentação.':'Romaneio liberado. Solicitante notificado.');
+      await rpFiscalAtualizar(doc,acao==='EXIGIR'?'NF-e necessária. Importe a documentação.':acao==='PDF_TESTE'?'PDF de teste anexado. Romaneio liberado para teste.':'Romaneio liberado. Solicitante notificado.');
     }catch(e){concluirAviso?.(false);aviso('Não foi possível concluir a análise fiscal: '+(e.message||e));}
     finally{rpFiscalBusy=false;rpFiscalBotoes(false);}
   }
   async function rpFiscalBaixar(tipo){
     const doc=documentoAtual;
-    if(rpFiscalBusy||doc?.rpFiscal?.decisao!=='NFE_EMITIDA'||!['PDF','XML'].includes(tipo))return;
+    if(rpFiscalBusy||!['NFE_EMITIDA','PDF_TESTE'].includes(doc?.rpFiscal?.decisao)||!['PDF','XML'].includes(tipo)||(doc.rpFiscal.decisao==='PDF_TESTE'&&tipo!=='PDF'))return;
     rpFiscalBusy=true;rpFiscalBotoes(true);
     try{
       const {data,error}=await db().rpc('atlas_rp_piloto_arquivo',{p_id:doc.id,p_tipo:tipo});
@@ -1077,7 +1086,7 @@
       const bytes=tipo==='PDF'?Uint8Array.from(atob(data),c=>c.charCodeAt(0)):data;
       const blob=new Blob([bytes],{type:tipo==='PDF'?'application/pdf':'application/xml'});
       const url=URL.createObjectURL(blob),link=document.createElement('a');
-      link.href=url;link.download='RP-'+doc.id+'-NFe-'+doc.rpFiscal.numero_nfe+(tipo==='PDF'?'-DANFE.pdf':'.xml');
+      link.href=url;link.download=doc.rpFiscal.decisao==='PDF_TESTE'?'RP-'+doc.id+'-DOCUMENTO-TESTE.pdf':'RP-'+doc.id+'-NFe-'+doc.rpFiscal.numero_nfe+(tipo==='PDF'?'-DANFE.pdf':'.xml');
       document.body.appendChild(link);link.click();link.remove();
       setTimeout(()=>URL.revokeObjectURL(url),30000);
     }catch(e){aviso('Não foi possível baixar a documentação: '+(e.message||e));}
