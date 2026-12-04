@@ -389,9 +389,9 @@
       .atlas-doc-status-note button{background:#fff;border:1px solid #fed7aa;color:#9a3412;font-weight:900;white-space:nowrap}
       @media(max-width:700px){.atlas-doc-status-note{flex-wrap:wrap}.atlas-doc-status-note button{width:100%}}
       /* Documento patrimonial A4 + painel de assinaturas, integrado à Expedição. */
-      .atlas-doc-backdrop{background:#f2f6fb;z-index:2147483000;padding:0!important;color:#102b50}
-      .atlas-doc-shell{font-family:Arial,Helvetica,sans-serif;max-width:1480px;min-height:100vh;margin:auto;background:#f8fbff;box-shadow:0 15px 70px #102b5016}
-      .atlas-doc-toolbar{padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border-bottom:1px solid #d9e4f0}
+      .atlas-doc-backdrop{background:#f2f6fb;z-index:2147483000;padding:14px 0 0!important;color:#102b50}
+      .atlas-doc-shell{font-family:Arial,Helvetica,sans-serif;max-width:1480px;min-height:calc(100vh - 14px);margin:auto;background:#f8fbff;box-shadow:0 15px 70px #102b5016;border-radius:12px 12px 0 0}
+      .atlas-doc-toolbar{padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border-bottom:1px solid #d9e4f0;border-radius:12px 12px 0 0}
       .atlas-doc-toolbar h1{font-size:18px;line-height:1.2;margin:0 0 3px;color:#a4161a;font-weight:750}.atlas-doc-toolbar small{display:block;font-size:11px;color:#60758f}
       .atlas-doc-toolbar-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.atlas-doc-button{border:1px solid #cfdeef;background:#fff;color:#123d70;padding:10px 15px;border-radius:9px;font-size:13px;font-weight:800;cursor:pointer}.atlas-doc-button:hover{background:#ebf4ff}.atlas-doc-button:disabled{opacity:.45;cursor:not-allowed}.atlas-doc-button.main{color:#fff;background:#104c91;border-color:#104c91}.atlas-doc-close{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-height:0;padding:0;border:1px solid #d8dee6;background:#fff;color:#24344e;border-radius:8px;font-size:15px;line-height:1;cursor:pointer;box-sizing:border-box}
       .atlas-doc-subtabs{display:flex;gap:10px;padding:15px 32px 0}.atlas-doc-subtabs button{border:1px solid #cbdff2;background:#eaf2fc;color:#284d7a;padding:11px 22px;font-weight:800;border-radius:10px 10px 0 0;cursor:pointer}.atlas-doc-subtabs button.active{background:#fff;border-bottom-color:#fff;color:#003f81}
@@ -436,7 +436,7 @@
       .atlas-doc-fiscal-inline{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 14px;background:#f8fbff;border:1px solid #d1e1f2;border-radius:9px;margin:2px 0 10px;font-size:12px}
       .atlas-doc-fiscal-inline-text{display:flex;flex-direction:column;gap:4px;flex:1;min-width:210px}.atlas-doc-fiscal-inline-text>b{font-size:14px;color:#17487c}.atlas-doc-fiscal-inline-text small{font-size:11px;color:#637790}.atlas-doc-fiscal-inline-status{font-weight:800;color:#168153}.atlas-doc-fiscal-inline-status.pendente{color:#a05d09}
       .atlas-doc-fiscal-inline-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.atlas-doc-fiscal-inline-actions label,.atlas-doc-fiscal-check{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-weight:800;cursor:pointer}
-      .atlas-doc-fiscal-inline-actions input,.atlas-doc-fiscal-check input{width:16px;height:16px;accent-color:#b91c1c;cursor:pointer}.atlas-doc-fiscal-erro{background:#fff6f5;border-color:#f6c6c3;color:#8c2e28}
+      .atlas-doc-fiscal-inline-actions input,.atlas-doc-fiscal-check input{width:16px;height:16px;accent-color:#b91c1c;cursor:pointer}.atlas-doc-fiscal-erro{background:#fff6f5;border-color:#f6c6c3;color:#8c2e28}.atlas-doc-fiscal-encerrado{justify-content:flex-start;align-items:center;gap:8px;padding:8px 11px;background:#f4f6f8;border-color:#dbe1e8;color:#475569;font-size:11px;line-height:1.35}.atlas-doc-fiscal-encerrado i{color:#64748b;font-size:12px;flex:none}.atlas-doc-fiscal-encerrado b{font-weight:750;color:#24344e}.atlas-doc-fiscal-encerrado .atlas-doc-fiscal-historico{color:#9a5b08}
       @media(max-width:760px){.atlas-doc-fiscal-inline-actions{width:100%;justify-content:flex-end}}
       /* Ações compactas seguindo a hierarquia visual de Relatórios. */
       .atlas-doc-menu{position:relative;display:inline-block;text-align:left;min-width:0}
@@ -491,6 +491,10 @@
       <td class="num"><b>${dinheiro(l.total)}</b></td></tr>`).join('')}</tbody></table>`;
   }
 
+  function pedidoValoresEncerrados(p,snapshot){
+    return Boolean(snapshot?.fechado_em||texto(p?.numero_nfe)||texto(p?.chave_nfe)||texto(snapshot?.numero_nfe)||texto(snapshot?.chave_nfe)||upper(p?.status_fiscal)==='NFE_EMITIDA'||
+      ['RECEBIDA','RECEBIDO','RECEBIDA_COM_DIVERGENCIA','RECEBIDO_COM_DIVERGENCIA','RECEBIDA_DIVERGENCIA','RECEBIDO_DIVERGENCIA','CANCELADA','CANCELADO','RECUSADA','RECUSADO','NEGADO','ENTREGUE','FINALIZADA','FINALIZADO','ENCERRADA','ENCERRADO'].includes(upper(p?.status)));
+  }
   async function abrir(pedidoId){
     estilos();
     const antigo=document.getElementById("bdrRomaneioFiscal"); if(antigo) antigo.remove();
@@ -503,6 +507,7 @@
         throw new Error('O romaneio pertence a obras fora do seu escopo de consulta.');
       }
       const r=await obterRomaneio(pedidoId);
+      r.fiscalBloqueio=pedidoValoresEncerrados(pAcesso,r.snapshot)?'Documento encerrado. Valores somente para consulta.':'';
       const partesEndereco=await consultarPartesRomaneio('PED',pedidoId);
       const enderecos=await enderecosDocumento(pAcesso.obra_origem_id,pAcesso.obra_destino_id||pAcesso.obra_id,partesEndereco);
       // A versão fiscal nova usa decisões por ITEM; a escolha global 70/100
@@ -514,7 +519,7 @@
         });
         if(erroFiscal)throw erroFiscal;
         if(Array.isArray(decisoes?.itens)){
-          r.fiscalNovo=true;r.fiscalConferido=decisoes.conferido===true;
+          r.fiscalNovo=true;r.fiscalConferido=decisoes.conferido===true;r.fiscalBloqueio=texto(decisoes.motivo_bloqueio)||r.fiscalBloqueio;
           r.fiscalAutor=decisoes.fiscal_nome||'';
           const m=new Map(decisoes.itens.map(i=>[Number(i.id),i]));
           r.linhas.forEach(l=>{
@@ -538,7 +543,7 @@
         <div class="bdr-rom-partes"><div class="bdr-rom-card"><h3>↗ ORIGEM (SAÍDA)</h3><p><b>Empresa:</b> ${esc(r.empresaOrigem?.nome)||"—"}</p><p><b>Obra / Local:</b> ${esc(fmtObra(r.origem))}</p><p><b>CNPJ:</b> ${esc(r.empresaOrigem?.cnpj)||"—"}</p><p><b>Endereço:</b> ${esc(enderecoObraCompleto(enderecos.origem))}</p></div><div class="bdr-rom-card"><h3>📍 DESTINO</h3><p><b>Empresa:</b> ${esc(r.empresaDestino?.nome)||"—"}</p><p><b>Obra / Local:</b> ${esc(fmtObra(r.destino))}</p><p><b>CNPJ:</b> ${esc(r.empresaDestino?.cnpj)||"—"}</p><p><b>Endereço:</b> ${esc(enderecoObraCompleto(enderecos.destino))}</p></div></div>
         <div class="bdr-rom-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="bdr-rom-kpi">TRANSPORTADORA<b>${esc(p.transportadora)||"PENDENTE"}</b></div><div class="bdr-rom-kpi">NF-e SAÍDA<b>${esc(p.numero_nfe)||"PENDENTE"}</b></div><div class="bdr-rom-kpi">MOVIMENTAÇÃO<b>${mesmoMunicipioOperacional(enderecos.origem,enderecos.destino)===true?"MESMO MUNICÍPIO":mesmoMunicipioOperacional(enderecos.origem,enderecos.destino)===false?"INTERMUNICIPAL":"A CONFERIR"}</b></div><div class="bdr-rom-kpi">SOLICITANTE DO PEDIDO<b>${esc(p.solicitante||p.usuario_criacao)||"—"}</b></div></div>
         <div class="bdr-rom-table-wrap">${tabelaVertical(r)}</div>
-        ${r.fiscalNovo?`<div class="bdr-rom-valor"><strong>Valorização fiscal por item:</strong><span>${r.fiscalConferido?`✓ Conferida por ${esc(r.fiscalAutor||'Fiscal')} · Total ${dinheiro(r.total)}`:'Aguardando seleção do Fiscal (sem desconto até conferência)'}</span><button class="bdr-rom-btn primary" onclick="AtlasRomaneio.abrirDocumentoPedido(${Number(p.id)})">Conferir itens / descontos</button></div>`:`<div class="bdr-rom-valor"><strong>Valor para emissão da NF-e (legado):</strong><label class="bdr-rom-opcao"><input type="radio" name="bdrValorFiscal" value="70" ${r.percentual===70?"checked":""} onchange="AtlasRomaneio.selecionarValor(70)"> Romaneio 70% (${dinheiro(r.linhas.reduce((s,l)=>s+l.qtd*l.valor_romaneio,0))})</label><label class="bdr-rom-opcao"><input type="radio" name="bdrValorFiscal" value="100" ${r.percentual===100?"checked":""} onchange="AtlasRomaneio.selecionarValor(100)"> BDR 100% (${dinheiro(r.linhas.reduce((s,l)=>s+l.qtd*l.valor_bdr,0))})</label></div>`}
+        ${r.fiscalBloqueio?`<div class="bdr-rom-valor"><strong>Valores bloqueados</strong><span>${esc(r.fiscalBloqueio)}</span></div>`:r.fiscalNovo?`<div class="bdr-rom-valor"><strong>Valorização fiscal por item:</strong><span>${r.fiscalConferido?`✓ Conferida por ${esc(r.fiscalAutor||'Fiscal')} · Total ${dinheiro(r.total)}`:'Aguardando seleção do Fiscal (sem desconto até conferência)'}</span><button class="bdr-rom-btn primary" onclick="AtlasRomaneio.abrirDocumentoPedido(${Number(p.id)})">Conferir itens / descontos</button></div>`:`<div class="bdr-rom-valor"><strong>Valor para emissão da NF-e (legado):</strong><label class="bdr-rom-opcao"><input type="radio" name="bdrValorFiscal" value="70" ${r.percentual===70?"checked":""} onchange="AtlasRomaneio.selecionarValor(70)"> Romaneio 70% (${dinheiro(r.linhas.reduce((s,l)=>s+l.qtd*l.valor_romaneio,0))})</label><label class="bdr-rom-opcao"><input type="radio" name="bdrValorFiscal" value="100" ${r.percentual===100?"checked":""} onchange="AtlasRomaneio.selecionarValor(100)"> BDR 100% (${dinheiro(r.linhas.reduce((s,l)=>s+l.qtd*l.valor_bdr,0))})</label></div>`}
         <div class="bdr-rom-total">TOTAL GERAL DO ROMANEIO: ${dinheiro(r.total)}</div>
         ${pendencias.length?`<div class="bdr-rom-alert"><b>⚠ Pendências para conferência fiscal:</b> ${pendencias.map(esc).join(" • ")}</div>`:""}
         <div class="bdr-rom-actions"><button class="bdr-rom-btn primary" onclick="AtlasRomaneio.abrirDocumentoPedido(${Number(p.id)})">▤ Documento de transporte</button><button class="bdr-rom-btn gray" onclick="AtlasRomaneio.abrirTransporte()">🚚 Dados do transporte</button><button class="bdr-rom-btn gray" onclick="AtlasRomaneio.imprimir()">🖨 Imprimir</button><div class="bdr-export"><button class="bdr-rom-btn primary" onclick="AtlasRomaneio.toggleExportar(event)">⇩ Exportar ▾</button><div class="bdr-export-menu" id="bdrExportMenu"><button onclick="AtlasRomaneio.exportarExcel()">Exportar para Excel</button><button onclick="AtlasRomaneio.exportarWord()">Exportar para Word</button></div></div>${p.exige_nfe===true && upper(p.status_fiscal)!=="NFE_EMITIDA" && (!r.fiscalNovo||r.fiscalConferido)?`<button class="bdr-rom-btn ok" onclick="AtlasRomaneio.registrarNfe(${Number(p.id)})">✓ Registrar NF-e</button>`:""}<button class="bdr-rom-btn gray" onclick="AtlasRomaneio.fechar()">← Voltar</button></div>
@@ -831,6 +836,9 @@
         ? `<div class="atlas-doc-fiscal-inline atlas-doc-only-screen atlas-doc-fiscal-erro">⚠ ${esc(fiscalErro||'Controle fiscal indisponível.')}</div>` : '';
     }
     const editar=fiscalAtual.pode_editar===true;
+    if(fiscalAtual.motivo_bloqueio){
+      return `<div class="atlas-doc-fiscal-inline atlas-doc-fiscal-encerrado atlas-doc-only-screen" role="status"><i class="fa-solid fa-lock" aria-hidden="true"></i><div><b>Valores bloqueados</b> · ${esc(fiscalAtual.motivo_bloqueio)}${fiscalAtual.conferido?'':' <span class="atlas-doc-fiscal-historico">Sem conferência fiscal histórica completa; valores de referência.</span>'}</div></div>`;
+    }
     const todos=fiscalAtual.itens.length>0 && fiscalAtual.itens.every(i=>fiscalSelecao.get(Number(i.id))===true);
     const alterado=fiscalMudou();
     const situacao=alterado?'● Alterações não salvas':fiscalAtual.conferido?'✓ Conferência fiscal salva':'◷ Aguardando conferência fiscal';
@@ -866,7 +874,7 @@
     atualizarTabelaFiscal();
   }
   async function salvarValoresFiscais(){
-    if(!documentoAtual||!fiscalAtual?.pode_editar)return aviso('Somente o Fiscal autorizado pode registrar os descontos.');
+    if(!documentoAtual||!fiscalAtual?.pode_editar)return aviso(fiscalAtual?.motivo_bloqueio||'Somente o Fiscal autorizado pode registrar os descontos.');
     const doc=documentoAtual;
     const itens=fiscalAtual.itens.map(i=>({id:Number(i.id),desconto:fiscalSelecao.get(Number(i.id))===true}));
     const botao=document.querySelector('#atlasRomFiscalControle .atlas-doc-fiscal-salvar');
@@ -881,7 +889,15 @@
       if(fiscalErro)throw new Error(fiscalErro);
       atualizarTabelaFiscal();
       avisoSucesso('Valores fiscais do Romaneio salvos com sucesso!');
-    }catch(e){aviso('Falha ao salvar valores fiscais: '+(e?.message||e));}
+    }catch(e){
+      if(docFiscalCorreto(doc)){
+        const anterior=fiscalSelecao,base=JSON.stringify(fiscalAtual?.itens||[]);
+        await carregarFiscal(doc);
+        if(fiscalAtual?.pode_editar&&JSON.stringify(fiscalAtual.itens)===base)fiscalSelecao=anterior;
+        atualizarTabelaFiscal();
+      }
+      aviso('Falha ao salvar valores fiscais: '+(e?.message||e));
+    }
     finally{if(botao?.isConnected){botao.disabled=false;botao.textContent='Salvar valores fiscais';}}
   }
   function docTabela(doc){
@@ -904,7 +920,7 @@
         <td class="atlas-doc-fiscal-col">${mostraControle?`<label class="atlas-doc-fiscal-check atlas-doc-only-screen"><input type="checkbox" ${v.aplicar?'checked':''} onchange="AtlasRomaneio.marcarItemFiscal(${id},this.checked)" aria-label="Aplicar desconto de 30% ao item ${esc(l.codigo)}"> ${desconto}</label><span class="atlas-doc-print-only">${desconto}</span>`:desconto}</td>
         <td class="atlas-doc-price"><b>${dinheiro(v.total)}</b>${v.qtd!==1?`<small>${dinheiro(v.unitario)} / un.</small>`:""}</td></tr>`;
     }).join('');
-    const situacao=fiscal ? (alterado?'Prévia, não salva':fiscal.conferido?'Conferido pelo Fiscal':'Aguardando conferência fiscal'):'Sem conferência fiscal';
+    const situacao=fiscal ? (fiscal.motivo_bloqueio?(fiscal.conferido?'Valores fiscais encerrados · conferência preservada':'Documento encerrado · sem conferência histórica completa; valores de referência'):alterado?'Prévia, não salva':fiscal.conferido?'Conferido pelo Fiscal':'Aguardando conferência fiscal'):'Sem conferência fiscal';
     const auditoria=fiscal?.conferido && fiscal.fiscal_nome
       ? `<div class="atlas-doc-fiscal-auditoria">Conferência: ${esc(fiscal.fiscal_nome)} · ${dataHoraBR(fiscal.decidido_em)}. Assinaturas confirmam a transferência dos bens; a valorização é registrada pelo Fiscal.</div>` : '';
     return `<div id="atlasDocTabelaValores">${controleFiscalNaTabela(doc)}
@@ -1189,8 +1205,12 @@
       // Não reutilizar status e itens antigos na tela ou no documento impresso.
       const novo=anterior.tipo==='RP'?await carregarDocumentoRP(anterior.id):await carregarDocumentoPED(anterior.id);
       if(documentoAtual!==anterior)return false;
+      const anteriorSelecao=fiscalMudou()?new Map(fiscalSelecao):null;
+      const baseAnterior=JSON.stringify(fiscalAtual?.itens||[]);
       documentoAtual=novo;
       await obterAssinaturas(novo);
+      await carregarFiscal(novo);
+      if(anteriorSelecao&&fiscalAtual?.pode_editar&&JSON.stringify(fiscalAtual.itens)===baseAnterior)fiscalSelecao=anteriorSelecao;
       renderAssinaturas();
       await desenharQRCode(novo);
       return true;
@@ -1504,6 +1524,9 @@
   }
   async function selecionarValor(percentual){
     const r=global.__bdrRomaneioAtual; if(!r) return;
+    if(r.fiscalBloqueio)return aviso(r.fiscalBloqueio);
+    const atual=await pedido(r.pedido.id);
+    if(pedidoValoresEncerrados(atual,r.snapshot))return aviso('Documento encerrado. Valores somente para consulta.');
     if(r.fiscalNovo)return aviso('Para definir descontos por item, abra o documento de transporte e use a conferência fiscal.');
     percentual=Number(percentual)===100?100:70;
     const total=r.linhas.reduce((s,l)=>s+l.qtd*(percentual===100?l.valor_bdr:l.valor_romaneio),0);
