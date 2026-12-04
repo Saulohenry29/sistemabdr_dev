@@ -1978,7 +1978,7 @@ function atlasFecharAutocomplete(tipo){
   atlasAutocompleteEstado[tipo].indice = -1;
 }
 
-function atlasSelecionarAutocomplete(tipo, valorSelecionado){
+function atlasSelecionarAutocomplete(tipo, valorSelecionado, avancar = true){
   const campo = document.getElementById(tipo);
   if(!campo) return;
   campo.value = atlasTextoMaiusculo(valorSelecionado);
@@ -1988,8 +1988,10 @@ function atlasSelecionarAutocomplete(tipo, valorSelecionado){
     const modelo = document.getElementById("modelo");
     if(modelo){
       modelo.value = "";
-      modelo.focus();
-      atlasAtualizarAutocomplete("modelo");
+      if(avancar){
+        modelo.focus();
+        atlasAtualizarAutocomplete("modelo");
+      }
     }
   }
 }
@@ -2023,7 +2025,7 @@ function atlasAtualizarAutocomplete(tipo){
   }
 
   lista.innerHTML = opcoes.map((opcao,indice) => `
-    <button type="button" class="atlas-autocomplete-opcao" role="option" data-indice="${indice}"
+    <button type="button" class="atlas-autocomplete-opcao" role="option" tabindex="-1" data-indice="${indice}"
       data-valor="${atlasEscaparHTML(opcao)}">${atlasEscaparHTML(opcao)}</button>
   `).join("");
 
@@ -2037,6 +2039,16 @@ function atlasAtualizarAutocomplete(tipo){
 
 function atlasTeclaAutocomplete(evento,tipo){
   const lista = document.getElementById(`atlasAutocomplete${tipo === "marca" ? "Marca" : "Modelo"}`);
+  // Tab navega uma única vez, pelo navegador. Só confirma opção destacada
+  // explicitamente; texto livre e Shift+Tab permanecem intactos.
+  if(evento.key === "Tab"){
+    const estado = atlasAutocompleteEstado[tipo];
+    const selecionado = !evento.shiftKey && atlasMenuSugestoes.aberto(lista) && estado.indice >= 0
+      ? estado.itens[estado.indice] : null;
+    if(selecionado) atlasSelecionarAutocomplete(tipo, selecionado, false);
+    else atlasFecharAutocomplete(tipo);
+    return;
+  }
   if(!atlasMenuSugestoes.aberto(lista)){
     if(evento.key !== "ArrowDown") return;
     atlasAtualizarAutocomplete(tipo);
@@ -2051,10 +2063,10 @@ function atlasTeclaAutocomplete(evento,tipo){
   }else if(evento.key === "ArrowUp" && itens.length){
     evento.preventDefault();
     estado.indice = Math.max(estado.indice - 1, 0);
-  }else if((evento.key === "Enter" || evento.key === "Tab") && lista?.classList.contains("ativo")){
+  }else if(evento.key === "Enter" && lista?.classList.contains("ativo")){
+    evento.preventDefault();
     const selecionado = itens[estado.indice >= 0 ? estado.indice : 0];
     if(selecionado){
-      if(evento.key === "Enter") evento.preventDefault();
       atlasSelecionarAutocomplete(tipo, selecionado);
     }else{
       atlasFecharAutocomplete(tipo);
