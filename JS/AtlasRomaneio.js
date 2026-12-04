@@ -353,24 +353,24 @@
       .atlas-doc-pict{width:24px;height:24px;flex:none;color:var(--doc-red);display:inline-block;vertical-align:middle}
       .atlas-doc-partes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.78fr);gap:0;border-top:1px solid var(--doc-line);border-bottom:1px solid var(--doc-line);margin:0 0 12px;padding:12px 0;break-inside:avoid}
       .atlas-doc-partes section{min-width:0;padding:0 11px}.atlas-doc-partes section+section{border-left:1px solid var(--doc-line)}.atlas-doc-partes h3{display:flex;align-items:center;gap:6px;color:#475569;font-size:11px;font-weight:600;margin:0 0 5px;padding:0;background:transparent}.atlas-doc-partes .atlas-doc-pict{width:19px;height:19px}
-      .atlas-doc-partes .atlas-doc-obra{display:block;color:var(--doc-ink);font-size:13px;font-weight:900;line-height:1.24;overflow-wrap:anywhere;margin:0 0 5px}.atlas-doc-partes p{font-size:10px;margin:2px 0;line-height:1.35;overflow-wrap:anywhere}.atlas-doc-partes .atlas-doc-responsavel b{display:block;font-size:13px;overflow-wrap:anywhere}
+      .atlas-doc-partes .atlas-doc-obra{display:block;color:var(--doc-ink);font-size:13px;font-weight:900;line-height:1.24;overflow-wrap:anywhere;margin:0 0 5px}.atlas-doc-partes p{font-size:10px;margin:2px 0;line-height:1.35;overflow-wrap:anywhere}.atlas-doc-partes .atlas-doc-responsavel b{display:block;font-size:12px;font-weight:800;overflow-wrap:anywhere}.atlas-doc-responsavel .atlas-doc-email{display:block;font-size:10px;font-weight:400;margin-top:3px;color:#475569;overflow-wrap:anywhere}
       .atlas-doc-transport{display:grid;grid-template-columns:1.25fr .8fr 1.15fr 1.25fr;gap:0;background:var(--doc-gray);border-radius:7px;margin:0 0 14px;padding:8px 0;break-inside:avoid}.atlas-doc-transport>div{min-width:0;padding:0 10px}.atlas-doc-transport>div+div{border-left:1px solid var(--doc-line)}.atlas-doc-transport b{display:block;font-size:11px;overflow-wrap:anywhere}
       .atlas-doc-table-wrap{overflow:auto}.atlas-doc-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:11px;line-height:1.25}.atlas-doc-table th{background:var(--doc-red)!important;color:white!important;font-size:10px;text-align:left;padding:8px 5px;print-color-adjust:exact;-webkit-print-color-adjust:exact}.atlas-doc-table td{border:0;border-bottom:1px solid #e4e6ea;padding:7px 5px;vertical-align:top;overflow-wrap:anywhere;color:var(--doc-ink)}.atlas-doc-table tbody tr:nth-child(even) td{background:#eef0f3!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
       .atlas-doc-table th:nth-child(1){width:3%;text-align:center}.atlas-doc-table th:nth-child(2){width:14%}.atlas-doc-table th:nth-child(3){width:37%}.atlas-doc-table th:nth-child(4){width:10%;text-align:center}.atlas-doc-table th:nth-child(5){width:5%;text-align:center}.atlas-doc-table th:nth-child(6){width:12%;text-align:right}.atlas-doc-table th:nth-child(7){width:6%;text-align:center}.atlas-doc-table th:nth-child(8){width:13%;text-align:right}
       .atlas-doc-table td small{display:block;line-height:1.3;color:#4b5563;font-size:10px;margin-top:2px;overflow-wrap:anywhere}.atlas-doc-code{font-weight:800;white-space:nowrap;overflow-wrap:normal!important}.atlas-doc-price{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.atlas-doc-td-num,.atlas-doc-fiscal-col{text-align:center}.atlas-doc-ncm{white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}.atlas-doc-ncm-pendente{white-space:normal;color:#a05d09;font-size:.92em}.atlas-doc-print-only{display:none}
       .atlas-doc-totais{margin:12px 0 16px;padding:12px 14px;background:var(--doc-gray);border:1px solid var(--doc-line);border-radius:7px;break-inside:avoid;position:relative;overflow:hidden}.atlas-doc-totais::after{content:"";position:absolute;right:0;top:0;bottom:0;width:14px;background:var(--doc-red);clip-path:polygon(100% 0,100% 100%,0 100%,65% 0)}.atlas-doc-totais-fiscais{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-right:10px}.atlas-doc-totais-fiscais span{font-size:10px;color:#475569}.atlas-doc-totais-fiscais span>b{display:block;font-size:13px;color:var(--doc-ink);margin-top:3px}.atlas-doc-totais-fiscais .atlas-doc-total-destaque>b{font-size:21px;color:var(--doc-red)}.atlas-doc-totais-fiscais .atlas-doc-quantidade>b{font-size:21px}.atlas-doc-fiscal-situacao,.atlas-doc-fiscal-auditoria{display:block;text-align:right;font-size:9px;color:#586475;margin:5px 10px 0 0}
-      .atlas-doc-print-signatures{margin-top:14px;padding:10px 0 9px;border-top:1px solid var(--doc-line);border-bottom:2px solid var(--doc-red);break-inside:avoid}.atlas-doc-print-signatures>h3{font-size:13px;margin:0 0 9px}.atlas-doc-print-sign-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.74fr);gap:10px;align-items:stretch}.atlas-doc-print-sign{min-width:0;padding:0 10px 6px;text-align:center;break-inside:avoid}.atlas-doc-print-sign+.atlas-doc-print-sign{border-left:1px solid var(--doc-line)}.atlas-doc-print-sign-title{color:var(--doc-ink);font-size:12px;font-weight:800;text-align:left;margin-bottom:5px}.atlas-doc-print-sign-image{height:60px;display:flex;align-items:center;justify-content:center;position:relative;isolation:isolate}.atlas-doc-print-sign-image img{max-width:100%;max-height:60px;mix-blend-mode:multiply}.atlas-doc-print-sign-image span{font-size:10px;color:#6b7280;font-style:italic}.atlas-doc-print-sign-line{border-top:1px solid #87909a;margin:0 12px 5px}.atlas-doc-print-sign b,.atlas-doc-print-sign small{display:block;margin:3px 0;background:transparent!important;box-shadow:none!important;min-width:0!important;width:auto!important;min-height:0!important;padding:0!important;overflow-wrap:anywhere}.atlas-doc-print-sign small{color:#576273;font-size:10px}
-      .atlas-doc-qr-place{display:flex;justify-content:center;align-items:center;gap:8px;min-width:0;border-left:1px solid var(--doc-line);padding:4px 8px;break-inside:avoid}.atlas-doc-qr-place img{width:76px;height:76px;flex:none;object-fit:contain;image-rendering:pixelated}.atlas-doc-qr-place small{display:block;font-size:10px;color:#475569;line-height:1.35;overflow-wrap:anywhere}
+      .atlas-doc-print-signatures{margin-top:14px;padding:10px 0 9px;border-top:1px solid var(--doc-line);border-bottom:2px solid var(--doc-red);break-inside:avoid}.atlas-doc-print-signatures>h3{font-size:13px;margin:0 0 9px}.atlas-doc-print-sign-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 108px;gap:10px;align-items:stretch}.atlas-doc-print-sign{min-width:0;padding:0 10px 6px;text-align:center;break-inside:avoid}.atlas-doc-print-sign+.atlas-doc-print-sign{border-left:1px solid var(--doc-line)}.atlas-doc-print-sign-title{color:var(--doc-ink);font-size:12px;font-weight:800;text-align:left;margin-bottom:5px}.atlas-doc-print-sign-image{height:48px;display:flex;align-items:center;justify-content:center;position:relative;isolation:isolate}.atlas-doc-print-sign-image img{max-width:100%;max-height:48px;mix-blend-mode:multiply}.atlas-doc-print-sign-image span{font-size:10px;color:#6b7280;font-style:italic}.atlas-doc-print-sign-line{border-top:1px solid #87909a;margin:0 12px 5px}.atlas-doc-print-sign b,.atlas-doc-print-sign small{display:block;margin:3px 0;background:transparent!important;box-shadow:none!important;min-width:0!important;width:auto!important;min-height:0!important;padding:0!important;overflow-wrap:anywhere}.atlas-doc-print-sign small{color:#576273;font-size:10px}
+      .atlas-doc-qr-place{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-width:0;border-left:1px solid var(--doc-line);padding:3px 6px;break-inside:avoid;text-align:center}.atlas-doc-qr-place img{width:72px;height:72px;flex:none;object-fit:contain;image-rendering:pixelated}.atlas-doc-qr-place small{display:block;font-size:10px;color:#475569;line-height:1.35;overflow-wrap:anywhere}
       @media screen and (max-width:760px){.atlas-doc-printable{padding:12px}.atlas-doc-brandbar::before{width:22px;height:22px;transform:translate(-5px,-4px)}.atlas-doc-mark{padding-left:17px}.atlas-doc-mark strong{font-size:31px}.atlas-doc-mark small{font-size:8px;letter-spacing:.8px}.atlas-doc-name{padding-left:8px}.atlas-doc-name>b,.atlas-doc-name>strong{font-size:15px}.atlas-doc-stats{gap:4px}.atlas-doc-stats>div{padding:7px 5px;gap:4px}.atlas-doc-stats .atlas-doc-pict{width:16px;height:16px}.atlas-doc-stats b{font-size:11px}.atlas-doc-partes{grid-template-columns:1fr 1fr}.atlas-doc-partes section{padding:0 7px}.atlas-doc-partes .atlas-doc-responsavel{grid-column:1/-1;border-left:0;border-top:1px solid var(--doc-line);margin-top:9px;padding-top:8px}.atlas-doc-transport{grid-template-columns:1fr 1fr;row-gap:8px}.atlas-doc-transport>div:nth-child(3){border-left:0}.atlas-doc-table{min-width:850px}.atlas-doc-print-sign-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.atlas-doc-print-sign{padding:0 4px 5px}.atlas-doc-qr-place{grid-column:1/-1;justify-self:end;border-left:0;padding:4px 0}}
       @media print{
         .atlas-doc-printable{width:100%;max-width:none;padding:0;margin:0;font-size:9px;box-shadow:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
         .atlas-doc-brandbar{padding:2px 0 9px;margin-bottom:9px}.atlas-doc-brandbar::before{transform:translate(0,-2px);width:32px;height:32px}.atlas-doc-mark{padding-left:35px}.atlas-doc-mark strong{font-size:38px}.atlas-doc-mark small{font-size:8px;letter-spacing:1.5px}.atlas-doc-name>b,.atlas-doc-name>strong{font-size:16px}.atlas-doc-name{padding-left:12px}
         .atlas-doc-stats{gap:7px;margin-bottom:8px}.atlas-doc-stats>div{padding:6px 8px;gap:7px}.atlas-doc-pict{width:18px;height:18px}.atlas-doc-stats small,.atlas-doc-transport small,.atlas-doc-responsavel small{font-size:8px}.atlas-doc-stats b{font-size:11px}
-        .atlas-doc-partes{padding:8px 0;margin-bottom:8px}.atlas-doc-partes section{padding:0 7px}.atlas-doc-partes h3{font-size:9px;margin-bottom:3px}.atlas-doc-partes .atlas-doc-pict{width:14px;height:14px}.atlas-doc-partes .atlas-doc-obra,.atlas-doc-partes .atlas-doc-responsavel b{font-size:10px}.atlas-doc-partes p{font-size:8px;margin:2px 0}
+        .atlas-doc-partes{padding:8px 0;margin-bottom:8px}.atlas-doc-partes section{padding:0 7px}.atlas-doc-partes h3{font-size:9px;margin-bottom:3px}.atlas-doc-partes .atlas-doc-pict{width:14px;height:14px}.atlas-doc-partes .atlas-doc-obra,.atlas-doc-partes .atlas-doc-responsavel b{font-size:10px}.atlas-doc-responsavel .atlas-doc-email{font-size:8px}.atlas-doc-partes p{font-size:8px;margin:2px 0}
         .atlas-doc-transport{margin-bottom:9px;padding:6px 0}.atlas-doc-transport>div{padding:0 7px}.atlas-doc-transport b{font-size:9px}
         .atlas-doc-table-wrap{overflow:visible}.atlas-doc-table{min-width:0;font-size:8.6px}.atlas-doc-table th{font-size:8px;padding:5px 3px}.atlas-doc-table td{padding:4px 3px}.atlas-doc-table td small{font-size:7.6px;margin-top:2px}.atlas-doc-table thead{display:table-header-group}.atlas-doc-table tr{break-inside:avoid;page-break-inside:avoid}
         .atlas-doc-totais{padding:8px 10px;margin:9px 0 10px}.atlas-doc-totais-fiscais{gap:7px}.atlas-doc-totais-fiscais span{font-size:8px}.atlas-doc-totais-fiscais span>b{font-size:10px}.atlas-doc-totais-fiscais .atlas-doc-total-destaque>b,.atlas-doc-totais-fiscais .atlas-doc-quantidade>b{font-size:15px}.atlas-doc-fiscal-situacao,.atlas-doc-fiscal-auditoria{font-size:7px}
-        .atlas-doc-print-signatures{margin-top:9px;padding-top:7px}.atlas-doc-print-signatures>h3{font-size:10px;margin-bottom:6px}.atlas-doc-print-sign-title{font-size:9px}.atlas-doc-print-sign-image{height:46px}.atlas-doc-print-sign-image img{max-height:46px}.atlas-doc-print-sign-image span,.atlas-doc-print-sign small{font-size:8px}.atlas-doc-qr-place{padding:2px 6px;gap:6px}.atlas-doc-qr-place img{width:76px;height:76px}.atlas-doc-qr-place small{font-size:8px}
+        .atlas-doc-print-signatures{margin-top:9px;padding-top:7px}.atlas-doc-print-signatures>h3{font-size:10px;margin-bottom:6px}.atlas-doc-print-sign-title{font-size:9px}.atlas-doc-print-sign-image{height:39px}.atlas-doc-print-sign-image img{max-height:39px}.atlas-doc-print-sign-image span,.atlas-doc-print-sign small{font-size:8px}.atlas-doc-print-sign-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 84px}.atlas-doc-qr-place{padding:2px 4px;gap:3px}.atlas-doc-qr-place img{width:72px;height:72px}.atlas-doc-qr-place small{font-size:8px}
         .atlas-doc-print-only{display:inline!important}.atlas-doc-only-screen,.atlas-doc-screen-sign{display:none!important}
       }
     `;
@@ -391,15 +391,15 @@
       /* Documento patrimonial A4 + painel de assinaturas, integrado à Expedição. */
       .atlas-doc-backdrop{background:#f2f6fb;z-index:2147483000;padding:0!important;color:#102b50}
       .atlas-doc-shell{font-family:Arial,Helvetica,sans-serif;max-width:1480px;min-height:100vh;margin:auto;background:#f8fbff;box-shadow:0 15px 70px #102b5016}
-      .atlas-doc-toolbar{padding:18px 32px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border-bottom:1px solid #d9e4f0}
-      .atlas-doc-toolbar h1{font-size:23px;line-height:1.1;margin:0 0 5px;color:#102b50}.atlas-doc-toolbar small{display:block;font-size:13px;color:#60758f}
-      .atlas-doc-toolbar-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.atlas-doc-button{border:1px solid #cfdeef;background:#fff;color:#123d70;padding:10px 15px;border-radius:9px;font-size:13px;font-weight:800;cursor:pointer}.atlas-doc-button:hover{background:#ebf4ff}.atlas-doc-button:disabled{opacity:.45;cursor:not-allowed}.atlas-doc-button.main{color:#fff;background:#104c91;border-color:#104c91}.atlas-doc-close{font-size:24px;padding:5px 13px}
+      .atlas-doc-toolbar{padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border-bottom:1px solid #d9e4f0}
+      .atlas-doc-toolbar h1{font-size:18px;line-height:1.2;margin:0 0 3px;color:#a4161a;font-weight:750}.atlas-doc-toolbar small{display:block;font-size:11px;color:#60758f}
+      .atlas-doc-toolbar-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.atlas-doc-button{border:1px solid #cfdeef;background:#fff;color:#123d70;padding:10px 15px;border-radius:9px;font-size:13px;font-weight:800;cursor:pointer}.atlas-doc-button:hover{background:#ebf4ff}.atlas-doc-button:disabled{opacity:.45;cursor:not-allowed}.atlas-doc-button.main{color:#fff;background:#104c91;border-color:#104c91}.atlas-doc-close{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-height:0;padding:0;border:1px solid #d8dee6;background:#fff;color:#24344e;border-radius:8px;font-size:15px;line-height:1;cursor:pointer;box-sizing:border-box}
       .atlas-doc-subtabs{display:flex;gap:10px;padding:15px 32px 0}.atlas-doc-subtabs button{border:1px solid #cbdff2;background:#eaf2fc;color:#284d7a;padding:11px 22px;font-weight:800;border-radius:10px 10px 0 0;cursor:pointer}.atlas-doc-subtabs button.active{background:#fff;border-bottom-color:#fff;color:#003f81}
       /* Abas com a mesma altura e alinhamento, sem alterar o layout de impressão. */
       .atlas-doc-subtabs{align-items:stretch;flex-wrap:nowrap;overflow-x:auto;row-gap:0;border-bottom:1px solid #cbdff2}
       .atlas-doc-subtabs button{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-height:46px;line-height:1.25;white-space:nowrap;margin-bottom:-1px;box-sizing:border-box}
       .atlas-doc-subtabs button.active{position:relative;z-index:1}
-      .atlas-doc-content{padding:0 32px 36px}.atlas-doc-content section[hidden]{display:none!important}
+      .atlas-doc-content{padding:12px 32px 36px}.atlas-doc-content section[hidden]{display:none!important}
       ${estilosDocumento()}
       /* O Romaneio A4 não usa .bdr-rom: liberar seleção para copiar campos na NF-e.
          Escopo apenas do documento, preservando botões e assinatura desenhada. */
@@ -438,36 +438,29 @@
       .atlas-doc-fiscal-inline-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.atlas-doc-fiscal-inline-actions label,.atlas-doc-fiscal-check{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-weight:800;cursor:pointer}
       .atlas-doc-fiscal-inline-actions input,.atlas-doc-fiscal-check input{width:16px;height:16px;accent-color:#b91c1c;cursor:pointer}.atlas-doc-fiscal-erro{background:#fff6f5;border-color:#f6c6c3;color:#8c2e28}
       @media(max-width:760px){.atlas-doc-fiscal-inline-actions{width:100%;justify-content:flex-end}}
-      /* Coleta eletrônica direta no lugar da assinatura pendente; não sai na impressão. */
-      .atlas-doc-print-sign-image{position:relative}
-      .atlas-doc-print-sign-image > .atlas-doc-screen-sign{position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;transform:none!important;display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:0 1 auto;width:max-content;max-width:calc(100% - 14px);min-height:38px;padding:8px 12px;border:1px solid #174d82;border-radius:9px;background:#17558f;color:#fff;font-family:inherit;font-size:12px;font-weight:800;white-space:normal;line-height:1.25;box-sizing:border-box;cursor:pointer;box-shadow:0 3px 10px #163b6021}
-      .atlas-doc-screen-sign.motorista{background:#11794e;border-color:#11794e}
-      .atlas-doc-screen-sign:hover:not(:disabled){filter:brightness(.94)}
-      .atlas-doc-screen-sign:focus-visible{outline:3px solid #edb73d;outline-offset:2px}
-      .atlas-doc-screen-sign:disabled{background:#eef2f7;color:#72869d;border-color:#d3dfeb;cursor:not-allowed;box-shadow:none}
-      /* O texto pendente nao ocupa largura enquanto o botao estiver visivel. */
-      .atlas-doc-screen-sign + .atlas-doc-print-sign-pending{display:none!important}
-      /* Neutraliza transformacoes globais de hover/foco/active; evita o botao saltar ao passar o mouse. */
-      .atlas-doc-print-sign-image > .atlas-doc-screen-sign:hover,
-      .atlas-doc-print-sign-image > .atlas-doc-screen-sign:focus,
-      .atlas-doc-print-sign-image > .atlas-doc-screen-sign:active{transform:none!important}
-      @media print{.atlas-doc-screen-sign{display:none!important}.atlas-doc-screen-sign + .atlas-doc-print-sign-pending{display:inline!important;visibility:visible!important}}
+      /* Ações compactas seguindo a hierarquia visual de Relatórios. */
+      .atlas-doc-menu{position:relative;display:inline-block;text-align:left;min-width:0}
+      .atlas-doc-menu>summary{list-style:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;white-space:nowrap;box-sizing:border-box;border-radius:8px;font-family:inherit;font-weight:650;font-size:12px;line-height:1.2}
+      .atlas-doc-menu>summary::-webkit-details-marker{display:none}
+      .atlas-doc-toolbar-menu>summary{min-height:34px;padding:7px 12px;color:#fff;background:#24344e;border:1px solid #24344e}
+      .atlas-doc-toolbar-menu>summary:hover{background:#1b293e}
+      .atlas-doc-menu-list{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:220px;max-width:min(270px,86vw);padding:5px;background:#fff;border:1px solid #d8dee6;border-radius:10px;box-shadow:0 12px 28px #15233b26}
+      .atlas-doc-menu:not([open])>.atlas-doc-menu-list{display:none}
+      .atlas-doc-menu-list button{display:flex;align-items:center;gap:9px;width:100%;min-height:30px;padding:7px 9px;border:0;border-radius:6px;background:#fff;color:#24344e;font:600 11px/1.3 Arial,Helvetica,sans-serif;cursor:pointer;text-align:left;white-space:normal;box-sizing:border-box;box-shadow:none;transform:none}
+      .atlas-doc-menu-list button:hover,.atlas-doc-menu-list button:focus-visible{background:#f8e9ea;color:#a4161a}
+      .atlas-doc-menu-list button i{width:15px;text-align:center;flex:none;font-size:12px}
+      .atlas-doc-menu-list hr{border:0;border-top:1px solid #e3e7ed;margin:3px 4px}
+      .atlas-doc-sign-choice>summary,.atlas-doc-print-sign-image>button.atlas-doc-screen-sign{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:28px;padding:5px 9px;border:1px solid #d8dee6;border-radius:6px;background:#fff;color:#24344e;font:650 11px/1.2 Arial,Helvetica,sans-serif;box-sizing:border-box;cursor:pointer;box-shadow:none;transform:none;white-space:normal}
+      .atlas-doc-sign-choice>summary:hover,.atlas-doc-print-sign-image>button.atlas-doc-screen-sign:hover{background:#f8e9ea;color:#a4161a}
+      .atlas-doc-sign-choice .atlas-doc-menu-list{top:auto;bottom:calc(100% + 5px);right:auto;left:0;min-width:174px;max-width:min(220px,80vw)}
+      .atlas-doc-menu>summary:focus-visible,.atlas-doc-close:focus-visible,.atlas-doc-print-sign-image>button.atlas-doc-screen-sign:focus-visible{outline:2px solid #a4161a;outline-offset:2px}
+      .atlas-doc-screen-sign+.atlas-doc-print-sign-pending{display:none!important}
+      .atlas-doc-sign-context{font:400 11px/1.4 Arial,Helvetica,sans-serif;color:#64748b;margin:4px 0 0;text-align:left}
+      .atlas-doc-sign-context button{font:600 11px/1.3 Arial,Helvetica,sans-serif;border:0;background:transparent;color:#a4161a;padding:3px 5px;cursor:pointer}
+      @media print{.atlas-doc-screen-sign{display:none!important}.atlas-doc-screen-sign+.atlas-doc-print-sign-pending{display:inline!important;visibility:visible!important}}
       .atlas-doc-sign-area{max-width:1060px;margin:0 auto;background:#fff;border:1px solid #d5e2f1;border-radius:0 0 13px 13px;padding:25px}.atlas-doc-sign-title{display:flex;align-items:center;justify-content:space-between;gap:10px}.atlas-doc-sign-title h2{font-size:21px;margin:0 0 15px}.atlas-doc-sign-title span{background:#e2f8f4;color:#166f62;border-radius:25px;padding:9px;font-weight:800;font-size:12px}.atlas-doc-sign-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.atlas-doc-sign-card{border:1px solid #c4d8f0;border-radius:12px;overflow:hidden}.atlas-doc-sign-head{display:flex;justify-content:space-between;align-items:start;background:#eef6ff;padding:15px;gap:10px}.atlas-doc-assinado .atlas-doc-sign-head{background:#e7f8ee}.atlas-doc-sign-head strong,.atlas-doc-sign-head small{display:block}.atlas-doc-sign-head small{font-size:12px;color:#56728f;margin-top:4px}.atlas-doc-sign-state{flex-shrink:0;font-size:12px;font-weight:800;color:#936015;background:#fff3d9;padding:6px 11px;border-radius:20px}.atlas-doc-sign-state.ok{color:#167343;background:#d8f7e3}.atlas-doc-sign-content{padding:18px;text-align:center;min-height:155px}.atlas-doc-sign-img{width:auto;max-width:95%;height:68px;object-fit:contain}.atlas-doc-sign-content strong,.atlas-doc-sign-content small{display:block;margin-top:7px}.atlas-doc-sign-content small{color:#59718a;font-size:12px}.atlas-doc-sign-empty{height:80px;border:2px dashed #cddced;background:#f8fbff;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#7c8da2;font-size:13px}
       .atlas-doc-sign-buttons{display:flex;gap:10px;margin:18px 0 12px;flex-wrap:wrap}.atlas-doc-sign-note,.atlas-doc-warning{background:#edf5ff;padding:15px;border-radius:9px;color:#45627e;font-size:13px;line-height:1.5}.atlas-doc-warning{margin:13px 0;background:#fff7e5;color:#825510}.atlas-doc-driver-link{display:flex;align-items:center;flex-wrap:wrap;gap:15px;border:1px solid #b9d8f8;border-radius:10px;padding:16px;margin:16px 0}.atlas-doc-driver-link[hidden]{display:none}.atlas-doc-driver-link p{width:100%;margin:0}.atlas-doc-driver-link img{width:148px;height:148px}.atlas-doc-driver-link small{color:#64748b}
       .atlas-doc-pad-overlay{position:fixed;inset:0;z-index:2147483600;background:#0c1a32ba;display:flex;align-items:center;justify-content:center;padding:20px}.atlas-doc-pad-box{width:min(780px,100%);padding:24px;border-radius:16px;background:white;color:#17385e}.atlas-doc-pad-box h2{margin:0 0 10px}.atlas-doc-pad-box p{font-size:13px;color:#506a87}.atlas-doc-pad-box canvas{touch-action:none;width:100%;height:180px;border:2px dashed #b9cee6;border-radius:10px;background:white}.atlas-doc-pad-buttons{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:9px;margin-top:16px}
-      /* Fluxo unificado: ações de assinatura junto do A4, sem aba separada. */
-      .atlas-doc-sign-quick{max-width:1060px;margin:20px auto 14px;background:#fff;border:1px solid #d4e1ef;border-radius:13px;box-shadow:0 5px 18px #0d31590b;padding:16px 19px;color:#173b64}
-      .atlas-doc-sign-quick-top{display:flex;align-items:center;justify-content:space-between;gap:13px;flex-wrap:wrap}
-      .atlas-doc-sign-quick-title{font-size:15px;font-weight:900;display:block;margin-bottom:4px}
-      .atlas-doc-sign-quick-help{font-size:12px;color:#5f7790}
-      .atlas-doc-sign-quick-status{display:flex;gap:8px;flex-wrap:wrap}
-      .atlas-doc-sign-pill{display:inline-flex;align-items:center;border-radius:20px;padding:7px 10px;background:#fff3dc;color:#86570b;font-weight:800;font-size:12px}
-      .atlas-doc-sign-pill.done{background:#e3f8ec;color:#1a7143}
-      .atlas-doc-sign-quick-buttons{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px;align-items:center}
-      .atlas-doc-sign-quick-buttons .atlas-doc-button{min-height:39px}
-      .atlas-doc-sign-quick-buttons .atlas-doc-button.main{background:#1556a0}
-      .atlas-doc-sign-quick-buttons .atlas-doc-button.success{background:#12804f;color:#fff;border-color:#12804f}
-      .atlas-doc-sign-quick-note{font-size:11px;color:#71839a;margin-top:10px}
       .atlas-doc-sign-details{margin:14px auto 0;max-width:1060px}
       .atlas-doc-sign-details .atlas-doc-sign-area{border-radius:12px}
       .atlas-doc-driver-ready{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;font-size:12px;background:#ebf5ff;padding:9px 11px;border-radius:9px}
@@ -475,8 +468,8 @@
       .atlas-doc-pad-input{width:100%;box-sizing:border-box;border:1px solid #bdcee2;border-radius:9px;padding:11px 12px;font-size:15px;color:#17385e}
       .atlas-doc-pad-confirmacao{font-size:12px!important;line-height:1.5;margin:12px 0 0;color:#476080!important}
       .atlas-doc-pad-audit{background:#f0f6fe;border:1px solid #d5e4f5;border-radius:9px;padding:10px;margin-top:12px;font-size:12px;color:#476080}
-      @media(max-width:760px){.atlas-doc-sign-quick{margin:12px 6px;padding:13px}.atlas-doc-sign-quick-buttons .atlas-doc-button{flex:1 1 190px}.atlas-doc-pad-overlay{padding:8px}.atlas-doc-pad-box{max-height:95dvh;overflow:auto;padding:15px}.atlas-doc-pad-box canvas{height:150px}.atlas-doc-pad-buttons .atlas-doc-button{flex:1 1 130px}}
-      @media(max-width:760px){.atlas-doc-toolbar{padding:14px;flex-wrap:wrap}.atlas-doc-toolbar h1{font-size:18px}.atlas-doc-toolbar-actions{width:100%}.atlas-doc-subtabs{padding:12px 12px 0}.atlas-doc-content{padding:0 6px 18px}.atlas-doc-sign-area{padding:12px}.atlas-doc-sign-grid{grid-template-columns:1fr}}
+      @media(max-width:760px){.atlas-doc-pad-overlay{padding:8px}.atlas-doc-pad-box{max-height:95dvh;overflow:auto;padding:15px}.atlas-doc-pad-box canvas{height:150px}.atlas-doc-pad-buttons .atlas-doc-button{flex:1 1 130px}}
+      @media(max-width:760px){.atlas-doc-toolbar{padding:14px;flex-wrap:wrap}.atlas-doc-toolbar h1{font-size:18px}.atlas-doc-toolbar-actions{width:auto;flex-wrap:nowrap;gap:6px}.atlas-doc-subtabs{padding:12px 12px 0}.atlas-doc-content{padding:0 6px 18px}.atlas-doc-sign-area{padding:12px}.atlas-doc-sign-grid{grid-template-columns:1fr}}
     `; document.head.appendChild(s);
   }
 
@@ -626,6 +619,20 @@
     const pares=[['Marca',p.marca],['Modelo',p.modelo],['Série',p.numero_serie||p.serie],['Chassi',p.chassi],['Placa',p.placa],['RENAVAM',p.renavam],['Insumo',p.codigo_insumo]];
     return pares.filter(([,v])=>texto(v)).map(([k,v])=>`${k}: ${texto(v)}`).join(' · ');
   }
+  // Busca apenas o responsável registrado no envio, com as permissões existentes.
+  async function emailResponsavelRP(rp){
+    const id=Number(rp?.enviado_por_id),nome=upper(rp?.enviado_por_nome);
+    if(!Number.isSafeInteger(id)||id<=0||!nome)return '';
+    try{
+      const {data,error}=await db().from('usuarios_sistema').select('id,nome,email').eq('id',id).maybeSingle();
+      if(error||Number(data?.id)!==id||upper(data?.nome)!==nome)return '';
+      return texto(data.email);
+    }catch(_){return '';}
+  }
+  function nomeResponsavel(doc){
+    const nome=texto(doc?.responsavel);
+    return doc?.responsavelEmail?nome.split(/\s+/).slice(0,2).join(' '):nome;
+  }
   async function carregarDocumentoRP(id){
     const banco=db();
     if(!banco)throw new Error('Supabase indisponível.');
@@ -666,7 +673,7 @@
       destino:partes?.destino?.nome_obra||rp.obra_destino_nome||fmtObra(dest),
       dadosOrigem:partes?.origem||null,dadosDestino:partes?.destino||null,
       enderecoOrigem:enderecos.origem,enderecoDestino:enderecos.destino,
-      empOrig,empDest,responsavel:rp.enviado_por_nome||'—',
+      empOrig,empDest,responsavel:rp.enviado_por_nome||'—',responsavelEmail:await emailResponsavelRP(rp),
       motorista:rp.motorista||rp.motorista_nome||'',transportadora:rp.transportadora||rp.veiculo||'',placa:rp.placa||rp.veiculo_placa||'',
       items:(itens||[]).map((i,index)=>{
         const x=porId.get(Number(i.patrimonio_id))||{};
@@ -739,23 +746,19 @@
       </article>`;
   }
   function assinaturaImpressao(papel,titulo){
-    const a=assinaturaDo(papel);
+    const a=assinaturaDo(papel),motorista=papel==='MOTORISTA';
     const pronto=prontidaoDocumento(documentoAtual);
-    // Botões apenas na visualização: a via impressa mantém o espaço em branco.
-    const podeMostrarAcao=!a && assinaturasAtivas && pronto.podeAssinar;
-    const motorista=papel==='MOTORISTA';
-    const habilitado=podeMostrarAcao && (!motorista || (assinaturaDo('SAIDA') && assinaturaPresencialDisponivel));
-    const dica=motorista && !assinaturaDo('SAIDA')
-      ? 'O responsável deve assinar a saída primeiro.'
-      : motorista && !assinaturaPresencialDisponivel
-        ? 'A coleta presencial não está disponível neste documento.'
-        : 'Assinar eletronicamente neste aparelho (sem certificado digital).';
-    const acao=podeMostrarAcao
-      ? `<button type="button" class="atlas-doc-screen-sign ${motorista?'motorista':'saida'}" onclick="AtlasRomaneio.${motorista?'assinarMotoristaNesteAparelho':'assinarSaida'}()" title="${esc(dica)}" aria-label="Assinar eletronicamente: ${esc(titulo)}" ${habilitado?'':'disabled'}>✍ Assinar eletronicamente</button>`
-      : '';
+    const habilitado=!a&&assinaturasAtivas&&pronto.podeAssinar&&(!motorista||(assinaturaDo('SAIDA')&&assinaturaPresencialDisponivel));
+    let acao='';
+    if(habilitado&&motorista){
+      acao=`<button type="button" class="atlas-doc-screen-sign atlas-doc-only-screen" onclick="AtlasRomaneio.assinarMotoristaNesteAparelho()"><i class="fa-solid fa-pen-nib" aria-hidden="true"></i> Assinar</button>`;
+    }else if(habilitado){
+      acao=`<details class="atlas-doc-menu atlas-doc-sign-choice atlas-doc-screen-sign atlas-doc-only-screen"><summary><i class="fa-solid fa-pen-nib" aria-hidden="true"></i> Assinar <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary><div class="atlas-doc-menu-list"><button type="button" onclick="AtlasRomaneio.assinarSaida()"><i class="fa-solid fa-pen" aria-hidden="true"></i> Desenhar assinatura</button>${assinaturaPerfil?`<button type="button" onclick="AtlasRomaneio.usarAssinaturaPessoal()"><i class="fa-solid fa-file-signature" aria-hidden="true"></i> Usar assinatura salva</button>`:''}</div></details>`;
+    }
+    const pendente=!a&&motorista&&pronto.podeAssinar&&!assinaturaDo('SAIDA')?'Aguardando assinatura da saída':'Não assinado';
     return `<div class="atlas-doc-print-sign"><div class="atlas-doc-print-sign-title">${esc(titulo)}</div>
       <div class="atlas-doc-print-sign-image">${a?`<img src="${esc(a.assinatura_png)}" alt="Assinatura">`:`${acao}<span class="atlas-doc-print-sign-pending">Assinatura pendente</span>`}</div>
-      <div class="atlas-doc-print-sign-line"></div><b>${a?esc(a.nome):'—'}</b><small>${a?dataHoraBR(a.assinado_em):'Não assinado'}</small>${a?.registrado_por_nome?`<small>Coleta presencial: ${esc(a.registrado_por_nome)}</small>`:''}</div>`;
+      <div class="atlas-doc-print-sign-line"></div>${a?`<b>${esc(a.nome)}</b><small>${dataHoraBR(a.assinado_em)}</small>`:`<small>${esc(pendente)}</small>`}${a?.registrado_por_nome?`<small>Coleta presencial: ${esc(a.registrado_por_nome)}</small>`:''}</div>`;
   }
   // Valorização fiscal independente: nunca altera o patrimônio nem o hash das assinaturas.
   // A seleção é validada e auditada pelo Supabase RPC, não pelo checkbox no navegador.
@@ -936,7 +939,7 @@
       <div>${iconeDocumento('situacao')}<div><small>Situação</small><b>${esc(formatoStatus(doc.status))}</b></div></div></div>
       <div class="atlas-doc-partes"><section><h3>${iconeDocumento('local')} Origem</h3>${htmlDadosParte(doc.empOrig,doc.dadosOrigem,doc.origem,doc.enderecoOrigem)}</section>
       <section><h3>${iconeDocumento('local')} Destino</h3>${htmlDadosParte(doc.empDest,doc.dadosDestino,doc.destino,doc.enderecoDestino)}</section>
-      <section class="atlas-doc-responsavel"><h3>${iconeDocumento('pessoa')} Responsável pela saída</h3><b>${esc(doc.responsavel)||'—'}</b></section></div>
+      <section class="atlas-doc-responsavel"><h3>${iconeDocumento('pessoa')} Responsável pela saída</h3><b title="${esc(doc.responsavel)}">${esc(nomeResponsavel(doc))||'—'}</b>${doc.responsavelEmail?`<small class="atlas-doc-email">${esc(doc.responsavelEmail)}</small>`:''}</section></div>
       <div class="atlas-doc-transport"><div><small>Motorista</small><b>${esc(doc.motorista)||'Não informado'}</b></div><div><small>Placa</small><b>${esc(doc.placa)||'—'}</b></div><div><small>Transportadora / veículo</small><b>${esc(doc.transportadora)||'Não informado'}</b></div><div><small>Tipo</small><b>Transferência patrimonial</b></div></div>`;
   }
   function numeroItens(doc){return doc.items.reduce((n,x)=>n+num(x.qtd),0);}
@@ -1081,7 +1084,7 @@
 
   function docImpressao(doc){
     return `<div class="atlas-doc-printable">${cabecalhoDocumento(doc)}${rpFiscalResumoImpresso(doc)}${docTabela(doc)}
-      <div class="atlas-doc-print-signatures"><h3>Assinaturas da transferência</h3><div class="atlas-doc-print-sign-grid">${assinaturaImpressao('SAIDA','Responsável pela saída')}${assinaturaImpressao('MOTORISTA','Motorista / transportador')}<div class="atlas-doc-qr-place"><img id="atlasDocQr" alt="QR Code para consultar a remessa" style="display:none"><small>Consulte a<br>remessa</small></div></div></div>
+      <div class="atlas-doc-print-signatures"><h3>Assinaturas da transferência</h3><div class="atlas-doc-print-sign-grid">${assinaturaImpressao('SAIDA','Responsável pela saída')}${assinaturaImpressao('MOTORISTA','Motorista / transportador')}<div class="atlas-doc-qr-place"><img id="atlasDocQr" alt="QR Code para consultar a remessa" style="display:none"><small>Consulte a remessa</small></div></div>${assinaturaContexto(doc)}</div>
     </div>`;
   }
   function docAssinaturas(doc){
@@ -1158,30 +1161,13 @@
       global.abrirRegistroNfeAtlas(doc.id);
     }catch(e){aviso('Não foi possível abrir o registro fiscal: '+(e.message||e));}
   }
-  function assinaturaResumo(){
-    const a=assinaturaDo('SAIDA'),m=assinaturaDo('MOTORISTA');
-    const feito=Number(Boolean(a))+Number(Boolean(m));
-    const pronto=prontidaoDocumento(documentoAtual);
-    const habilitado=assinaturasAtivas&&pronto.podeAssinar;
+  function assinaturaContexto(doc){
+    const pronto=prontidaoDocumento(doc),a=assinaturaDo('SAIDA'),m=assinaturaDo('MOTORISTA');
+    const fechado=['RECEBIDA','RECEBIDO','CANCELADO','RECUSADO','RECEBIDA_DIVERGENCIA'].includes(upper(doc.status));
     const local=global.location.protocol!=='https:'||['localhost','127.0.0.1'].includes(global.location.hostname);
-    // O endpoint publico do motorista permanece REVOGADO no Supabase.
-    // Nao habilitar apenas mudando o frontend: requer revisao e GRANT especifico no banco.
-    const linkPublicoLiberado=global.ATLAS_ROMANEIO_LINK_PUBLICO_ATIVO===true;
-    return `<div class="atlas-doc-sign-quick">
-      <div class="atlas-doc-sign-quick-top"><div><strong class="atlas-doc-sign-quick-title">✍ Assinaturas do romaneio · ${feito}/2${documentoAtual?.rpFiscal?' (opcionais)':''}</strong>
-      <span class="atlas-doc-sign-quick-help">${documentoAtual?.rpFiscal?'Não bloqueiam a liberação. Utilize os campos abaixo se desejar registrar as assinaturas.':'Para assinar, utilize os botões nos campos do documento abaixo.'}</span></div>
-      <div class="atlas-doc-sign-quick-status"><span class="atlas-doc-sign-pill ${a?'done':''}">${a?'✓':'◷'} Saída ${a?'assinada':'pendente'}</span><span class="atlas-doc-sign-pill ${m?'done':''}">${m?'✓':'◷'} Motorista ${m?'assinado':'pendente'}</span></div></div>
-      <div class="atlas-doc-status-note" role="status" data-estado="${esc(pronto.tipo)}"><span>${pronto.tipo==='fiscal'?'🧾':pronto.tipo==='preparo'?'📦':pronto.tipo==='ok'?'✓':'⚠'}</span><span>${esc(pronto.mensagem)}</span>${pronto.tipo==='fiscal'&&documentoAtual?.tipo==='PED'?`<button class="atlas-doc-button" onclick="AtlasRomaneio.regularizarFiscalPedido()">Registrar NF-e</button>`:''}</div>
-      <div class="atlas-doc-sign-quick-buttons">
-        ${!a&&assinaturaPerfil?`<button class="atlas-doc-button" onclick="AtlasRomaneio.usarAssinaturaPessoal()" ${!habilitado?'disabled':''}>✓ Usar minha assinatura salva</button>`:''}
-        ${a&&!m&&linkPublicoLiberado&&!local?`<button class="atlas-doc-button" onclick="AtlasRomaneio.criarLinkMotorista()" ${!habilitado?'disabled':''}>▦ QR / link para o motorista</button>`:''}
-        <button class="atlas-doc-button" onclick="AtlasRomaneio.mostrarDetalhesAssinaturas()">ⓘ Ver detalhes das assinaturas</button>
-        <button class="atlas-doc-button" onclick="AtlasRomaneio.atualizarAssinaturas()">↻ Atualizar</button>
-      </div>
-      ${linkMotoristaGerado?`<div class="atlas-doc-driver-ready"><b>Link gerado:</b> <a href="${esc(linkMotoristaGerado)}" target="_blank" rel="noopener noreferrer">Abrir</a><button class="atlas-doc-button" onclick="AtlasRomaneio.copiarLink()">Copiar link</button><img id="atlasDocQrMotorista" alt="QR do motorista" width="90" height="90"></div>`:''}
-      <div class="atlas-doc-sign-quick-note">${documentoAtual?.rpFiscal&&!a&&!m?'Assinaturas do transporte opcionais. A decisão fiscal e a confirmação de saída são autenticadas.':a&&!m?'Entregue o aparelho ao motorista para ele próprio desenhar a assinatura. O funcionário autenticado será registrado como responsável pela coleta.':!a?'Primeiro o responsável pela saída confirma os itens e assina.': 'As duas assinaturas foram registradas para esta versão do documento.'}
-      ${local?' · QR externo exige endereço HTTPS público.':''}${!linkPublicoLiberado?' · Link externo ainda não liberado no banco.':''}</div>
-    </div>`;
+    const podeLink=assinaturasAtivas&&pronto.podeAssinar&&a&&!m&&!local&&global.ATLAS_ROMANEIO_LINK_PUBLICO_ATIVO===true;
+    const mensagem=!assinaturasAtivas?'Assinatura eletrônica indisponível.':fechado?'Documento encerrado. Novas assinaturas não permitidas.':pronto.tipo==='fiscal'?pronto.mensagem:!pronto.podeAssinar?pronto.mensagem:doc.rpFiscal?'Assinaturas opcionais.':!a?'O responsável assina antes do motorista.':!m?'O motorista deve desenhar a própria assinatura.':'';
+    return `<div class="atlas-doc-sign-context atlas-doc-only-screen" role="status">${esc(mensagem)}${pronto.tipo==='fiscal'&&doc.tipo==='PED'?` <button type="button" onclick="AtlasRomaneio.regularizarFiscalPedido()">Registrar NF-e</button>`:''}${podeLink?` <button type="button" onclick="AtlasRomaneio.criarLinkMotorista()">Link para motorista</button>`:''}${linkMotoristaGerado?`<div class="atlas-doc-driver-ready"><a href="${esc(linkMotoristaGerado)}" target="_blank" rel="noopener noreferrer">Abrir link do motorista</a><button type="button" onclick="AtlasRomaneio.copiarLink()">Copiar link</button><img id="atlasDocQrMotorista" alt="QR do motorista" width="90" height="90"></div>`:''}</div>`;
   }
   function mostrarDetalhesAssinaturas(forcar=false){
     const detalhe=document.getElementById('atlasDocAssinaturasDetalhes');if(!detalhe)return;
@@ -1191,8 +1177,6 @@
   function renderAssinaturas(){
     const painelFiscal=document.getElementById('atlasRPFiscalPainel');
     if(painelFiscal)painelFiscal.innerHTML=rpFiscalPainel(documentoAtual);
-    const resumo=document.getElementById('atlasDocAcoesAssinatura');
-    if(resumo)resumo.innerHTML=assinaturaResumo();
     const sec=document.getElementById('atlasDocAssinaturasDetalhes');
     if(sec)sec.innerHTML=docAssinaturas(documentoAtual);
     const print=document.querySelector('#bdrRomaneioFiscal .atlas-doc-printable');
@@ -1226,11 +1210,26 @@
     document.getElementById('bdrRomaneioFiscal')?.remove();
     const fundo=document.createElement('div');fundo.id='bdrRomaneioFiscal';fundo.className='bdr-rom-bg atlas-doc-backdrop';
     fundo.innerHTML=`<div class="atlas-doc-shell"><header class="atlas-doc-toolbar"><div><h1>Romaneio Patrimonial</h1><small>Documento de transferência · ${esc(referenciaRomaneio(doc))}</small></div>
-       <div class="atlas-doc-toolbar-actions"><button class="atlas-doc-button" type="button" onclick="AtlasRomaneio.copiarItensNfe()" title="Copiar os dados conferidos em colunas para colar no Excel ou em um emissor compatível">▤ Copiar itens para NF-e</button><button class="atlas-doc-button" onclick="AtlasRomaneio.imprimir()">▣ Imprimir / salvar PDF</button>
-       <button class="atlas-doc-button" onclick="AtlasRomaneio.copiarDocumento()">↗ Copiar link</button><button class="atlas-doc-button atlas-doc-close" onclick="AtlasRomaneio.fechar()" aria-label="Fechar">×</button></div></header>
-       <main class="atlas-doc-content"><div id="atlasRPFiscalPainel">${rpFiscalPainel(doc)}</div><div id="atlasDocAcoesAssinatura">${assinaturaResumo()}</div>
+       <div class="atlas-doc-toolbar-actions"><details class="atlas-doc-menu atlas-doc-toolbar-menu"><summary><i class="fa-solid fa-ellipsis" aria-hidden="true"></i> Ações <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+       <div class="atlas-doc-menu-list"><button type="button" onclick="AtlasRomaneio.imprimir()"><i class="fa-solid fa-print" style="color:#a4161a" aria-hidden="true"></i> Imprimir / salvar PDF</button>
+       <button type="button" onclick="AtlasRomaneio.copiarItensNfe()"><i class="fa-solid fa-copy" aria-hidden="true"></i> Copiar itens para NF-e</button>
+       <button type="button" onclick="AtlasRomaneio.copiarDocumento()"><i class="fa-solid fa-link" aria-hidden="true"></i> Copiar link</button><hr>
+       <button type="button" onclick="AtlasRomaneio.mostrarDetalhesAssinaturas()"><i class="fa-solid fa-file-signature" aria-hidden="true"></i> Detalhes das assinaturas</button>
+       <button type="button" onclick="AtlasRomaneio.atualizarAssinaturas()"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Atualizar documento</button></div></details>
+       <button type="button" class="atlas-doc-close" onclick="AtlasRomaneio.fechar()" aria-label="Fechar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div></header>
+       <main class="atlas-doc-content"><div id="atlasRPFiscalPainel">${rpFiscalPainel(doc)}</div>
        ${docImpressao(doc)}<section id="atlasDocAssinaturasDetalhes" class="atlas-doc-sign-details" hidden>${docAssinaturas(doc)}</section></main></div>`;
     document.body.appendChild(fundo);
+    fundo.addEventListener('click',ev=>{
+      const menu=ev.target.closest?.('.atlas-doc-menu');
+      const acao=ev.target.closest?.('.atlas-doc-menu-list button');
+      fundo.querySelectorAll('.atlas-doc-menu[open]').forEach(x=>{if(x!==menu||acao)x.open=false;});
+    });
+    fundo.addEventListener('keydown',ev=>{
+      if(ev.key!=='Escape')return;
+      const menu=fundo.querySelector('.atlas-doc-menu[open]');
+      if(menu){menu.open=false;menu.querySelector('summary')?.focus();ev.stopPropagation();ev.preventDefault();}
+    });
     await desenharQRCode(doc);
   }
   async function abrirRemessa(id){return abrirDocumento('RP',id);}
