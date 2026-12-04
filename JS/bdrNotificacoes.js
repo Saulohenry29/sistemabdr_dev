@@ -969,6 +969,9 @@
           // Nunca exibir/tocar aviso Realtime sem conferir escopo por obra.
           // carregarNotificacoes filtra e anuncia somente o que é autorizado.
           await carregarNotificacoes();
+          if(nova.referencia_tabela==='atlas_patrimonio_remessas'&&Number(nova.usuario_destino_id)===Number(usuarioId)){
+            window.dispatchEvent(new CustomEvent('atlas:rp-notificacao'));
+          }
         })
         .subscribe();
     }catch(e){

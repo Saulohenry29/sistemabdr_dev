@@ -667,8 +667,7 @@
       });
       if(error)throw error;
       await carregarRemessas();
-      const atual=state.remessas.find(r=>Number(r.id)===Number(id));
-      if(atual){ atual.recebido_por_nome=u.nome||u.usuario; await notificarOrigemRecebida(atual); }
+      // A RPC registra o aviso ao remetente, inclusive em caso de divergência.
       modal('atlasRemessaDetalheModal',false);
       modal('atlasRemessasCentralModal',false);
       await api().recarregar?.();

@@ -384,7 +384,13 @@ async function atlasAtualizarRecebimentosRP(){
 }
 let atlasRemessasErro = "";
 
-async function atlasCarregarRemessasPatrimoniais(){
+let atlasRPFilaCarga=null;
+function atlasCarregarRemessasPatrimoniais(){
+  if(atlasRPFilaCarga)return atlasRPFilaCarga;
+  atlasRPFilaCarga=atlasCarregarRemessasPatrimoniaisInterno().finally(()=>{atlasRPFilaCarga=null;});
+  return atlasRPFilaCarga;
+}
+async function atlasCarregarRemessasPatrimoniaisInterno(){
   atlasRemessasPatrimoniais = [];
   atlasFiscalRemessasIds = new Set();
   atlasRPReceberIds = new Set();
@@ -1978,7 +1984,7 @@ function atlasExpedicaoModuloAtivo(){
     const paramsHash = new URLSearchParams(String(window.location.hash || "").replace(/^#/, ""));
     const paramsSearch = new URLSearchParams(window.location.search || "");
     const modulo = paramsHash.get("m") || paramsSearch.get("m");
-    return modulo === "expedicao" && !!document.querySelector("#tab-catalogo, #tab-solicitacoes, #tab-transito, #tab-receber, #tab-historico");
+    return (modulo === "expedicao" || (!modulo&&/\/expedicao\.html$/i.test(window.location.pathname))) && !!document.querySelector("#tab-catalogo, #tab-solicitacoes, #tab-transito, #tab-receber, #tab-historico");
   }catch(_){
     return false;
   }
@@ -1992,7 +1998,25 @@ function atlasExpedicaoAgendarAtualizacaoRealtime(){
   }, 350);
 }
 
+let atlasRPSyncEmCurso=false,atlasRPSyncTimer=null;
+async function atlasSincronizarFilaRP(){
+  if(atlasRPSyncEmCurso||atlasCargaGeral||!atlasExpedicaoModuloAtivo()||document.hidden||navigator.onLine===false)return;
+  atlasRPSyncEmCurso=true;
+  try{
+    await atlasCarregarRemessasPatrimoniais();
+    if(atlasExpedicaoModuloAtivo()&&!document.hidden)renderizarPedidos();
+  }catch(e){console.warn("Atlas RP: falha na atualização automática",e?.message||e);}
+  finally{atlasRPSyncEmCurso=false;}
+}
+function atlasIniciarSyncRP(){
+  if(atlasRPSyncTimer!==null)return;
+  atlasRPSyncTimer=setInterval(atlasSincronizarFilaRP,12000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)void atlasSincronizarFilaRP();});
+  window.addEventListener("focus",()=>void atlasSincronizarFilaRP());
+  window.addEventListener("atlas:rp-notificacao",()=>void atlasSincronizarFilaRP());
+}
 function atlasExpedicaoIniciarRealtime(){
+  atlasIniciarSyncRP();
   const banco = db();
   if(!banco?.channel) return;
 
@@ -3616,27 +3640,6 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
     return atlasNorm(remessa?.status).replaceAll(" ","_")==="EM_TRANSITO" && atlasRPReceberIds.has(Number(remessa?.id));
   }
 
-  async function atlasNotificarOrigemRP(remessa, usuario, divergencia){
-    const destinatario=Number(remessa?.solicitado_por_id || remessa?.enviado_por_id || 0);
-    if(!destinatario || destinatario === Number(usuario?.id || usuario?.usuario_id || 0)) return;
-    const gestor=window.AtlasGestorNotificacoes;
-    if(typeof gestor?.criarNotificacao !== "function"){
-      console.warn("Atlas RP: serviço de notificações indisponível. Recebimento já registrado.");
-      return;
-    }
-    const tipo=divergencia?"PATRIMONIO_TRANSFERENCIA_DIVERGENCIA":"PATRIMONIO_TRANSFERENCIA_RECEBIDA";
-    await gestor.criarNotificacao({
-      usuario_destino_id:destinatario,
-      empresa_id:Number(remessa.empresa_id || usuario?.empresa_id || 17),
-      tipo,
-      titulo:divergencia?"⚠ Divergência no recebimento de patrimônio":"✓ Transferência patrimonial recebida",
-      mensagem:`Remessa ${remessa.codigo || "RP-"+remessa.id}: ${divergencia?"divergência registrada":"recebimento confirmado"} por ${usuario.nome || usuario.usuario || "responsável"} em ${remessa.obra_destino_nome || "obra de destino"}.`,
-      link:"atlas.html?m=patrimonio&remessas=historico",
-      obra_origem_id:remessa.obra_origem_id,
-      obra_destino_id:remessa.obra_destino_id
-    });
-  }
-
   window.atlasConfirmarRecebimentoRemessaPatrimonial=async function(id){
     const remessaId=Number(id);
     if(!Number.isSafeInteger(remessaId) || remessaId < 1 || atlasRPRecebimentosEmAndamento.has(remessaId)) return;
@@ -3694,8 +3697,7 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
       else atlasToast((decisao.divergencia?'⚠ ':'✓ ')+confirmacaoRP);
       try{ await carregarTudo(); }
       catch(erroAtualizacao){ console.warn("Atlas RP: recebimento concluído; atualize a lista:",erroAtualizacao); }
-      try{ await atlasNotificarOrigemRP(atual,usuario,!!decisao.divergencia); }
-      catch(erroAviso){ console.warn("Atlas RP: recebimento concluído, falha ao notificar origem:",erroAviso); }
+      // Aviso ao remetente gravado pela RPC na mesma transação.
 
     }catch(erro){
       console.error("Atlas RP: falha ao receber remessa",erro);
