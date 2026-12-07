@@ -362,6 +362,7 @@
 .empresa-conteudo .obra-localizacao small{margin-top:2px;font-size:11px;line-height:1.35}
 .empresa-conteudo .obra-localizacao .btn-mini{white-space:normal;min-height:28px;padding:6px 8px;font-size:11px}
 .empresa-conteudo .emp-aviso-local{margin:6px 0 0;font-size:12px;color:#9b261a;white-space:pre-line}
+.empresa-conteudo .emp-aviso-local.emp-aviso-sucesso{color:#166534}
 @media(max-width:960px){.empresa-conteudo .empresa-linha{padding:10px;gap:7px}.empresa-conteudo .obra-endereco-layout{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:580px){.empresa-conteudo{padding:5px 4px 0 0}.empresa-conteudo .emp-modal{padding:6px}.empresa-conteudo .emp-modal-painel{max-height:calc(100dvh - 96px);width:100%}.empresa-conteudo .emp-form-scroll{padding:10px}.empresa-conteudo .emp-form .form-actions{padding:8px 10px}.empresa-conteudo .emp-form input,.empresa-conteudo .emp-form select,.empresa-conteudo .emp-form textarea{font-size:16px}}
 
@@ -655,10 +656,10 @@ window.supabaseClient = window.client;
 
 // Reutiliza o AtlasDialog carregado pelo shell. Sem fallback para popups nativos.
 let empDialogOcupado=false;
-function empAviso(mensagem){
-  if(typeof window.bdrAvisoAtlas==='function')return window.bdrAvisoAtlas(String(mensagem));
+function empAviso(mensagem,tipo){
+  if(typeof window.bdrAvisoAtlas==='function')return window.bdrAvisoAtlas(String(mensagem),'Aviso Atlas',tipo);
   const area=document.getElementById('empAvisoLocal');
-  if(area){area.hidden=false;area.textContent=String(mensagem);}
+  if(area){area.hidden=false;area.classList.toggle('emp-aviso-sucesso',tipo==='success');area.textContent=String(mensagem);}
 }
 async function empConfirmar(mensagem){
   if(empDialogOcupado)return false;
@@ -1024,7 +1025,7 @@ async function salvarEmpresa(){
     if(botao)botao.disabled=false;
     exibirFormularioEmpresa();
     await carregarEmpresas();
-    empAviso(`Cadastro confirmado! Obra ${retorno.codigo_obra} - ${retorno.nome} (ID ${retorno.id}), empresa ID ${retorno.empresa_id}.`);
+    empAviso(`Cadastro confirmado com sucesso! Obra ${retorno.codigo_obra} - ${retorno.nome} (ID ${retorno.id}), empresa ID ${retorno.empresa_id}. Obra disponível para você.`,"success");
   }catch(e){console.error("Erro ao cadastrar empresa/obra:",e);empAviso("Erro ao cadastrar empresa/obra: "+(e.message||String(e)));}
   finally{if(botao)botao.disabled=false;}
 }
