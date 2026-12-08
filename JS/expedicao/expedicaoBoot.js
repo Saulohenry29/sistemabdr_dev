@@ -169,7 +169,7 @@
       if(typeof global.verificarLogin==='function') global.verificarLogin();
 
       await carregarScript('./JS/expedicao/expedicaoImagens.js');
-      await carregarScript('./JS/expedicao/expedicaoCore.js');
+      await carregarScript('./JS/expedicao/expedicaoCore.js?v=20261208-multi-obras');
 
       instalarAbaLazy();
       instalarAcoesLazy();

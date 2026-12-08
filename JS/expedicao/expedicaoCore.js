@@ -115,6 +115,30 @@ function usuarioAtual(){ try{ const u=localStorage.getItem("usuario_logado") || 
    obtida exclusivamente pela RPC do backend; obras_liberadas permanecem apenas
    como escopo de consulta/permissão. */
 let atlasObraOperacionalId = 0;
+// Escopo de operação confirmado pelo servidor, nunca pelo cache/localStorage.
+let atlasEscopoOperacional = null;
+function atlasEscopoAtual(){
+  return atlasEscopoOperacional?.usuarioId === Number(usuarioAtual()?.id || usuarioAtual()?.usuario_id || 0)
+    ? atlasEscopoOperacional : null;
+}
+async function atlasCarregarEscopoOperacional(){
+  atlasEscopoOperacional = null;
+  const usuarioId=Number(usuarioAtual()?.id || usuarioAtual()?.usuario_id || 0);
+  if(!usuarioId) return;
+  const auth=await db().auth.getUser();
+  if(auth.error || !auth.data?.user?.id) throw new Error("Sessão não autenticada.");
+  const [vinculos,cadastro] = await Promise.all([
+    db().from("usuario_obras").select("obra_id").eq("usuario_id",usuarioId),
+    db().from("usuarios_sistema").select("id,permissoes,empresa_id,ativo,auth_status").eq("id",usuarioId).eq("auth_user_id",auth.data.user.id).maybeSingle()
+  ]);
+  if(vinculos.error || cadastro.error || !cadastro.data?.ativo || cadastro.data.auth_status !== "ATIVO")
+    throw new Error("Não foi possível confirmar as obras de atuação do usuário.");
+  if(Number(usuarioAtual()?.id || usuarioAtual()?.usuario_id || 0)!==usuarioId) return;
+  const permissoes=new Set(String(cadastro.data.permissoes||"").toUpperCase().split(/[;,|]/).map(v=>v.trim()));
+  const obrasVinculadas=new Set((vinculos.data||[]).map(v=>Number(v.obra_id)).filter(Boolean));
+  const obrasOperacionais=new Set([...obrasVinculadas].filter(id=>id===atlasObraOperacionalId || permissoes.has("EXPEDICAO_OBRA_"+id)));
+  atlasEscopoOperacional={usuarioId,permissoes,obrasVinculadas,obrasOperacionais,empresaId:Number(cadastro.data.empresa_id)};
+}
 
 async function carregarContextoOperacionalExpedicao(){
   const u = usuarioAtual() || {};
@@ -220,6 +244,8 @@ async function carregarTudo(){
   const onlineReal = await bdrExpOnlineReal();
 
   if(!onlineReal){
+    atlasEscopoOperacional=null;
+    atlasRPAutorizadas.clear();
     carregarContextoOperacionalExpedicaoCache();
     const cache = carregarCacheExpedicao();
     if(cache){
@@ -240,6 +266,7 @@ async function carregarTudo(){
 
   try{
     await carregarContextoOperacionalExpedicao();
+    try{await atlasCarregarEscopoOperacional();}catch(e){console.warn("Expedição: recebimentos de pedidos indisponíveis até confirmar as permissões.",e);}
     // Os nomes das obras da Expedição seguem o escopo autorizado no servidor.
     // Não altera o escopo de atuação do Patrimônio nem a consulta dos itens.
     const ob = await db().rpc("atlas_obras_destino_expedicao");
@@ -252,6 +279,8 @@ async function carregarTudo(){
     window.obras = obras;
     renderizarTudo();
   }catch(e){
+    atlasEscopoOperacional=null;
+    atlasRPAutorizadas.clear();
     if(bdrExpErroInternet(e)){
       const cache = carregarCacheExpedicao();
       if(cache){
@@ -271,10 +300,32 @@ async function carregarTudo(){
    Nenhuma ação de recebimento é criada nesta etapa. */
 let atlasRemessasPatrimoniais = [];
 let atlasRemessasErro = "";
+let atlasRPAutorizadas = new Set();
+let atlasRPUsuarioId = 0;
+async function atlasAtualizarRPAutorizadas(){
+  atlasRPAutorizadas = new Set();
+  atlasRPUsuarioId = 0;
+  const uid=Number(usuarioAtual()?.id || usuarioAtual()?.usuario_id || 0);
+  if(!uid) return atlasRPAutorizadas;
+  const {data,error}=await db().rpc("atlas_rp_recebimentos_autorizados");
+  if(error) throw error;
+  if(!Array.isArray(data)) throw new Error("Resposta inválida ao consultar recebimentos autorizados.");
+  if(Number(usuarioAtual()?.id || usuarioAtual()?.usuario_id || 0)!==uid) return atlasRPAutorizadas;
+  atlasRPAutorizadas=new Set(data.map(Number).filter(id=>Number.isSafeInteger(id)&&id>0));
+  atlasRPUsuarioId=uid;
+  return atlasRPAutorizadas;
+}
+function atlasRPApta(r){
+  return atlasRPUsuarioId===Number(usuarioAtual()?.id || usuarioAtual()?.usuario_id || 0)
+    && String(r?.status||"").toUpperCase()==="EM_TRANSITO"
+    && atlasRPAutorizadas.has(Number(r.id));
+}
 
 async function atlasCarregarRemessasPatrimoniais(){
   atlasRemessasPatrimoniais = [];
   atlasRemessasErro = "";
+  atlasRPAutorizadas.clear();
+  atlasRPUsuarioId=0;
   try{
     const resultado = await db().from("atlas_patrimonio_remessas")
       .select("*")
@@ -282,7 +333,18 @@ async function atlasCarregarRemessasPatrimoniais(){
       .limit(200);
     if(resultado.error) throw resultado.error;
     atlasRemessasPatrimoniais = resultado.data || [];
+    const autorizadas=await atlasAtualizarRPAutorizadas();
+    // A fila de recebimento não pode perder remessas antigas pelo limite do histórico.
+    const existentes=new Set(atlasRemessasPatrimoniais.map(r=>Number(r.id)));
+    const faltantes=[...autorizadas].filter(id=>!existentes.has(id));
+    for(let i=0;i<faltantes.length;i+=100){
+      const pendentes=await db().from("atlas_patrimonio_remessas").select("*").in("id",faltantes.slice(i,i+100));
+      if(pendentes.error) throw pendentes.error;
+      atlasRemessasPatrimoniais.push(...(pendentes.data||[]));
+    }
   }catch(erro){
+    atlasRPAutorizadas.clear();
+    atlasRPUsuarioId=0;
     atlasRemessasErro = String(erro?.message || erro);
     console.error("Atlas Expedição — consulta de remessas patrimoniais:", erro);
   }
@@ -546,22 +608,10 @@ async function carregarPedidos(){
     pedidos = pedidos.map(p=>({...p, itens_retirada: itens.filter(i=>String(i.pedido_id)===String(p.id))}));
   }
 
-  // Para remessas em trânsito, o papel ORIGEM/DESTINO e a etapa visual
-  // vêm da função oficial do banco, não são inferidos por obras_liberadas.
-  const usuarioId = Number(usuarioAtual()?.id || usuarioAtual()?.usuario_id || 0);
-  const emTransito = pedidos.filter(p => String(p.status || "").toUpperCase().replaceAll(" ", "_") === "EM_TRANSITO");
-  if(usuarioId && emTransito.length){
-    const contextos = await Promise.all(emTransito.map(async p => {
-      const { data, error } = await db().rpc("atlas_contexto_expedicao", {
-        p_pedido_id: Number(p.id),
-        p_usuario_id: usuarioId
-      });
-      if(error) throw new Error(`Falha ao obter contexto da remessa ${p.codigo || p.id}: ${error.message}`);
-      return [Number(p.id), Array.isArray(data) ? (data[0] || null) : data];
-    }));
-    const porPedido = new Map(contextos);
-    pedidos = pedidos.map(p => ({...p, _atlas_contexto: porPedido.get(Number(p.id)) || null}));
-  }
+  // O papel é determinado por etapa e pela obra de atuação confirmada.
+  // A confirmação do recebimento continua transacional no backend.
+  pedidos=pedidos.map(p=>({...p,_atlas_contexto:null}));
+
 }
 
 function atualizarKPIs(){
@@ -3248,35 +3298,26 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
   }
   function atlasPodeNfe(p){ return atlasPodeAutorizar(p); }
 
-  /*
-   * Contexto operacional da Expedição:
-   * obras_liberadas definem o que o usuário pode consultar/acompanhar, mas não
-   * transformam todas essas obras na posição operacional atual do usuário.
-   * Para decidir quem está do lado remetente e quem está do lado destinatário,
-   * usamos a obra operacional principal definida em atlas_usuario_obras. Isso
-   * impede que um MASTER com acesso às duas obras assuma os dois lados da remessa.
-   */
+  // A base continua controlando as etapas de envio, separação e fiscal.
+  // Recebimento usa as obras de atuação autorizadas.
   function atlasNaObraOrigemOperacional(p){
     if(atlasOwnerGlobal()) return true;
-    if(p?._atlas_contexto) return atlasNorm(p._atlas_contexto.papel_no_pedido) === "ORIGEM";
-    return !!atlasObraUsuario() && atlasObraUsuario() === atlasObraOrigem(p);
+    return !!atlasObraOperacionalId && atlasObraOrigem(p)===atlasObraOperacionalId;
   }
   function atlasNaObraDestinoOperacional(p){
-    if(atlasOwnerGlobal()) return true;
-    if(p?._atlas_contexto) return atlasNorm(p._atlas_contexto.papel_no_pedido) === "DESTINO";
-    return !!atlasObraUsuario() && atlasObraUsuario() === atlasObraDestino(p);
+    return atlasEscopoAtual()?.obrasOperacionais.has(atlasObraDestino(p)) === true;
   }
   function atlasPodeReceber(p){
-    if(atlasOwnerGlobal()) return true;
-    if(p?._atlas_contexto) return p._atlas_contexto.pode_receber === true;
-    return atlasNaObraDestinoOperacional(p);
+    const contexto=atlasEscopoAtual();
+    if(!contexto || !atlasNaObraDestinoOperacional(p)) return false;
+    if(!contexto.permissoes.has("CONFERIR_MERCADORIA")) return false;
+    if(p?.empresa_id && Number(p.empresa_id)!==contexto.empresaId) return false;
+    return ["EM_TRANSITO","AGUARDANDO_CONFERENCIA"].includes(atlasStatus(p));
   }
 
-  // As obras extras configuradas em Permissões > Empresas / obras visíveis
-  // servem somente à CONSULTA na Expedição. Nunca concedem operação na origem,
-  // recebimento no destino ou acesso administrativo ao patrimônio.
+  // Obras extras de Expedição sem vínculo de atuação continuam somente consulta.
   function atlasObrasVisiveisExpedicao(){
-    const ids = new Set(atlasObrasUsuario());
+    const ids = new Set([...atlasObrasUsuario(),...(atlasEscopoAtual()?.obrasVinculadas||[])]);
     for(const permissao of atlasPermissoes()){
       const match = /^EXPEDICAO_OBRA_([1-9]\d*)$/.exec(permissao);
       if(match) ids.add(Number(match[1]));
@@ -3397,13 +3438,57 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
 
   /* RP utiliza a apresentação oficial do modal, mas nunca o identificador
      nem as operações de um PED. Não altera a proteção de pedidos existente. */
+  const atlasRPEmAndamento=new Set();
+  window.atlasConfirmarRecebimentoRemessaPatrimonial=async function(id){
+    const remessaId=Number(id);
+    if(atlasRPEmAndamento.has(remessaId)) return;
+    const remessa=atlasRemessasPatrimoniais.find(r=>Number(r.id)===remessaId);
+    if(!remessa || !atlasRPApta(remessa)) return atlasToast("Recebimento não autorizado para esta remessa.");
+    atlasRPEmAndamento.add(remessaId);
+    const btn=document.getElementById("atlasRPBtnReceber");
+    if(btn) btn.disabled=true;
+    try{
+      await window.AtlasExpedicaoLoader.modulo("modal");
+      const decisao=await window.AtlasModal.recebimento({
+        id:remessaId, _atlas_codigo_curto:"RP-"+remessaId,
+        obra_origem_id:remessa.obra_origem_id,obra_destino_id:remessa.obra_destino_id,
+        solicitante:remessa.enviado_por_nome,motorista_nome:remessa.motorista,
+        transportadora:remessa.veiculo,veiculo_placa:remessa.placa
+      });
+      if(!decisao) return;
+      await atlasAtualizarRPAutorizadas();
+      if(!atlasRPApta(remessa)) throw new Error("A autorização ou o status da remessa mudou. Atualize a Expedição.");
+      const u=atlasUsuario();
+      const local=String(document.getElementById("atlasRPLocalRecebimento")?.value||"").trim();
+      const {data,error}=await db().rpc("atlas_receber_transferencia_patrimonial",{
+        p_remessa_id:remessaId,p_recebido_por_id:Number(u.id||u.usuario_id),p_recebido_por_nome:u.nome||u.usuario,
+        p_condicao:decisao.divergencia?"DIVERGENCIA":"BOA",
+        p_observacao_recebimento:decisao.observacao||null,p_localizacao_destino:local||null,
+        p_status_destino:decisao.status_final||"ESTOQUE"
+      });
+      if(error) throw error;
+      atlasRPAutorizadas.delete(remessaId);
+      remessa.status=decisao.divergencia?"RECEBIDA_DIVERGENCIA":"RECEBIDA";
+      fecharModalDetalhe();
+      renderizarPedidos();
+      atlasToast(decisao.divergencia?"Divergência registrada; patrimônio não transferido.":"Recebimento confirmado: "+Number(data||0)+" patrimônio(s).");
+      // A RPC já grava histórico e notifica a origem. Não duplicar avisos.
+      try{await carregarTudo();}catch(e){console.error("Recebimento confirmado; falha ao atualizar a lista.",e);}
+    }catch(e){
+      window.AtlasModal?.erro?.("Não foi possível receber a remessa: "+(e.message||e));
+    }finally{
+      atlasRPEmAndamento.delete(remessaId);
+      if(btn?.isConnected) btn.disabled=false;
+    }
+  };
+
   window.atlasAbrirRemessaPatrimonial = async function(id){
     const remessa = atlasRemessasPatrimoniais.find(r=>Number(r.id)===Number(id));
     if(!remessa) return atlasToast("⚠ Transferência não encontrada. Atualize a tela.");
     const u = atlasUsuario();
     const escopo = atlasObrasVisiveisExpedicao();
     const nome = atlasNorm(u.nome || "");
-    if(Number(u.id || u.usuario_id) !== 1 &&
+    if(!atlasRPApta(remessa) && Number(u.id || u.usuario_id) !== 1 &&
        !escopo.has(Number(remessa.obra_origem_id)) &&
        !escopo.has(Number(remessa.obra_destino_id)) &&
        !(nome && nome === atlasNorm(remessa.enviado_por_nome))){
@@ -3461,10 +3546,14 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
         `;
         document.head.appendChild(css);
       }
+      if(!document.getElementById("atlasRPFooterCss")){
+        const css=document.createElement("style"); css.id="atlasRPFooterCss";
+        css.textContent=`.atlas-rp-footer{padding:12px;display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid #e2e8f0}.atlas-rp-footer label{flex:1 1 200px;font-size:12px}.atlas-rp-footer input{display:block;width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px}.atlas-rp-footer button{border:0;border-radius:8px;background:#15803d;color:#fff;padding:12px;font-weight:700}.atlas-rp-footer button:disabled{opacity:.5}`; document.head.appendChild(css);
+      }
       const e = v=>esc(v ?? "-");
       const origem=remessa.obra_origem_nome || nomeObra(remessa.obra_origem_id);
       const destino=remessa.obra_destino_nome || nomeObra(remessa.obra_destino_id);
-      const finalizado=["RECEBIDA","RECEBIDO","RECEBIDO_COM_DIVERGENCIA"].includes(String(remessa.status).toUpperCase());
+      const finalizado=["RECEBIDA","RECEBIDO","RECEBIDA_DIVERGENCIA","RECEBIDO_COM_DIVERGENCIA"].includes(String(remessa.status).toUpperCase());
       const etapas = [
         ["Transferido",true],["Em trânsito",true],["A receber",false],["Recebido",finalizado]
       ].map(([label,ok],idx)=>`<div class="atlas-rec-etapa ${ok?"ok":idx===2?"atual":""}"><i>${ok?"✓":idx+1}</i>${label}</div>`).join("");
@@ -3479,13 +3568,14 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
             <div class="atlas-rec-card"><small>Destino</small><b title="${e(destino)}">${e(destino)}</b></div>
             <div class="atlas-rec-card"><small>Data de saída</small><b>${e(dataBR(remessa.enviado_em))}</b></div>
           </div>
-          <div class="atlas-rec-transporte"><strong>🚚 Transporte</strong><div><small>Motorista</small><b>${e(remessa.motorista_nome)}</b></div><div><small>Placa</small><b>${e(remessa.veiculo_placa)}</b></div><div><small>Transportadora</small><b>${e(remessa.transportadora)}</b></div><button class="atlas-rec-link" type="button" onclick="document.getElementById('atlasRecHistorico')?.setAttribute('open','open')">Ver detalhes</button></div>
+          <div class="atlas-rec-transporte"><strong>🚚 Transporte</strong><div><small>Motorista</small><b>${e(remessa.motorista||remessa.motorista_nome)}</b></div><div><small>Placa</small><b>${e(remessa.placa||remessa.veiculo_placa)}</b></div><div><small>Transportadora</small><b>${e(remessa.veiculo||remessa.transportadora)}</b></div><button class="atlas-rec-link" type="button" onclick="document.getElementById('atlasRecHistorico')?.setAttribute('open','open')">Ver detalhes</button></div>
           <div class="atlas-rec-secao"><div class="atlas-rec-secao-head">📦 Patrimônios da transferência (${itens.length})</div><div class="atlas-rec-itens">${itens.map((i,idx)=>`<div class="atlas-rec-item"><div class="atlas-rec-item-num">${idx+1}</div><div class="atlas-rec-item-cod">${e(i.codigo_qr)}</div><div class="atlas-rec-item-desc">${e(i.nome_bem)}</div><div class="atlas-rec-qtd">Qtd. 1</div><div class="atlas-rec-item-un">UN</div></div>`).join("") || '<div class="cart-empty">Nenhum patrimônio encontrado.</div>'}</div></div>
           <div class="atlas-rec-compactos">
             <details class="atlas-rec-dobra" id="atlasRecHistorico"><summary>📄 Histórico da remessa ⌄</summary><div class="atlas-rec-dobra-conteudo">Saída: ${e(dataBR(remessa.enviado_em))}<br>${e(origem)} → ${e(destino)}<br>Responsável: ${e(remessa.enviado_por_nome)}</div></details>
             <details class="atlas-rec-dobra"><summary>🧾 Documentos relacionados ⌄</summary><div class="atlas-rec-dobra-conteudo">Nenhum documento vinculado nesta visualização.</div></details>
           </div>
-        </div>`;
+        </div>
+        ${atlasRPApta(remessa)?`<div class="atlas-rp-footer"><label>Localização final (opcional)<input id="atlasRPLocalRecebimento" maxlength="180"></label><button id="atlasRPBtnReceber" type="button" onclick="atlasConfirmarRecebimentoRemessaPatrimonial(${Number(remessa.id)})">✓ Confirmar recebimento</button></div>`:""}`;
       modal.classList.add("ativo");
     }catch(erro){
       console.error("Atlas: não foi possível abrir remessa patrimonial",erro);
@@ -3496,25 +3586,19 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
   function atlasRenderizarRemessasPatrimoniais(){
     const u = atlasUsuario();
     const uid = Number(u.id || u.usuario_id || 0);
-    const operacional = Number(atlasObraOperacionalId || 0);
     const escopo = atlasObrasVisiveisExpedicao();
     const normalizar = v => atlasNorm(v);
     const nomeAtual = normalizar(u.nome || "");
     const visiveis = atlasRemessasPatrimoniais.filter(r =>
-      uid === 1 ||
+      atlasRPApta(r) || uid === 1 ||
       escopo.has(Number(r.obra_origem_id)) ||
       escopo.has(Number(r.obra_destino_id)) ||
       (nomeAtual && normalizar(r.enviado_por_nome) === nomeAtual)
     );
 
     const emTransito = r => normalizar(r.status).replaceAll(" ", "_") === "EM_TRANSITO";
-    const destino = visiveis.filter(r => emTransito(r) && operacional &&
-      Number(r.obra_destino_id) === operacional);
-    const transito = visiveis.filter(r => emTransito(r) &&
-      (uid === 1 ||
-       (operacional && Number(r.obra_origem_id) === operacional) ||
-       (nomeAtual && normalizar(r.enviado_por_nome) === nomeAtual)) &&
-      !(uid !== 1 && operacional && Number(r.obra_destino_id) === operacional));
+    const destino = visiveis.filter(atlasRPApta);
+    const transito = visiveis.filter(r => emTransito(r) && !atlasRPApta(r));
     const historico = visiveis.filter(r =>
       ["RECEBIDA", "RECEBIDO", "RECEBIDA_DIVERGENCIA",
        "RECEBIDO_COM_DIVERGENCIA", "CANCELADA"].includes(
@@ -3534,10 +3618,10 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
     }
 
     if(atlasRemessasErro){
-      const el = document.getElementById("listaTransito");
+      const el = document.getElementById("listaReceber");
       if(el){
         el.insertAdjacentHTML("beforeend",
-          `<div class="cart-empty">Não foi possível consultar as transferências patrimoniais. Confira o console do navegador.</div>`);
+          `<div class="cart-empty">Não foi possível confirmar as remessas patrimoniais autorizadas. Atualize a Expedição.</div>`);
       }
     }
   }
@@ -3580,10 +3664,8 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
 
     const transito = todos.filter(p => {
       if(atlasStatus(p) !== "EM_TRANSITO") return false;
-      if(atlasOwnerGlobal()) return true;
-      // Quem pertence ao destino trabalha pela fila A receber, não pela fila Em trânsito.
-      if(atlasNaObraDestinoOperacional(p)) return false;
-      return atlasNaObraOrigemOperacional(p) || atlasPedidoDoUsuario(p);
+      if(atlasPodeReceber(p)) return false;
+      return atlasPodeAcompanhar(p);
     });
 
     const historico = todos.filter(p => [
