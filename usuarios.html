@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Usuários</title>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
-<link rel="stylesheet" href="./CSS/atlasUsuarios.css?v=20260917-shell">
-<style>html,body{width:100%;height:100%;margin:0;overflow:hidden}body>.bdr-main{width:100%;height:100%;min-height:0}.atlas-shell-module[data-module="usuarios"]{display:block;width:100%;height:100%;min-height:0}</style>
+<link rel="stylesheet" href="./CSS/atlasUsuarios.css?v=20261208-usuarios-mobile">
+<style>html,body{width:100%;height:100%;margin:0;overflow:hidden}body>.bdr-main{width:100%;height:100%;min-height:0}.atlas-shell-module[data-module="usuarios"]{display:block;width:100%;height:100%;min-height:0}
+@media(max-width:1200px){html,body{height:100%;min-height:0;overflow:hidden}body>.bdr-main{height:100%;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}.atlas-shell-module[data-module="usuarios"]{height:auto;min-height:100%;overflow:visible}}
+</style>
 </head>
 <body>
 <main class="bdr-main">
-<section aria-hidden="true" class="atlas-shell-module" data-module="usuarios">
+<section class="atlas-shell-module" data-module="usuarios">
 <div class="atlas-users-main">
 <section class="atlas-users-workspace">
 <aside class="atlas-users-list-panel">
@@ -28,6 +30,7 @@
 <section class="atlas-user-detail-panel" id="atlasUserDetailPanel">
 <div class="atlas-no-selection" id="semUsuario"><i class="fa-solid fa-user-check"></i><h2>Selecione um funcionário</h2><p>O cadastro será aberto aqui, sem pular a página.</p></div>
 <div hidden="" id="conteudoUsuario">
+<button class="atlas-btn light atlas-mobile-back" id="btnVoltarListaUsuarios" type="button"><i class="fa-solid fa-arrow-left"></i> Voltar à lista de usuários</button>
 <div class="atlas-selected-header">
 <div class="atlas-selected-main"><div class="atlas-avatar selected" id="selectedAvatar">--</div><div><h2 id="selectedName">-</h2><p id="selectedLogin">-</p><span class="atlas-status active" id="selectedStatus">ATIVO</span></div></div>
 <div class="atlas-selected-meta"><div><small>Perfil atual</small><strong id="selectedProfile">-</strong></div><div><small>Último acesso</small><strong id="selectedLastAccess">Não informado</strong></div><div><small>Obras de atuação</small><strong id="selectedWork">-</strong></div></div>
@@ -140,6 +143,6 @@
 </div>
 </section>
 </main>
-<script src="./JS/atlasUsuarios.js?v=20260917-shell"></script>
+<script src="./JS/atlasUsuarios.js?v=20261208-usuarios-mobile"></script>
 </body>
 </html>

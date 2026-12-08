@@ -1122,17 +1122,20 @@
   }
 }
 
-@media(max-width:1200px){
-  html,
-  body{
-    height:auto!important;
-    overflow-y:auto!important;
-  }
+.atlas-mobile-back{display:none;}
 
+@media(max-width:1200px){
+  :scope{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
+  .atlas-users-workspace{align-content:start;grid-auto-rows:max-content;}
+  .atlas-users-workspace:not(.atlas-mobile-detail) .atlas-user-detail-panel{display:none;}
+  .atlas-users-workspace.atlas-mobile-detail .atlas-users-list-panel{display:none;}
+  .atlas-users-workspace.atlas-mobile-detail .atlas-user-detail-panel{display:flex;}
+  .atlas-mobile-back{display:flex!important;align-self:flex-start;margin:10px 12px;min-height:40px;}
   .atlas-users-main{
     height:auto!important;
-    min-height:100vh!important;
-    padding:8px 8px 96px!important;
+    min-height:0!important;
+    max-height:none!important;
+    padding:8px 8px 20px!important;
     overflow:visible!important;
   }
 
@@ -1146,11 +1149,14 @@
   .atlas-users-list-panel,
   .atlas-user-detail-panel{
     height:auto;
-    min-height:570px;
+    min-height:0;
   }
 
   .atlas-users-list{
-    max-height:620px;
+    flex:0 0 auto;
+    max-height:none;
+    overflow:visible;
+    overscroll-behavior:auto;
   }
 
   #conteudoUsuario{
@@ -1159,6 +1165,8 @@
 
   .atlas-tab-scroll-area{
     overflow:visible;
+    flex:0 0 auto;
+    overscroll-behavior:auto;
   }
 
   .atlas-users-table-head{

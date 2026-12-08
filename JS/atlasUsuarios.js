@@ -1844,6 +1844,7 @@
         }
         await load();
         await selectUser(retorno.funcionario.id);
+        mostrarFichaMobile(true);
         toast(retorno.mensagem||"Usuário criado no Supabase Auth.");
       }catch(erro){alert("Cadastro seguro não concluído: "+erro.message)}
       return;
@@ -1887,6 +1888,7 @@
       const salvoLocal=STATE.users.find(u=>Number(u.id)===Number(saved.id));
       if(salvoLocal) salvoLocal._obra_operacional_id=saved._obra_operacional_id;
       selectUser(saved.id);
+      mostrarFichaMobile(true);
       if(Number(saved.id)===currentId()){
         const atualizado=STATE.users.find(u=>Number(u.id)===Number(saved.id))||saved;
         localStorage.setItem("usuario_logado",JSON.stringify(atualizado));
@@ -1918,7 +1920,27 @@
   function openProfileEditor(profile){if(!currentIsOwner())return;$("#editProfileId").value=profile.id||"";$("#editProfileName").value=profile.nome||"";$("#editProfileDescription").value=profile.descricao||"";modal("modalEditarPerfil",true)}
   async function saveProfileModel(){if(!currentIsOwner()||!STATE.selected)return;const id=$("#editProfileId").value;const nome=$("#editProfileName").value.trim();if(!id||!nome){alert("Informe o nome do perfil.");return}const payload={nome,descricao:$("#editProfileDescription").value.trim()||null,permissoes:[...STATE.draft.permissions].join(","),ativo:true};const r=await db().from("perfis_rapidos").update(payload).eq("id",id).select();if(r.error){alert("Erro ao salvar perfil: "+r.error.message);return}modal("modalEditarPerfil",false);STATE.profiles=await loadSafe("perfis_rapidos","id");STATE.profiles=STATE.profiles.filter(p=>p.ativo!==false);renderProfiles();toast("Modelo do perfil rápido atualizado.")}
 
+  // Em telas menores, a ficha ocupa a tela inteira; a lista conserva busca e filtros.
+  const telaUsuariosCompacta=()=>global.matchMedia("(max-width: 1200px)").matches;
+  function mostrarFichaMobile(abrir){
+    const workspace=$(".atlas-users-workspace");
+    if(!workspace||!telaUsuariosCompacta()) return;
+    workspace.classList.toggle("atlas-mobile-detail",abrir);
+    const scroller=$("body > .bdr-main");
+    if(scroller) scroller.scrollTop=0;
+    document.scrollingElement?.scrollTo(0,0);
+    if(abrir) $("#filtroBusca")?.blur();
+  }
+  function abrirUsuarioPelaLista(id){
+    if(String(STATE.selected?.id)!==String(id)){
+      if(telaUsuariosCompacta() && STATE.dirty && !global.confirm("Há alterações não salvas. Deseja descartá-las e abrir outro usuário?")) return;
+      selectUser(id);
+    }
+    mostrarFichaMobile(true);
+  }
+
   function bind(){
+    $("#btnVoltarListaUsuarios")?.addEventListener("click",()=>mostrarFichaMobile(false));
     ["filtroBusca","filtroPerfil","filtroObraUsuario","filtroStatusUsuario"].forEach(id=>{
       const campo=$("#"+id);
       if(!campo)return;
@@ -1927,7 +1949,7 @@
         ()=>{
           STATE.page=1;
           renderUsers();
-          if(id==="filtroBusca"){
+          if(id==="filtroBusca" && !telaUsuariosCompacta()){
             const encontrados=filteredUsers();
             if(encontrados.length===1 && String(STATE.selected?.id)!==String(encontrados[0].id)){
               selectUser(encontrados[0].id);
@@ -1945,7 +1967,7 @@
       if(!row) return;
 
       event.preventDefault();
-      if(String(STATE.selected?.id)!==String(row.dataset.userId)) selectUser(row.dataset.userId);
+      abrirUsuarioPelaLista(row.dataset.userId);
     });
 
     userList?.addEventListener("keydown", event => {
@@ -1957,7 +1979,7 @@
       if(!row) return;
 
       event.preventDefault();
-      if(String(STATE.selected?.id)!==String(row.dataset.userId)) selectUser(row.dataset.userId);
+      abrirUsuarioPelaLista(row.dataset.userId);
     });
     $("#paginacaoUsuarios")?.addEventListener("click", event => {
       const button =
