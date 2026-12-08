@@ -9,7 +9,8 @@
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="stylesheet" href="./CSS/layout-bdr.css">
   <link rel="stylesheet" href="./CSS/bdr-fix-menu-final.css">
-  <link rel="stylesheet" href="./CSS/atlas-topbar.css">
+  <link rel="stylesheet" href="./CSS/atlas-topbar.css?v=20261207-responsivo-audio">
+  <link rel="stylesheet" href="./CSS/atlas-comunicacao.css?v=20261207-tarefas-compactas">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <style>
   :root{--screen-zoom:1!important;}
@@ -37,18 +38,19 @@
   }
   </style>
   <script src="./JS/componentes/atlasMenu.js?v=20261202-scanner-local" defer></script>
-  <script src="./JS/componentes/atlasTopo.js" defer></script>
+  <script src="./JS/componentes/atlasTopo.js?v=20261207-central" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js" defer></script>
   <script src="./JS/supabaseClient.js" defer></script>
   <script src="./JS/auth.js?v=20261126-sessao-central" defer></script>
   <script src="./JS/bdrCore.js" defer></script>
-  <script src="./JS/atlasAudio/atlasAudio.js?v=20261130-audio-opcional" defer></script>
+  <script src="./JS/atlasAudio/atlasAudio.js?v=20261207-audio-recebimento" defer></script>
   <script src="./JS/atlasDialog.js" defer></script>
   <script src="./JS/pwa-update.js?v=20261126-pwa-login" defer></script>
   <script src="./JS/atlasBadge.js?v=20261126-pwa-update" defer></script>
-  <script src="./JS/bdrNotificacoes.js?v=20261204-sync-rp-shell" defer></script>
+  <script src="./JS/bdrNotificacoes.js?v=20261207-central" defer></script>
   <script src="./JS/bdrMenuPermissoes.js" defer></script>
   <script src="./JS/atlasTopbar.js" defer></script>
+  <script src="./JS/atlasComunicacao.js?v=20261207-tarefas-compactas" defer></script>
   <!-- NIIMBOT: instancia BLE na janela principal (Bluefy/iPhone e navegadores Web Bluetooth). -->
   <script src="./JS/impressao/niimbot.js?v=20261115-shell-ble01" defer></script>
   <link rel="stylesheet" href="./CSS/pwa-update.css?v=20261126-pwa-update">
@@ -360,8 +362,8 @@
 
       // Deep-links chegam ao shell como atlas.html?m=expedicao&aba=...&pedido=...
       // e precisam ser repassados ao iframe do módulo.
-      query.forEach((valor,chave)=>{ if(chave!=='m') extras.set(chave,valor); });
-      hash.forEach((valor,chave)=>{ if(chave!=='m') extras.set(chave,valor); });
+      query.forEach((valor,chave)=>{ if(chave!=='m'&&chave!=='com_tarefa') extras.set(chave,valor); });
+      hash.forEach((valor,chave)=>{ if(chave!=='m'&&chave!=='com_tarefa') extras.set(chave,valor); });
 
       return { modulo, parametros:extras.toString() };
     }

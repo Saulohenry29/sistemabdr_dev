@@ -283,7 +283,6 @@ async function atlasCarregarTudoInterno(tentativaAuth=false){
       window.pedidos = pedidos;
       window.obras = obras;
       renderizarTudo();
-      console.log("📦 Expedição carregada do cache local.");
       return;
     }
 
@@ -2782,7 +2781,6 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
     try{
       document.querySelectorAll(`button[onclick*="${id}"]`).forEach(btn => { btn.disabled = true; btn.innerText = "Concluindo..."; });
       if(window.AtlasLogistica?.finalizarSeparacao){
-        console.log("📦 Atlas Logística: finalizando separação", id);
         await window.AtlasLogistica.finalizarSeparacao(id);
       }else if(window.AtlasWorkflow?.finalizarSeparacao){
         await window.AtlasWorkflow.finalizarSeparacao(id);

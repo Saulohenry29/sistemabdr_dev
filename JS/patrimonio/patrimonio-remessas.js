@@ -402,7 +402,6 @@
       // Se faltar vínculo/preferência, registrar no console; não enviar globalmente.
       if(!total)console.warn('Atlas Remessas: aviso não enviado; nenhum destinatário elegível validado.');
 
-      console.info(`Atlas Remessas: ${total||0} destinatário(s) avisado(s) na obra de destino.`);
       return total||0;
     }catch(e){ console.warn('Atlas Remessas: notificação de destino não enviada',e.message||e); return 0; }
   }

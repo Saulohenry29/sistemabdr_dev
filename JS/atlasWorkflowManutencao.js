@@ -631,5 +631,4 @@
     moedaNumero
   };
 
-  console.log("✅ ATLAS WORKFLOW MANUTENÇÃO carregado - saída/token atômicos e responsável da sessão");
 })();

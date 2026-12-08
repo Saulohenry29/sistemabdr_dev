@@ -118,7 +118,7 @@ function atlasAudioScannerErro(){
   try{ return window.AtlasAudio?.scannerErro?.() || false; }catch(e){ return false; }
 }
 function atlasAudioConcluido(){
-  try{ return window.AtlasAudio?.concluido?.() || false; }catch(e){ return false; }
+  try{ return window.AtlasAudio?.expedicaoConfirmacao?.() || false; }catch(e){ return false; }
 }
 
 window.atlasAudioScannerOK = atlasAudioScannerOK;

@@ -438,7 +438,7 @@ async function salvar(contexto){
     }
 
     if(criados){
-      window.AtlasAudio?.concluido?.();
+      window.AtlasAudio?.patrimonioConfirmacao?.();
       if(typeof atlasAvisoPatrimonio === "function"){
         atlasAvisoPatrimonio(
           "✅ Cadastro em lote concluído",

@@ -112,6 +112,9 @@
   overflow:visible;
 }
 
+.bdr-top-actions[data-atlas-com-loading] > #atlasComAcoes,
+.bdr-top-actions[data-atlas-com-loading] > .notif-wrap{visibility:hidden}
+
 .notif-wrap,
 .user-menu,
 .dash-user,
@@ -528,6 +531,9 @@ min-width:32px;
 }
 
 #atlasOverlayPortal > *{pointer-events:auto;}
+/* Sininho acima da central flutuante, sem alterar a camada de outros menus. */
+#atlasOverlayPortal:has(> .notif-dropdown.ativo),
+#atlasOverlayPortal:has(> #notifDropdown.show){z-index:calc(var(--atlas-z-overlay) - 1);}
 
 /* =========================================================
    7. RESPONSIVIDADE
@@ -592,6 +598,35 @@ min-width:32px;
   .user-dropdown{
     width:min(220px,calc(100vw - 20px));
   }
+}
+
+/* Shell responsiva: tarefas, mensagens, sino e conta permanecem juntos. */
+@media(max-width:1200px){
+  body.atlas-shell-page #atlasHeader .bdr-top-actions{
+    width:100%!important;
+    justify-content:flex-end!important;
+    flex-wrap:nowrap!important;
+    gap:10px!important;
+    min-width:0;
+  }
+  body.atlas-shell-page #atlasHeader #atlasComAcoes{
+    gap:8px;
+    margin-right:0;
+    flex-shrink:0;
+  }
+  body.atlas-shell-page #atlasHeader .notif-wrap{flex:0 0 auto}
+  body.atlas-shell-page #atlasHeader .notif-btn,
+  body.atlas-shell-page #atlasHeader #atlasComAcoes .atlas-com-icone{
+    width:40px;height:40px;min-width:40px;min-height:40px!important;
+  }
+  body.atlas-shell-page #atlasHeader #userMenuTop{min-width:0;flex:0 1 auto}
+  body.atlas-shell-page #atlasHeader .user-mini{overflow:hidden}
+  body.atlas-shell-page #atlasHeader .avatar{flex-shrink:0}
+}
+@media(max-width:420px){
+  body.atlas-shell-page #atlasHeader .bdr-top-actions{gap:7px!important}
+  body.atlas-shell-page #atlasHeader #atlasComAcoes{gap:7px}
+  body.atlas-shell-page #atlasHeader #userMenuTop{padding-right:0}
 }
 
 @media print{

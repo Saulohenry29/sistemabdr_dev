@@ -2601,21 +2601,12 @@ function atlasAlternarDadosFiscais(forcarEstado){
   }
 }
 
-// Preferencias individuais ja salvas em Minha conta / usuarios_sistema.
-// Mesmo que 'Som e aviso' esteja ativo, a categoria Patrimonio criado
-// desmarcada impede o som. A confirmacao visual continua independente.
-function atlasPodeTocarSomCriacaoPatrimonio(){
-  const permissoes=permissoesUsuarioBDR(usuarioAtual());
-  return permissoes.includes('NOTIF_PATRIMONIO_CRIACAO')
-    && !permissoes.includes('NOTIF_MODO_VISUAL')
-    && !permissoes.includes('NOTIF_MODO_SILENCIOSO');
-}
+// Som de confirmação local: independente dos avisos recebidos pelo sininho.
 function atlasTocarSomCriacaoPatrimonio(){
-  if(!atlasPodeTocarSomCriacaoPatrimonio()) return false;
   try{
     const motor=window.AtlasAudio || (window.parent!==window ? window.parent.AtlasAudio : null);
-    if(typeof motor?.concluido==='function'){
-      void motor.concluido();
+    if(typeof motor?.patrimonioConfirmacao==='function'){
+      void motor.patrimonioConfirmacao();
       return true;
     }
   }catch(e){
@@ -5074,10 +5065,6 @@ async function atlasNotificarExclusaoPatrimonio({ patrimonio, motivo, usuarioNom
       await atlasBuscarDestinatariosNotificacaoPatrimonio(empresaId, patrimonio?.obra_id);
 
     if(!destinatarios.length){
-      console.info(
-        "Atlas Patrimônio: exclusão concluída sem alerta azul. " +
-        "Nenhum outro usuário ativo está marcado para receber notificações."
-      );
       return true;
     }
 
@@ -5218,10 +5205,6 @@ async function atlasNotificarReativacaoPatrimonio({ patrimonio, usuarioNome, obr
       await atlasBuscarDestinatariosNotificacaoPatrimonio(empresaId, patrimonio?.obra_id);
 
     if(!destinatarios.length){
-      console.info(
-        "Atlas Patrimônio: reativação concluída sem alerta azul. " +
-        "Nenhum outro usuário ativo está marcado para receber notificações."
-      );
       return true;
     }
 

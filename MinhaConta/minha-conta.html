@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Atlas - Minha Conta</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./CSS/atlasMinhaConta.css">
+  <link rel="stylesheet" href="./CSS/atlasMinhaConta.css?v=audio-personalizado">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 <body>
@@ -53,14 +53,25 @@
       <footer class="card-footer"><span id="saveInfo">Nenhuma alteração pendente.</span><button class="btn primary" id="btnSalvarPreferencias" type="button"><i class="fa-solid fa-floppy-disk"></i> Salvar</button></footer>
     </section>
 
-    <section class="account-card notifications-card" aria-labelledby="audioSettingsTitle">
-      <header><div><h2 id="audioSettingsTitle"><i class="fa-solid fa-volume-high"></i> Preferências de áudio</h2><p>O Atlas inicia em silêncio. Ative apenas os sons que deseja ouvir.</p></div></header>
-      <div class="notification-list">
-        <label class="notif-option"><span><strong>Sons de notificações</strong><small>Novos avisos quando o modo de notificação permitir som.</small></span><input type="checkbox" data-audio-pref="notificacao"></label>
-        <label class="notif-option"><span><strong>Leitura de QR Code</strong><small>Confirmação ou erro ao bipar itens na separação e conferência.</small></span><input type="checkbox" data-audio-pref="scanner"></label>
-        <label class="notif-option"><span><strong>Confirmação de operações</strong><small>Som opcional após concluir uma operação.</small></span><input type="checkbox" data-audio-pref="confirmacao"></label>
+    <section class="account-card notifications-card audio-card" aria-labelledby="audioSettingsTitle">
+      <header><div><h2 id="audioSettingsTitle"><i class="fa-solid fa-volume-high"></i> Preferências de áudio</h2><p>Escolha quais sons deseja ouvir. As opções de operações são independentes do modo de avisos.</p></div></header>
+      <p class="audio-mode-info" id="audioModeInfo" role="status"></p>
+      <h3 class="audio-group-title">Avisos recebidos</h3>
+      <div class="audio-list audio-receive">
+        <div class="audio-option"><i class="fa-solid fa-comment-dots audio-option-icon" aria-hidden="true"></i><label class="audio-copy" for="audio-mensagem"><strong>Mensagens</strong><small>Novas mensagens da comunicação interna.</small></label><button class="audio-preview" type="button" data-audio-test="mensagem" aria-label="Ouvir som de Mensagens"><i class="fa-solid fa-play" aria-hidden="true"></i><span>Ouvir</span></button><label class="audio-switch"><input id="audio-mensagem" type="checkbox" data-audio-pref="mensagem" aria-label="Ativar som de Mensagens"><span aria-hidden="true"></span></label></div>
+        <div class="audio-option"><i class="fa-solid fa-list-check audio-option-icon" aria-hidden="true"></i><label class="audio-copy" for="audio-tarefa"><strong>Tarefas</strong><small>Novas tarefas e avisos de conclusão.</small></label><button class="audio-preview" type="button" data-audio-test="tarefa" aria-label="Ouvir som de Tarefas"><i class="fa-solid fa-play" aria-hidden="true"></i><span>Ouvir</span></button><label class="audio-switch"><input id="audio-tarefa" type="checkbox" data-audio-pref="tarefa" aria-label="Ativar som de Tarefas"><span aria-hidden="true"></span></label></div>
+        <div class="audio-option"><i class="fa-solid fa-bell audio-option-icon" aria-hidden="true"></i><label class="audio-copy" for="audio-notificacao"><strong>Notificações gerais</strong><small>Demais avisos que chegam pelo sininho.</small></label><button class="audio-preview" type="button" data-audio-test="notificacao" aria-label="Ouvir som de Notificações gerais"><i class="fa-solid fa-play" aria-hidden="true"></i><span>Ouvir</span></button><label class="audio-switch"><input id="audio-notificacao" type="checkbox" data-audio-pref="notificacao" aria-label="Ativar som de Notificações gerais"><span aria-hidden="true"></span></label></div>
+        <div class="audio-option"><i class="fa-solid fa-box-archive audio-option-icon" aria-hidden="true"></i><label class="audio-copy" for="audio-patrimonio"><strong>Avisos de Patrimônio</strong><small>Movimentações e avisos patrimoniais, incluindo romaneios RP.</small></label><button class="audio-preview" type="button" data-audio-test="patrimonio" aria-label="Ouvir som de Avisos de Patrimônio"><i class="fa-solid fa-play" aria-hidden="true"></i><span>Ouvir</span></button><label class="audio-switch"><input id="audio-patrimonio" type="checkbox" data-audio-pref="patrimonio" aria-label="Ativar som de Avisos de Patrimônio"><span aria-hidden="true"></span></label></div>
+        <div class="audio-option"><i class="fa-solid fa-truck-fast audio-option-icon" aria-hidden="true"></i><label class="audio-copy" for="audio-expedicao"><strong>Avisos de Expedição</strong><small>Pedidos, separação, retirada e recebimento.</small></label><button class="audio-preview" type="button" data-audio-test="expedicao" aria-label="Ouvir som de Avisos de Expedição"><i class="fa-solid fa-play" aria-hidden="true"></i><span>Ouvir</span></button><label class="audio-switch"><input id="audio-expedicao" type="checkbox" data-audio-pref="expedicao" aria-label="Ativar som de Avisos de Expedição"><span aria-hidden="true"></span></label></div>
       </div>
-      <footer class="card-footer"><span id="audioSaveInfo">Salvo por usuário neste navegador.</span><button class="btn primary" id="btnSalvarAudio" type="button"><i class="fa-solid fa-floppy-disk"></i> Salvar áudio</button></footer>
+      <h3 class="audio-group-title">Sons durante operações</h3>
+      <div class="audio-list">
+        <div class="audio-option"><i class="fa-solid fa-qrcode audio-option-icon" aria-hidden="true"></i><label class="audio-copy" for="audio-scanner"><strong>Leitura de QR Code</strong><small>Confirmação e erro ao bipar itens.</small></label><button class="audio-preview" type="button" data-audio-test="scannerOK" aria-label="Ouvir som de Leitura de QR Code"><i class="fa-solid fa-play" aria-hidden="true"></i><span>Ouvir</span></button><label class="audio-switch"><input id="audio-scanner" type="checkbox" data-audio-pref="scanner" aria-label="Ativar som de Leitura de QR Code"><span aria-hidden="true"></span></label></div>
+        <div class="audio-option"><i class="fa-solid fa-box audio-option-icon" aria-hidden="true"></i><label class="audio-copy" for="audio-patrimonioConfirmacao"><strong>Cadastro de Patrimônio</strong><small>Confirmação de cadastro individual ou em lote.</small></label><button class="audio-preview" type="button" data-audio-test="patrimonioConfirmacao" aria-label="Ouvir som de Cadastro de Patrimônio"><i class="fa-solid fa-play" aria-hidden="true"></i><span>Ouvir</span></button><label class="audio-switch"><input id="audio-patrimonioConfirmacao" type="checkbox" data-audio-pref="patrimonioConfirmacao" aria-label="Ativar som de Cadastro de Patrimônio"><span aria-hidden="true"></span></label></div>
+        <div class="audio-option"><i class="fa-solid fa-truck audio-option-icon" aria-hidden="true"></i><label class="audio-copy" for="audio-expedicaoConfirmacao"><strong>Operações de Expedição</strong><small>Confirmação de pedido e separação (nos pontos já integrados).</small></label><button class="audio-preview" type="button" data-audio-test="expedicaoConfirmacao" aria-label="Ouvir som de Operações de Expedição"><i class="fa-solid fa-play" aria-hidden="true"></i><span>Ouvir</span></button><label class="audio-switch"><input id="audio-expedicaoConfirmacao" type="checkbox" data-audio-pref="expedicaoConfirmacao" aria-label="Ativar som de Operações de Expedição"><span aria-hidden="true"></span></label></div>
+        <div class="audio-option"><i class="fa-solid fa-circle-check audio-option-icon" aria-hidden="true"></i><label class="audio-copy" for="audio-confirmacao"><strong>Outras confirmações</strong><small>Som de conclusão das demais operações integradas.</small></label><button class="audio-preview" type="button" data-audio-test="concluido" aria-label="Ouvir som de Outras confirmações"><i class="fa-solid fa-play" aria-hidden="true"></i><span>Ouvir</span></button><label class="audio-switch"><input id="audio-confirmacao" type="checkbox" data-audio-pref="confirmacao" aria-label="Ativar som de Outras confirmações"><span aria-hidden="true"></span></label></div>
+      </div>
+      <footer class="card-footer"><span id="audioSaveInfo" role="status">Salvo por usuário neste navegador.</span><button class="btn primary" id="btnSalvarAudio" type="button"><i class="fa-solid fa-floppy-disk"></i> Salvar áudio</button></footer>
     </section>
 
     <section class="account-card printer-card" aria-labelledby="printerSettingsTitle">
@@ -112,7 +123,7 @@
   </div>
 </div>
 
-<script src="../JS/atlasAudio/atlasAudio.js?v=20261130-audio-opcional"></script>
-<script src="./JS/atlasMinhaConta.js?v=20261130-audio-seletores"></script>
+<script src="../JS/atlasAudio/atlasAudio.js?v=audio-personalizado"></script>
+<script src="./JS/atlasMinhaConta.js?v=audio-personalizado"></script>
 </body>
 </html>
