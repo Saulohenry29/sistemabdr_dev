@@ -345,7 +345,7 @@
   function resizeInput(){input.style.height='42px';input.style.height=Math.min(110,Math.max(42,input.scrollHeight))+'px';}
   function updateComposer(){const busy=sending||sendingPeers.has(peer);input.disabled=false;input.readOnly=busy;send.disabled=busy||!peer||(!input.value.trim()&&!chosen);send.title=busy?'Enviando…':!peer?'Selecione um funcionário para enviar':'Enviar mensagem';smile.disabled=busy;attach.disabled=busy;if(chatSearch)chatSearch.disabled=sending;}
   file.addEventListener('change',()=>{const f=file.files?.[0];file.value='';if(!f)return;const ext=f.name.split('.').pop().toLowerCase();if(!fileTypes[ext]||f.size<1||f.size>10485760||f.name.length>240){showError('Escolha PDF, XML, foto ou ZIP de até 10 MB (nome até 240 caracteres).');return;}chosen=f;showError('');saveDraft();renderFile();updateComposer();});
-  input.addEventListener('input',()=>{resizeInput();saveDraft();updateComposer();});input.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();if(!send.disabled)currentForm.requestSubmit();else if(!peer)showError('Selecione um funcionário para enviar a mensagem.');}});
+  input.addEventListener('input',()=>{resizeInput();saveDraft();updateComposer();});input.addEventListener('keydown',ev=>{if(ev.isComposing||ev.keyCode===229)return;if(ev.key==='Escape'&&replyId){ev.preventDefault();ev.stopPropagation();if(!sending){replyId=null;saveDraft();renderReply();}return;}if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();if(ev.repeat)return;if(!send.disabled)currentForm.requestSubmit();else if(!peer)showError('Selecione um funcionário para enviar a mensagem.');}});
   currentForm.addEventListener('ac-update',()=>{restoreDraft();});currentForm.append(attach,smile,input,send,emojis,file,preview);chatView.append(replyPreview,currentForm);restoreDraft();drawChatHeader();drawConversationList(true);
   currentForm.onsubmit=async ev=>{ev.preventDefault();const destination=peer,content=input.value.trim(),actor=me?.uid,started=epoch,attachment=chosen,reply=replyId;if(!destination||(!content&&!attachment)||sending||sendingPeers.has(destination))return;sending=true;sendingPeers.add(destination);updateComposer();showError('');let uploaded='';try{
    const payload={origem:actor,destino:destination,corpo:content||attachment.name};if(reply)payload.resposta_a=reply;
@@ -381,7 +381,16 @@
   const editing=action==='EDITAR',node=el('div','ac-msg-dialog-backdrop'),form=el('form','ac-msg-dialog');form.setAttribute('role','dialog');form.setAttribute('aria-modal','true');form.setAttribute('aria-label',editing?'Editar mensagem':'Apagar para todos');
   const heading=el('strong','',editing?'Editar mensagem':'Apagar para todos?'),desc=el('p','',editing?'A mensagem será marcada como editada.':'A mensagem será substituída por um aviso nas duas conversas.'),error=el('small','ac-msg-dialog-error');error.setAttribute('role','alert');
   const input=el('textarea');input.maxLength=4000;input.rows=4;input.value=m.corpo;input.setAttribute('aria-label','Novo texto da mensagem');
-  const controls=el('div','ac-msg-dialog-acoes'),cancel=btn('Cancelar',closeMessageDialog),submit=el('button','ac-principal',editing?'Salvar':'Apagar');submit.type='submit';controls.append(cancel,submit);form.append(heading,desc);if(editing)form.append(input);form.append(error,controls);node.append(form);panel.append(node);messageDialog={node,trigger};
+  const controls=el('div','ac-msg-dialog-acoes'),cancel=btn('Cancelar',closeMessageDialog),submit=el('button','ac-principal',editing?'Salvar':'Apagar');submit.type='submit';controls.append(cancel,submit);form.append(heading,desc);if(editing)form.append(input);form.append(error,controls);node.append(form);
+  if(editing&&chatView?.isConnected){
+   // A edição pertence à conversa, não à lista de contatos.
+   if(getComputedStyle(chatView).position==='static')chatView.style.position='relative';
+   Object.assign(node.style,{position:'absolute',inset:'0',width:'auto',height:'auto',boxSizing:'border-box',overflow:'auto'});
+   Object.assign(form.style,{minWidth:'0',maxWidth:'100%',maxHeight:'100%',boxSizing:'border-box',overflow:'auto'});
+   chatView.append(node);
+  }else{panel.append(node);}
+  messageDialog={node,trigger};
+  if(editing)input.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();e.stopPropagation();if(!e.repeat&&!submit.disabled)form.requestSubmit();}});
   node.addEventListener('click',e=>{if(e.target===node&&!submit.disabled)closeMessageDialog();});
   form.addEventListener('submit',async e=>{e.preventDefault();if(submit.disabled)return;const latest=freshMessage(m.id);if(!canAlter(latest)){error.textContent='O prazo de 2 minutos terminou.';return;}if(editing&&!input.value.trim()){error.textContent='Informe um texto.';return;}const started=epoch;submit.disabled=true;cancel.disabled=true;error.textContent='';
    try{const result=unwrap(await db.rpc('atlas_com_alterar_mensagem',{p_id:m.id,p_acao:action,p_corpo:editing?input.value.trim():null}));if(started!==epoch)return;const saved=Array.isArray(result)?result[0]:result;if(saved?.id)messages=messages.map(row=>row.id===saved.id?saved:row);if(messageDialog?.node===node)closeMessageDialog();drawConversationList(true);drawMessages();await load();}
@@ -399,7 +408,15 @@
   bubble.classList.add('ac-menu-aberto');trigger.setAttribute('aria-expanded','true');panel.append(node);
   const panelRect=panel.getBoundingClientRect(),anchor=trigger.getBoundingClientRect(),scale=panelRect.width/(panel.offsetWidth||panelRect.width)||1;
   const left=(anchor.right-panelRect.left)/scale-node.offsetWidth,top=(anchor.top-panelRect.top)/scale-node.offsetHeight-4;
-  node.style.left=Math.max(5,Math.min(left,panel.clientWidth-node.offsetWidth-5))+'px';node.style.top=Math.max(5,Math.min(top>=4?top:(anchor.bottom-panelRect.top)/scale+4,panel.clientHeight-node.offsetHeight-5))+'px';
+  if(m.origem!==me.uid&&body){
+   const bounds=body.getBoundingClientRect(),minX=(bounds.left-panelRect.left)/scale+5,maxX=(bounds.right-panelRect.left)/scale-5,minY=(bounds.top-panelRect.top)/scale+5,maxY=(bounds.bottom-panelRect.top)/scale-5;
+   node.style.minWidth='0';node.style.maxWidth=Math.max(0,maxX-minX)+'px';node.style.maxHeight=Math.max(0,maxY-minY)+'px';node.style.overflow='auto';
+   const x=(anchor.left-panelRect.left)/scale,y=(anchor.top-panelRect.top)/scale-node.offsetHeight-4;
+   node.style.left=Math.max(minX,Math.min(x,maxX-node.offsetWidth))+'px';
+   node.style.top=Math.max(minY,Math.min(y>=minY?y:(anchor.bottom-panelRect.top)/scale+4,maxY-node.offsetHeight))+'px';
+  }else{
+   node.style.left=Math.max(5,Math.min(left,panel.clientWidth-node.offsetWidth-5))+'px';node.style.top=Math.max(5,Math.min(top>=4?top:(anchor.bottom-panelRect.top)/scale+4,panel.clientHeight-node.offsetHeight-5))+'px';
+  }
   messageMenu={node,bubble,trigger,timer:timed.length?setTimeout(()=>{for(const option of timed)option.remove();},Math.max(0,remaining(m))):null};
  }
  function attachMessageMenu(m,bubble){

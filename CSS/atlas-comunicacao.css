@@ -333,8 +333,8 @@
 
 /* Ações de mensagens: flutuantes, sem alterar a posição da hora ou dos recibos. */
 #atlasComPainel .ac-balao{position:relative}
-#atlasComPainel button.ac-msg-seta{position:absolute;right:1px;top:1px;width:23px;min-width:0;height:22px;min-height:0;padding:2px;border:0;border-radius:5px;display:grid;place-items:center;background:#fff;color:#627084;box-shadow:-5px 0 7px #ffffffb8;opacity:0;pointer-events:none;z-index:1}
-#atlasComPainel .ac-meu button.ac-msg-seta{background:#fbe1e3;box-shadow:-5px 0 7px #fbe1e3cc}
+#atlasComPainel button.ac-msg-seta{position:absolute;right:-3px;top:-3px;width:23px;min-width:0;height:22px;min-height:0;padding:2px;border:0;border-radius:0;display:grid;place-items:center;background:transparent;color:#627084;box-shadow:none;opacity:0;pointer-events:none;z-index:1}
+#atlasComPainel .ac-meu button.ac-msg-seta,#atlasComPainel button.ac-msg-seta:hover,#atlasComPainel button.ac-msg-seta:active{background:transparent;box-shadow:none;border:0}
 #atlasComPainel .ac-balao:focus-within .ac-msg-seta,#atlasComPainel .ac-balao.ac-menu-aberto .ac-msg-seta{opacity:1;pointer-events:auto}
 @media(hover:hover) and (pointer:fine){#atlasComPainel .ac-balao:hover .ac-msg-seta{opacity:1;pointer-events:auto}}
 #atlasComPainel .ac-msg-seta svg{width:16px;height:16px}
