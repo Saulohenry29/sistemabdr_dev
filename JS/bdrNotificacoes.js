@@ -5,7 +5,7 @@
    - X fecha sem navegar
    - Botão de ação apenas quando necessário
    - Marcar todas como lidas
-   - Som forte em 3 toques
+   - Sons opcionais por categoria
    - Vibração quando suportada
    - Realtime + fallback por intervalo
    - Compatível com Atlas Event Bus
@@ -48,6 +48,7 @@
      * sem o mesmo ID/assinatura (Realtime, Event Bus ou polling).
      */
     somNotificacaoBloqueadoAte:0,
+    visualNotificacaoBloqueadoAte:0,
     janelaGlobalSomMs:3000,
 
     realtimeChannel:null,
@@ -98,6 +99,40 @@
     }catch(e){
       return null;
     }
+  }
+
+  // Camada visual defensiva: as RLS permissivas continuam pendentes de correção.
+  // Falhas na leitura das obras resultam em bloqueio de avisos vinculados a obras.
+  let escopoAvisosCache={usuarioId:null,ate:0,ids:new Set()};
+  async function escopoObrasAvisos(usuario){
+    const uid=Number(usuario?.id||usuario?.usuario_id||0);
+    if(!uid)return new Set();
+    if(escopoAvisosCache.usuarioId===uid && Date.now()<escopoAvisosCache.ate){
+      return escopoAvisosCache.ids;
+    }
+    const {data,error}=await window.client.from('usuario_obras').select('obra_id').eq('usuario_id',uid);
+    if(error)throw error;
+    const ids=new Set((data||[]).map(v=>String(v.obra_id)).filter(v=>/^\d+$/.test(v)));
+    escopoAvisosCache={usuarioId:uid,ids,ate:Date.now()+30000};
+    return ids;
+  }
+  function avisoPertenceAoEscopo(n,ids,owner,fiscais){
+    const u=usuarioAtualSeguro();
+    const perms=(Array.isArray(u?.permissoes)?u.permissoes:String(u?.permissoes||'').split(/[,;|]/)).map(v=>String(v).trim().toUpperCase());
+    // Tarefa fiscal pessoal confirmada pelo escopo atual do banco.
+    if(n.tipo==='ROMANEIO_PATRIMONIAL_ANALISE_FISCAL' && n.referencia_tabela==='atlas_patrimonio_remessas'){
+      return Number(n.usuario_destino_id)===Number(u?.id||u?.usuario_id||0) &&
+        Number(n.empresa_id)===Number(u?.empresa_id) && perms.includes('EXPEDICAO_FISCAL') &&
+        fiscais.has(Number(n.referencia_id));
+    }
+    if(owner)return true;
+    const obras=[n.obra_id,n.obra_origem_id,n.obra_destino_id]
+      .filter(v=>v!==null && v!==undefined && String(v)!=='')
+      .map(String).filter(v=>/^\d+$/.test(v));
+    if(obras.length)return obras.some(id=>ids.has(id));
+    // Avisos operacionais sem obra identificável exigem auditoria (fail closed).
+    if(n.patrimonio_id||n.pedido_id||n.produto_id)return false;
+    return true; // Avisos gerais direcionados ao próprio usuário, sem obra.
   }
 
   function badgeEl(){
@@ -239,6 +274,11 @@
         background:#fff;
       }
 
+      .notif-item .bdr-notif-ver-tarefa{
+        display:inline-flex;margin-top:7px;padding:5px 8px;border:1px solid #bbdfc9;
+        border-radius:7px;background:#f0fdf4;color:#166534;font:inherit;font-weight:800;cursor:pointer;
+      }
+      .notif-item .bdr-notif-ver-tarefa:hover{background:#dcfce7}
       .notif-item.bdr-notif-erro{
         border-left:4px solid #dc2626;
         background:#fef2f2;
@@ -352,79 +392,18 @@
     }
   }
 
-  function usuarioInteragiu(event){
-    if(event && event.isTrusted === false) return false;
-    if(navigator.userActivation && !navigator.userActivation.hasBeenActive) return false;
-    return true;
+  function motorAudio(){
+    try{return window.AtlasAudio||((window.parent!==window)?window.parent.AtlasAudio:null);}catch(_){return null;}
   }
-
-  async function liberarAudio(event){
-    if(BDR_NOTIF.audioLiberado) return true;
-    if(!usuarioInteragiu(event)) return false;
-
-    try{
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if(!AudioCtx) return false;
-
-      if(!BDR_NOTIF.audioCtx) BDR_NOTIF.audioCtx = new AudioCtx();
-      if(BDR_NOTIF.audioCtx.state === 'suspended') await BDR_NOTIF.audioCtx.resume();
-
-      if(BDR_NOTIF.audioCtx.state === 'running'){
-        BDR_NOTIF.audioLiberado = true;
-        return true;
-      }
-    }catch(e){}
-
-    return false;
+  function registrarLiberacaoAudio(){ /* Central AtlasAudio controla a interação real. */ }
+  function categoriaSom(n){
+    const tipo=String(n?.tipo||'').trim().toUpperCase(),tabela=String(n?.referencia_tabela||'').trim().toLowerCase();
+    if(tipo==='ATLAS_TAREFA_CONCLUIDA')return 'tarefa';
+    if(tabela==='atlas_patrimonio_remessas'||tabela==='patrimonio'||/^(PATRIMONIO_|ROMANEIO_RP_|ROMANEIO_PATRIMONIAL_)/.test(tipo))return 'patrimonio';
+    if(/^(PEDIDO_|EXPEDICAO_|TRANSFERENCIA_|ERRO_SEPARACAO)/.test(tipo)||/^(pedidos|expedicao_pedidos|atlas_expedicao_pedidos)$/.test(tabela)||Number(n?.pedido_id)>0)return 'expedicao';
+    return 'notificacao';
   }
-
-  function registrarLiberacaoAudio(){
-    ['click','pointerdown','touchstart','keydown'].forEach(evt => {
-      document.addEventListener(evt, liberarAudio, { passive:true });
-    });
-  }
-
-  function tocarSom(chaveNotificacao){
-    /*
-     * Som oficial centralizado no Atlas Audio Engine.
-     * Mantém o bip antigo apenas como reserva caso o módulo
-     * atlasAudio.js ainda não esteja carregado.
-     */
-    if(window.AtlasAudio && typeof window.AtlasAudio.notificacao === 'function'){
-      /*
-       * A proteção contra repetição já acontece neste arquivo pelo ID.
-       * Mantemos a chamada sem parâmetros para compatibilidade total
-       * com a versão atual do Atlas Audio Engine.
-       */
-      window.AtlasAudio.notificacao();
-      return;
-    }
-
-    if(!BDR_NOTIF.audioLiberado) return;
-    if(!BDR_NOTIF.audioCtx || BDR_NOTIF.audioCtx.state !== 'running') return;
-
-    try{
-      const ctx = BDR_NOTIF.audioCtx;
-      const inicio = ctx.currentTime + 0.02;
-
-      [0,0.34,0.68].forEach((deslocamento, indice) => {
-        const agora = inicio + deslocamento;
-        const ganho = ctx.createGain();
-        ganho.gain.setValueAtTime(0.0001, agora);
-        ganho.gain.exponentialRampToValueAtTime(0.34, agora + 0.018);
-        ganho.gain.exponentialRampToValueAtTime(0.0001, agora + 0.25);
-        ganho.connect(ctx.destination);
-
-        const osc = ctx.createOscillator();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(indice === 2 ? 1320 : 880, agora);
-        osc.frequency.exponentialRampToValueAtTime(indice === 2 ? 1760 : 1240, agora + 0.16);
-        osc.connect(ganho);
-        osc.start(agora);
-        osc.stop(agora + 0.26);
-      });
-    }catch(e){}
-  }
+  function tocarSom(categoria){const motor=motorAudio();void motor?.[categoria]?.();}
 
   function vibrar(){
     try{
@@ -528,15 +507,28 @@
     return false;
   }
 
-  function modoAvisoUsuario(){
+  function modoAvisoUsuario(categoria='notificacao'){
     const u=usuarioAtualSeguro();
     const perms=String(u?.permissoes || '').split(',').map(x=>x.trim().toUpperCase());
     if(perms.includes('NOTIF_MODO_SILENCIOSO')) return 'SILENCIOSO';
     if(perms.includes('NOTIF_MODO_VISUAL')) return 'VISUAL';
-    return 'SOM';
+    return motorAudio()?.permitido?.(categoria)===true?'SOM':'VISUAL';
   }
 
-  function avisarNovaNotificacao(notificacao){
+  function ehConfirmacaoLocalRP(n){
+    if(n?.referencia_tabela!=='atlas_patrimonio_remessas'||!['ROMANEIO_RP_LIBERADO','PATRIMONIO_TRANSFERENCIA_EM_TRANSITO'].includes(n?.tipo))return false;
+    const u=usuarioAtualSeguro(),uid=Number(u?.id||u?.usuario_id||0),rid=Number(n.referencia_id);
+    if(!uid||!rid||Number(n.usuario_destino_id)!==uid)return false;
+    let host=window;
+    try{if(window.parent&&window.parent!==window&&window.parent.document)host=window.parent;}catch(_){}
+    const mapa=host.__atlasRPConfirmacoesLocais;
+    if(!mapa)return false;
+    const agora=Date.now();
+    for(const [k,v] of mapa)if(v.ate<=agora)mapa.delete(k);
+    return mapa.has(uid+':'+rid+':'+n.tipo);
+  }
+
+  function avisarNovaNotificacao(notificacao,lote=null){
     /*
      * Mantém compatibilidade com chamadas antigas que enviavam somente texto.
      */
@@ -567,11 +559,8 @@
      * um aviso sonoro; todas continuam aparecendo normalmente no sininho.
      */
     const agoraGlobal = Date.now();
-    if(agoraGlobal < BDR_NOTIF.somNotificacaoBloqueadoAte){
-      return;
-    }
-    BDR_NOTIF.somNotificacaoBloqueadoAte =
-      agoraGlobal + BDR_NOTIF.janelaGlobalSomMs;
+    const visualLiberado=agoraGlobal>=BDR_NOTIF.visualNotificacaoBloqueadoAte;
+    if(visualLiberado)BDR_NOTIF.visualNotificacaoBloqueadoAte=agoraGlobal+BDR_NOTIF.janelaGlobalSomMs;
 
     /*
      * Proteção de reserva para eventos muito antigos que não tragam ID
@@ -596,16 +585,20 @@
       textoNormalizado.includes("PATRIMÔNIO REATIVADO") ||
       textoNormalizado.includes("PATRIMONIO REATIVADO");
 
-    const modo = modoAvisoUsuario();
+    // Uma categoria desligada não impede o aviso sonoro de outra no mesmo lote.
+    const novoComSom=(Array.isArray(lote)?lote:[n]).find(item=>modoAvisoUsuario(categoriaSom(item))==='SOM');
+    const modo = modoAvisoUsuario(categoriaSom(n));
 
-    if(modo === "SOM"){
-      tocarSom(chave);
+    if(novoComSom&&agoraGlobal>=BDR_NOTIF.somNotificacaoBloqueadoAte){
+      BDR_NOTIF.somNotificacaoBloqueadoAte=agoraGlobal+BDR_NOTIF.janelaGlobalSomMs;
+      tocarSom(categoriaSom(novoComSom));
       vibrar();
     }
 
+    if(!visualLiberado)return;
     animarSininho();
 
-    if(ehConfirmacaoPatrimonio || modo === "SILENCIOSO") return;
+    if(ehConfirmacaoPatrimonio || ehConfirmacaoLocalRP(n) || modo === "SILENCIOSO") return;
 
     mostrarToast(textoAviso);
   }
@@ -641,6 +634,8 @@
   function atualizarBadge(total){
     const qtd = Number(total || 0);
     BDR_NOTIF.ultimoTotal = qtd;
+    // O sininho é a fonte da contagem exibida também no ícone do aplicativo.
+    try{ window.AtlasBadge?.atualizar?.(qtd); }catch(_){ }
 
     const badge = badgeEl();
     if(!badge) return;
@@ -665,6 +660,9 @@
     return String(n?.status || '').toUpperCase() !== 'LIDA' && n?.lida !== true;
   }
 
+  function tarefaConcluida(n){return n?.tipo==='ATLAS_TAREFA_CONCLUIDA';}
+  function prontaNoTopo(){notifBtnEl()?.closest('.bdr-top-actions')?.atlasComReady?.('sininho');}
+
   function tipoEhAcao(n){
     /*
      * REGRA OFICIAL DO SININHO:
@@ -673,7 +671,7 @@
      *
      * O tipo da notificação não decide mais sozinho.
      */
-    return !!String(n?.link || '').trim();
+    return !tarefaConcluida(n) && !!String(n?.link || '').trim();
   }
 
   function tipoEhErro(n){
@@ -757,6 +755,7 @@
           <strong>${titulo}</strong>
           <div>${mensagem}</div>
           <small>${data}</small>
+          ${tarefaConcluida(n)&&link?'<button type="button" class="bdr-notif-ver-tarefa" data-ver-tarefa>Ver tarefa</button>':''}
         </div>`;
     }
 
@@ -785,10 +784,11 @@
 
   async function carregarNotificacoes(){
     if(BDR_NOTIF.carregando) return;
-
+    try{
     if(!(await onlineReal())){
       setIconeOffline(true);
-      atualizarBadge(0);
+      // Offline não significa que as notificações foram lidas.
+      // Mantém a última contagem conhecida, sem inventar novos avisos.
       renderMensagem('📴 Offline. Notificações pausadas.');
       return;
     }
@@ -817,14 +817,23 @@
         .eq('usuario_destino_id', usuarioId)
         .eq('lida', false)
         .order('created_at', { ascending:false })
-        .limit(50);
+        .limit(200);
 
       if(empresaId) query = query.eq('empresa_id', empresaId);
 
       const { data, error } = await query;
       if(error) throw error;
 
-      const rows = Array.isArray(data) ? data : [];
+      const bruto = Array.isArray(data) ? data : [];
+      const owner = Number(usuarioId)===1 && usuario?.owner_sistema===true;
+      const idsObras = owner ? new Set() : await escopoObrasAvisos(usuario);
+      let fiscais=new Set();
+      if(bruto.some(n=>n.tipo==='ROMANEIO_PATRIMONIAL_ANALISE_FISCAL'&&n.referencia_tabela==='atlas_patrimonio_remessas')){
+        const f=await window.client.rpc('atlas_rp_fiscal_pendentes');
+        if(!f.error&&Array.isArray(f.data))fiscais=new Set(f.data.map(r=>Number(r.id)));
+        else console.warn('Atlas: escopo fiscal indisponível',f.error?.message);
+      }
+      const rows = bruto.filter(n=>avisoPertenceAoEscopo(n,idsObras,owner,fiscais)).slice(0,50);
       const naoLidas = rows.filter(notificacaoNaoLida).length;
       const primeiraCarga = !BDR_NOTIF.primeiraCargaConcluida;
 
@@ -853,8 +862,11 @@
           .filter(Boolean)
       );
 
+      if(novas.some(n=>n.referencia_tabela==='atlas_patrimonio_remessas')){
+        window.dispatchEvent(new CustomEvent('atlas:rp-notificacao'));
+      }
       if(novas.length > 0){
-        avisarNovaNotificacao(novas[0]);
+        avisarNovaNotificacao(novas[0],novas);
       }
 
       BDR_NOTIF.primeiraCargaConcluida = true;
@@ -866,6 +878,7 @@
     }finally{
       BDR_NOTIF.carregando = false;
     }
+    }finally{prontaNoTopo();}
   }
 
   async function marcarNotificacaoComoLida(id, link){
@@ -975,10 +988,12 @@
            * carregarNotificacoes() pode reencontrar o mesmo registro, mas a
            * proteção por ID impede som duplicado.
            */
-          if(nova?.id){
-            avisarNovaNotificacao(nova);
-          }
+          // Nunca exibir/tocar aviso Realtime sem conferir escopo por obra.
+          // carregarNotificacoes filtra e anuncia somente o que é autorizado.
           await carregarNotificacoes();
+          if(nova.referencia_tabela==='atlas_patrimonio_remessas'&&Number(nova.usuario_destino_id)===Number(usuarioId)){
+            window.dispatchEvent(new CustomEvent('atlas:rp-notificacao'));
+          }
         })
         .subscribe();
     }catch(e){
@@ -992,6 +1007,7 @@
       pararRealtime();
       setIconeOffline(true);
       renderMensagem('📴 Offline. Notificações pausadas.');
+      prontaNoTopo();
       return;
     }
 
@@ -1107,6 +1123,27 @@
 
         const selecao = String(window.getSelection?.()?.toString() || '').trim();
         if(selecao) return;
+
+        if(e.target.closest('[data-ver-tarefa]')){
+          const n=BDR_NOTIF.notificacoesCache.find(n=>String(n?.id)===String(id));
+          if(!tarefaConcluida(n))return;
+          const match=/^atlas\.html\?com_tarefa=([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(link);
+          if(!match)return;
+          const btn=e.target.closest('[data-ver-tarefa]');
+          if(btn.disabled)return;
+          btn.disabled=true;
+          try{
+            if(window.AtlasComunicacao?.abrirTarefa){
+              const abriu=await window.AtlasComunicacao.abrirTarefa(match[1]);
+              if(!abriu){btn.textContent='Tarefa indisponível · tentar novamente';return;}
+              if(window.AtlasTopbar?.close)window.AtlasTopbar.close();else{drop.classList.remove('ativo','show');drop.setAttribute('aria-hidden','true');}
+              await marcarNotificacaoComoLida(id,'');
+            }else{
+              await marcarNotificacaoComoLida(id,link);
+            }
+          }finally{btn.disabled=false;}
+          return;
+        }
 
         if(item.classList.contains('bdr-notif-acao') && link){
           const notificacao = BDR_NOTIF.notificacoesCache.find(n => String(n?.id) === String(id));

@@ -23,6 +23,40 @@
   function renderDados(){const nome=usuario?.nome||usuario?.usuario||"Usuário";$("#accountName").textContent=nome;$("#accountLogin").textContent=usuario?.usuario?`@${usuario.usuario}`:"Conta Atlas";$("#accountStatus").textContent=usuario?.ativo===false?"INATIVO":"ATIVO";$("#profileEmail").textContent=usuario?.email||"-";$("#profileRole").textContent=usuario?.perfil||"-";$("#fieldNome").textContent=nome;$("#fieldUsuario").textContent=usuario?.usuario||"-";$("#fieldEmail").textContent=usuario?.email||"-";$("#fieldPerfil").textContent=usuario?.perfil||"-";$("#fieldObra").textContent=usuario?.obra_id?nomeObra(usuario.obra_id):"Nenhuma obra principal";renderAvatar()}
   function renderNotificacoes(){const box=$("#notifOptions");box.innerHTML=NOTIFICACOES_EDITAVEIS.map(([p,t,d])=>`<label class="notif-option"><span><strong>${esc(t)}</strong><small>${esc(d)}</small></span><input type="checkbox" data-notif="${p}" ${permissoesOriginais.has(p)?"checked":""}></label>`).join("");const modo=MODOS.find(x=>permissoesOriginais.has(x))||"NOTIF_MODO_SOM";const r=$(`input[name="notifMode"][value="${modo}"]`);if(r)r.checked=true;$$('[data-notif],input[name="notifMode"]').forEach(el=>el.addEventListener("change",()=>{alterado=true;$("#saveInfo").textContent="Alterações ainda não salvas."}))}
   // Preferência local isolada por usuário; nenhuma alteração no fluxo convencional de impressão.
+  // Usar a mesma central do shell quando presente, inclusive para liberar áudio
+  // depois do clique em Salvar. Fora do shell, utiliza o motor desta página.
+  function motorAudio(){try{const m=global.parent!==global?global.parent.AtlasAudio:null;if(m?.testar)return m;}catch(_){}return global.AtlasAudio;}
+  function atualizarModoAudio(){
+    const modo=motorAudio()?.modoAvisos?.()||"SOM",info=$("#audioModeInfo");
+    info.textContent=modo==="SOM"
+      ?"Modo Som e aviso ativo. Os controles abaixo definem quais sons tocam."
+      :"O modo "+(modo==="SILENCIOSO"?"Silencioso":"Apenas aviso")+" bloqueia os sons de avisos recebidos. Para ouvi-los automaticamente, salve Som e aviso acima. A prévia continua disponível.";
+    info.classList.toggle("audio-mode-muted",modo!=="SOM");
+  }
+  function renderAudio(){
+    const p=motorAudio()?.preferencias?.()||{};
+    $$('[data-audio-pref]').forEach(el=>el.checked=p[el.dataset.audioPref]===true);
+    atualizarModoAudio();
+  }
+  function salvarAudio(evento){
+    const motor=motorAudio(),p={};$$('[data-audio-pref]').forEach(el=>p[el.dataset.audioPref]=el.checked);
+    if(motor?.salvarPreferencias?.(p)!==true){mensagem("Não foi possível salvar as preferências de áudio.",true);return;}
+    void motor.liberar?.(evento);
+    atualizarModoAudio();
+    $("#audioSaveInfo").textContent="Preferências salvas neste navegador.";
+    mensagem("Preferências de áudio salvas.");
+  }
+  let previewPending=false;
+  async function ouvirAudio(evento){
+    if(previewPending)return;
+    const botao=evento.currentTarget,motor=motorAudio();
+    previewPending=true;botao.disabled=true;
+    try{
+      const ok=await motor?.testar?.(botao.dataset.audioTest,evento);
+      if(!ok)mensagem("Não foi possível reproduzir. Confira o volume e clique novamente.",true);
+    }catch(_){mensagem("Não foi possível reproduzir o áudio.",true);}
+    finally{previewPending=false;botao.disabled=false;}
+  }
   let impressoraBLE=null;
   function chaveImpressora(){return `atlas:impressora:${String(usuario?.id||"")}`}
   function impressoraSelecionada(){return $('input[name="accountPrinter"]:checked')?.value||"sistema"}
@@ -156,8 +190,11 @@
     return new File([blob],"avatar.webp",{type:"image/webp"});
   }
   async function enviarAvatar(arquivo){if(!arquivo)return;const btn=$("#btnSalvarAvatar"),btnTexto=$("#btnAlterarFotoTexto");if(btn)btn.disabled=true;if(btnTexto)btnTexto.disabled=true;try{const {data:{session},error}=await db().auth.getSession();if(error||!session)throw new Error("Sua sessão segura expirou. Entre novamente.");const form=new FormData();form.append("avatar",arquivo);const resp=await fetch(`${FILES_BASE}/api/avatars`,{method:"POST",headers:{Authorization:`Bearer ${session.access_token}`},body:form});const result=await resp.json();if(!resp.ok||!result?.user?.foto_url)throw new Error(result?.error||"Não foi possível atualizar a foto.");usuario={...usuario,foto_url:result.user.foto_url};setUsuarioLocal(usuario);renderAvatar();fecharEditorAvatar();mensagem("Foto do perfil atualizada.")}catch(e){mensagem(e?.message||"Não foi possível atualizar a foto.",true)}finally{if(btn)btn.disabled=false;if(btnTexto)btnTexto.disabled=false}}
-  async function salvarPreferencias(){if(!usuario?.id||!db()){mensagem("Não foi possível acessar o banco de dados.",true);return}const btn=$("#btnSalvarPreferencias");btn.disabled=true;try{const editaveis=new Set([...NOTIFICACOES_EDITAVEIS.map(x=>x[0]),...MODOS]),novas=new Set([...permissoesOriginais].filter(x=>!editaveis.has(x)));$$('[data-notif]').forEach(el=>{if(el.checked)novas.add(el.dataset.notif)});const modo=$("input[name='notifMode']:checked")?.value||"NOTIF_MODO_SOM";MODOS.forEach(x=>novas.delete(x));novas.add(modo);novas.add("RECEBER_NOTIFICACOES");const permissoes=[...novas].join(",");const {data,error}=await db().rpc("atualizar_minhas_preferencias",{p_permissoes:permissoes});if(error)throw error;const retorno=Array.isArray(data)?data[0]:data;usuario={...usuario,permissoes:retorno?.permissoes||permissoes};permissoesOriginais=new Set(listaPermissoes(usuario.permissoes));setUsuarioLocal(usuario);alterado=false;$("#saveInfo").textContent="Preferências salvas.";mensagem("Preferências de notificação salvas.")}catch(e){mensagem(e?.message||"Não foi possível salvar as preferências.",true)}finally{btn.disabled=false}}
+  async function salvarPreferencias(){if(!usuario?.id||!db()){mensagem("Não foi possível acessar o banco de dados.",true);return}const btn=$("#btnSalvarPreferencias");btn.disabled=true;try{const editaveis=new Set([...NOTIFICACOES_EDITAVEIS.map(x=>x[0]),...MODOS]),novas=new Set([...permissoesOriginais].filter(x=>!editaveis.has(x)));$$('[data-notif]').forEach(el=>{if(el.checked)novas.add(el.dataset.notif)});const modo=$("input[name='notifMode']:checked")?.value||"NOTIF_MODO_SOM";MODOS.forEach(x=>novas.delete(x));novas.add(modo);novas.add("RECEBER_NOTIFICACOES");const permissoes=[...novas].join(",");const {data,error}=await db().rpc("atualizar_minhas_preferencias",{p_permissoes:permissoes});if(error)throw error;const retorno=Array.isArray(data)?data[0]:data;usuario={...usuario,permissoes:retorno?.permissoes||permissoes};permissoesOriginais=new Set(listaPermissoes(usuario.permissoes));setUsuarioLocal(usuario);atualizarModoAudio();void motorAudio()?.liberar?.();alterado=false;$("#saveInfo").textContent="Preferências salvas.";mensagem("Preferências de notificação salvas.")}catch(e){mensagem(e?.message||"Não foi possível salvar as preferências.",true)}finally{btn.disabled=false}}
   function eventos(){
+    $("#btnSalvarAudio")?.addEventListener("click",salvarAudio);
+    $$("[data-audio-test]").forEach(el=>el.addEventListener("click",ouvirAudio));
+    $$('[data-audio-pref]').forEach(el=>el.addEventListener("change",()=>{$("#audioSaveInfo").textContent="Preferências ainda não salvas.";}));
     const abrir=()=>$("#avatarInput")?.click();
     $("#btnAlterarFoto")?.addEventListener("click",abrir);$("#btnAlterarFotoTexto")?.addEventListener("click",abrir);
     $("#avatarInput")?.addEventListener("change",e=>abrirEditorAvatar(e.target.files?.[0]));
@@ -173,6 +210,6 @@
     global.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#avatarEditor")?.hidden)fecharEditorAvatar()});
     $("#btnTrocarSenha")?.addEventListener("click",()=>parent.location.href="../alterar-senha.html");$("#btnSalvarPreferencias")?.addEventListener("click",salvarPreferencias);$$(`input[name="accountPrinter"]`).forEach(r=>r.addEventListener("change",()=>{$("#printerSaveInfo").textContent="Preferência ainda não salva.";atualizarDetalhesImpressora()}));$("#btnConnectPrinter")?.addEventListener("click",conectarImpressora);$("#btnDisconnectPrinter")?.addEventListener("click",desconectarImpressora);$("#btnSavePrinter")?.addEventListener("click",salvarImpressora);$("#btnToggleWorks")?.addEventListener("click",()=>{const c=$("#worksContent"),b=$("#btnToggleWorks");c.hidden=!c.hidden;b.classList.toggle("open",!c.hidden)});$("#worksSearch")?.addEventListener("input",e=>renderObras(e.target.value));global.addEventListener("beforeunload",e=>{if(alterado){e.preventDefault();e.returnValue=""}})
   }
-  async function iniciar(){if(!await carregarUsuarioAtual())return;await carregarObras();renderDados();renderNotificacoes();renderImpressora();renderObras();eventos()}
+  async function iniciar(){if(!await carregarUsuarioAtual())return;await carregarObras();renderDados();renderNotificacoes();renderAudio();renderImpressora();renderObras();eventos()}
   global.AtlasMinhaConta={iniciar,salvarPreferencias};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar);else iniciar();
 })(window);

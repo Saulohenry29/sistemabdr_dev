@@ -1,0 +1,362 @@
+/* Atlas Comunicação — painel aprovado, escopo exclusivo ao componente. */
+#atlasComAcoes[hidden],#atlasComAcoes [hidden],#atlasComPainel [hidden]{display:none!important}
+#atlasComAcoes{display:flex;align-items:center;gap:10px;margin-right:-18px;flex-shrink:0}
+#atlasComAcoes .atlas-com-icone{position:relative;display:grid;place-items:center;width:32px;height:32px;min-width:32px;border:1px solid #fee2e2;border-radius:50%;background:#fff;color:#142338;cursor:pointer;padding:0;box-shadow:none;transition:background .15s,color .15s}
+#atlasComAcoes .atlas-com-icone:hover,#atlasComAcoes .atlas-com-icone[aria-expanded=true]{background:#fff0f0;color:#a4161a}
+#atlasComAcoes .atlas-com-badge{position:absolute;top:-4px;right:-4px;background:#c21c27;color:#fff;border:2px solid white;border-radius:20px;min-width:17px;height:17px;box-sizing:border-box;font:700 10px/13px Arial;text-align:center;padding:0 2px}
+#atlasComAcoes svg{width:16px;height:16px;display:block;flex-shrink:0}
+#atlasComPainel svg{width:19px;height:19px;display:block;flex-shrink:0}
+#atlasComPainel,#atlasComPainel *{box-sizing:border-box}
+#atlasComPainel{--ac-red:#a4161a;--ac-ink:#142338;--ac-line:#e4e6e9;position:fixed;right:10px;top:var(--ac-top,100px);bottom:16px;width:clamp(420px,30.8vw,600px);max-width:calc(100vw - 20px);z-index:2100;background:#fff;color:var(--ac-ink);box-shadow:0 8px 30px #14233824;border:1px solid #e8d6d8;border-left:4px solid var(--ac-red);border-right:3px solid var(--ac-red);border-radius:15px;display:flex;flex-direction:column;overflow:hidden;font:14px/1.35 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;isolation:isolate}
+#atlasComPainel header{position:relative;display:flex;align-items:center;justify-content:space-between;flex:none;padding:13px 15px;min-height:54px;border-bottom:1px solid var(--ac-line);background:linear-gradient(110deg,#fff,#fcf0f1);color:var(--ac-red);font-weight:850;font-size:19px;letter-spacing:-.25px}
+#atlasComPainel .ac-janela-titulo{cursor:grab;touch-action:none;user-select:none}
+#atlasComPainel .ac-janela-titulo:active{cursor:grabbing}
+#atlasComPainel .ac-janela-acoes{display:flex;align-items:center;gap:6px}
+#atlasComPainel button.ac-fixar,#atlasComPainel button.ac-minimizar,#atlasComPainel button.ac-restaurar{height:32px;width:32px;min-width:32px;padding:0;border-color:#f0dbdd;background:#fff5f5;color:#a4161a}
+#atlasComPainel button.ac-fixar[aria-pressed="true"]{background:#a4161a;border-color:#a4161a;color:#fff}
+#atlasComPainel button.ac-fixar[aria-pressed="true"]:hover{background:#881117;color:#fff}
+#atlasComPainel .ac-janela-acoes svg{height:15px;width:15px}
+#atlasComPainel button.ac-restaurar{display:none}
+/* Janela compacta: mantém conversa, leitura, emojis, anexos e envio utilizáveis. */
+#atlasComPainel.ac-minimizado{min-width:0!important;min-height:0!important;max-width:none;border-radius:12px;border:1px solid #e8d6d8;border-left:3px solid #a4161a;box-shadow:0 6px 24px #14233835}
+#atlasComPainel.ac-minimizado header{height:44px;min-height:44px;padding:6px 8px;font-size:12px}
+#atlasComPainel.ac-minimizado header .ac-barra-titulo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#atlasComPainel.ac-minimizado button.ac-minimizar{display:none}
+#atlasComPainel.ac-minimizado button.ac-restaurar{display:inline-flex}
+#atlasComPainel.ac-minimizado nav,#atlasComPainel.ac-minimizado .ac-conversas{display:none!important}
+#atlasComPainel.ac-minimizado .ac-chat-layout{display:grid;grid-template-columns:minmax(0,1fr);min-height:0;flex:1;overflow:hidden}
+#atlasComPainel.ac-minimizado .ac-conversa-aberta{display:flex!important;min-width:0;min-height:0}
+#atlasComPainel.ac-minimizado .ac-conversa-cabecalho{min-height:43px;padding:5px 9px}
+#atlasComPainel.ac-minimizado .ac-conversa-cabecalho .ac-avatar{width:29px;height:29px}
+#atlasComPainel.ac-minimizado .ac-corpo{flex:1;min-height:0;overflow-y:auto;padding:8px}
+#atlasComPainel.ac-minimizado .ac-balao{font-size:11.5px;max-width:91%;padding:6px 8px}
+#atlasComPainel.ac-minimizado .ac-composer{display:flex!important;flex:none;padding:6px;gap:4px}
+#atlasComPainel.ac-minimizado .ac-composer textarea{min-width:0;flex:1;font-size:12px;padding:10px 7px}
+#atlasComPainel.ac-minimizado .ac-composer .ac-ferramenta,#atlasComPainel.ac-minimizado .ac-composer .ac-enviar{height:38px;min-width:30px;width:30px;padding:4px}
+#atlasComPainel.ac-minimizado .ac-erro:not(:empty){display:block;font-size:11px}
+#atlasComPainel button{appearance:none;cursor:pointer;font:inherit;line-height:1.25;border:1px solid #dfe3e8;background:white;color:var(--ac-ink);border-radius:9px;padding:8px 11px;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:0;transition:background .15s,color .15s,border-color .15s}
+#atlasComPainel button:hover:not(:disabled){background:#fdf0f1;border-color:#e4c6ca;color:var(--ac-red)}
+#atlasComPainel button:focus-visible,#atlasComPainel select:focus-visible,#atlasComPainel input:focus-visible ,#atlasComPainel textarea:focus-visible{outline:2px solid #a4161a80;outline-offset:2px}
+#atlasComPainel button:disabled{opacity:.45;cursor:default}
+#atlasComPainel button.ac-principal{background:#b20f1c;color:#fff;border-color:#b20f1c;font-weight:650;box-shadow:inset 0 -2px 4px #780d1320}
+#atlasComPainel button.ac-principal:hover:not(:disabled){background:#96101a;color:white;border-color:#96101a}
+#atlasComPainel button.ac-fechar{width:32px;height:32px;min-width:32px;padding:0;color:var(--ac-red);background:#fff5f5;border-color:#f0dbdd;border-radius:9px}
+#atlasComPainel .ac-fechar svg{width:16px;height:16px}
+#atlasComPainel nav{flex:none;display:flex;gap:8px;padding:12px 14px 10px;align-items:stretch;background:#fff}
+#atlasComPainel nav button{font-size:13px;min-height:38px;white-space:nowrap;flex:1;padding:7px 8px}
+#atlasComPainel nav svg{width:16px;height:16px}
+#atlasComPainel nav .ac-nova{color:var(--ac-red);font-weight:750;background:#fff1f1;border-color:#f2d8da}
+#atlasComPainel nav .ac-principal.ac-nova{background:#b20f1c;color:white}
+#atlasComPainel .ac-linha{flex:none;padding:4px 14px 12px;background:white}
+#atlasComPainel .ac-avatar{display:grid;place-items:center;flex:none;width:39px;height:39px;border-radius:50%;background:#fbe3e4;color:#aa1420;font-size:17px;font-weight:750}
+#atlasComPainel .ac-contato-info{min-width:0;flex:1;display:grid;gap:2px}
+#atlasComPainel .ac-contato-info strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#atlasComPainel .ac-contato-info small{font-size:11.5px;color:#627185}
+#atlasComPainel .ac-corpo{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:15px 14px;background:#f8f9fa;scrollbar-width:thin;scrollbar-color:#d9c8c9 transparent}
+#atlasComPainel .ac-chat-corpo{background-color:#faf9f7;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='130' viewBox='0 0 150 130' fill='none' stroke='%23ddd8d3' stroke-opacity='.43' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 10h21v13H19l-5 5v-5H9zM13 15h12m-12 4h8M66 8l8-4 9 4v10l-9 5-8-5zM66 8l8 5 9-5m-9 5v10M113 12h20v15h-20zM118 17h10m-10 4h6M39 43l4-4 10 10-4 4zM39 43l-2 8 8-2M93 42h15v16H93zM96 47h9m-9 4h7M12 71h18v12H12zm4-4v4m10-4v4M53 82h20v13H53zM57 86h12m-12 4h8M109 84l9-9 9 9-9 9zM12 111l7-7 7 7-7 7zM86 112h18m-9-9v18M136 53v9m-5-4h10'/%3E%3Ccircle cx='60' cy='117' r='7'/%3E%3Ccircle cx='140' cy='110' r='4'/%3E%3C/svg%3E")}
+#atlasComPainel .ac-dia{text-align:center;margin:0 0 10px;display:flex;align-items:center;gap:8px;color:#55647a;font-size:11px;font-weight:650}
+#atlasComPainel .ac-dia:before,#atlasComPainel .ac-dia:after{content:'';height:1px;background:#e9e7e4;flex:1}
+#atlasComPainel .ac-dia span{background:#fff;border:1px solid #e7e6e4;padding:3px 11px;border-radius:20px;box-shadow:0 1px 2px #00000008}
+#atlasComPainel .ac-msg-linha{display:flex;gap:8px;align-items:flex-start;margin:7px 0}
+#atlasComPainel .ac-msg-linha.ac-saida{justify-content:flex-end}
+#atlasComPainel .ac-msg-linha .ac-avatar{width:33px;height:33px;font-size:14px;margin-top:1px}
+#atlasComPainel .ac-balao{white-space:pre-wrap;overflow-wrap:anywhere;padding:9px 11px 6px;border-radius:13px;background:#fff;border:1px solid #e5e4e2;max-width:82%;width:fit-content;box-shadow:0 1px 2px #00000008;color:#152032;font-size:13.5px;line-height:1.35}
+#atlasComPainel .ac-balao.ac-meu{background:linear-gradient(135deg,#fde8e9,#fbe1e3);border-color:#f5dadd;max-width:82%;border-top-right-radius:5px}
+#atlasComPainel .ac-balao:not(.ac-meu){border-top-left-radius:5px}
+#atlasComPainel .ac-meta{display:flex;align-items:center;justify-content:flex-end;gap:5px;color:#77808b;font-size:10.5px;margin-top:4px;white-space:nowrap;line-height:1.1}
+#atlasComPainel .ac-meta svg{width:17px;height:15px;color:#8b929c}
+#atlasComPainel .ac-meta .ac-lida{color:#1686e5}
+#atlasComPainel .ac-sistema{background:#eff8ef!important;border-color:#d1e9d1!important}
+#atlasComPainel .ac-sistema strong{display:flex;align-items:center;gap:5px;color:#24723c;margin-bottom:4px;font-size:12px}
+#atlasComPainel .ac-sistema strong svg{width:15px;height:15px}
+#atlasComPainel .ac-vazio{border:1px solid #ece5e5;background:#ffffffed;border-radius:12px;padding:14px;text-align:center;line-height:1.5;color:#526174;margin:8px 0}
+#atlasComPainel .ac-vazio svg{margin:0 auto 8px;width:29px;height:29px;color:var(--ac-red)}
+#atlasComPainel .ac-vazio p{margin:0 0 10px}
+#atlasComPainel .ac-vazio p:last-child{margin:0}
+#atlasComPainel .ac-composer{position:relative;display:flex;align-items:flex-end;gap:6px;padding:13px 12px;flex:none;border-top:1px solid #eee;background:#fff;margin:0}
+#atlasComPainel .ac-composer .ac-ferramenta,#atlasComPainel .ac-composer .ac-enviar{width:42px;height:42px;min-width:42px;padding:0;flex:none;border-radius:10px}
+#atlasComPainel .ac-composer .ac-ferramenta svg,#atlasComPainel .ac-composer .ac-enviar svg{width:20px;height:20px}
+#atlasComPainel .ac-composer textarea{flex:1;width:0;min-height:42px;max-height:110px;height:42px;resize:none;overflow:auto;padding:11px 12px;line-height:18px;font-size:14px;border-radius:10px}
+#atlasComPainel input,#atlasComPainel textarea,#atlasComPainel select{font:inherit;min-width:0;width:100%;color:var(--ac-ink);background:white;border:1px solid #dfe3e8;border-radius:9px;padding:10px 11px;outline:none}
+#atlasComPainel textarea::placeholder,#atlasComPainel input::placeholder{color:#7d8591}
+#atlasComPainel .ac-emojis{position:absolute;bottom:calc(100% + 5px);left:12px;width:min(280px,calc(100% - 24px));padding:8px;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:white;border:1px solid #e5dada;border-radius:12px;box-shadow:0 8px 24px #14233822}
+#atlasComPainel .ac-emojis button{padding:6px;font-size:21px;border:none}
+#atlasComPainel .ac-erro{color:var(--ac-red);font-size:12px;line-height:1.4;padding:0 14px;white-space:pre-wrap;background:#fff}
+#atlasComPainel .ac-erro:not(:empty){padding:7px 14px;background:#fff1f2;border-top:1px solid #f6dada}
+#atlasComPainel .ac-card{padding:12px;margin-bottom:9px;background:white;border:1px solid #e4e8ee;border-left:3px solid var(--ac-red);border-radius:10px;overflow-wrap:anywhere;white-space:pre-wrap}
+#atlasComPainel .ac-card strong{font-size:14px}
+#atlasComPainel .ac-card small{display:block;color:#607080;margin:4px 0}
+#atlasComPainel .ac-card button{margin-top:9px}
+/* Central de tarefas: mesma janela de Mensagens, sem modal paralelo. */
+#atlasComPainel .ac-tarefas-corpo{background:#fafafb;padding:12px 13px;overflow-y:auto}
+#atlasComPainel .ac-tarefas-area{display:flex;flex-direction:column;gap:13px;min-width:0}
+#atlasComPainel .ac-tarefas-topo{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#atlasComPainel .ac-tarefas-apresentacao{display:grid;gap:3px;min-width:0}
+#atlasComPainel .ac-tarefas-apresentacao strong{font-size:15px;color:#17243a;font-weight:800}
+#atlasComPainel .ac-tarefas-apresentacao small{font-size:11px;color:#64748b}
+#atlasComPainel button.ac-tarefa-nova{flex:none;padding:8px 12px;font-size:11px;min-height:34px}
+#atlasComPainel .ac-tarefa-nova svg{width:15px;height:15px}
+#atlasComPainel .ac-tarefas-resumo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#atlasComPainel .ac-tarefa-indicador{display:flex;align-items:center;gap:9px;min-width:0;background:#fff;border:1px solid #e5e8ed;border-radius:10px;padding:11px;box-shadow:0 1px 4px #1423380b}
+#atlasComPainel .ac-tarefa-ind-icone{height:36px;width:36px;flex:none;display:grid;place-items:center;border-radius:10px;background:#fff3e2;color:#c27810}
+#atlasComPainel .ac-ind-enviadas .ac-tarefa-ind-icone{background:#e8f0ff;color:#3c67aa}
+#atlasComPainel .ac-ind-concluidas .ac-tarefa-ind-icone{background:#e5f6eb;color:#24804a}
+#atlasComPainel .ac-tarefa-ind-icone svg{width:18px;height:18px}
+#atlasComPainel .ac-tarefa-ind-detalhe{display:grid;gap:2px;min-width:0}
+#atlasComPainel .ac-tarefa-ind-detalhe strong{font-weight:800;font-size:21px;line-height:1;color:#1b293b}
+#atlasComPainel .ac-tarefa-ind-detalhe small{font-size:10.5px;color:#64748b;white-space:nowrap}
+#atlasComPainel .ac-tarefas-controles{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+#atlasComPainel .ac-tarefas-busca{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #e0e3e7;border-radius:8px;padding:0 8px;flex:1 1 210px;min-width:160px}
+#atlasComPainel .ac-tarefas-busca svg{width:15px;height:15px;color:#8691a2}
+#atlasComPainel .ac-tarefas-busca input{border:0;box-shadow:none!important;outline:0!important;padding:8px 0;min-height:35px;font-size:11.5px;min-width:0}
+#atlasComPainel .ac-tarefas-filtros{display:flex;gap:4px;flex-wrap:wrap}
+#atlasComPainel button.ac-tarefa-filtro{border:1px solid #e7dadd;background:#fff;font-size:10.5px;padding:7px 9px;min-height:32px;color:#536275;font-weight:650}
+#atlasComPainel button.ac-tarefa-filtro.ac-ativo{background:#af1522;color:#fff;border-color:#af1522}
+#atlasComPainel .ac-tarefas-lista{display:grid;gap:9px;min-width:0}
+#atlasComPainel .ac-tarefas-grupo{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:11.5px;color:#354358;padding:2px 1px}
+#atlasComPainel .ac-tarefas-grupo small{font-size:10.5px;color:#84909d}
+#atlasComPainel .ac-tarefa-cartao{display:grid;gap:7px;border:1px solid #e1e4e8;border-left:3px solid #ba242b;border-radius:10px;background:#fff;box-shadow:0 1px 5px #1423380c;padding:12px 13px}
+#atlasComPainel .ac-tarefa-cartao.ac-tarefa-concluida{border-left-color:#2c9864}
+#atlasComPainel .ac-tarefa-cartao.ac-tarefa-destaque{border-color:#2c9864;background:#f3fbf6;box-shadow:0 0 0 2px #2c986430}
+#atlasComPainel .ac-tarefa-cartao-topo{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#atlasComPainel .ac-tarefa-status{display:inline-flex;align-items:center;min-height:23px;font-size:10px;font-weight:750;border-radius:5px;padding:4px 8px}
+#atlasComPainel .ac-status-pendente{color:#94580c;background:#fff0d8}
+#atlasComPainel .ac-status-ok{color:#197645;background:#e3f6e9}
+#atlasComPainel .ac-tarefa-direcao{font-size:10px;color:#657186}
+#atlasComPainel .ac-tarefa-titulo{color:#17243a;font-size:13px;font-weight:750;overflow-wrap:anywhere}
+#atlasComPainel .ac-tarefa-meta{display:flex;flex-wrap:wrap;align-items:center;gap:7px 15px;color:#6c7889;font-size:10.5px}
+#atlasComPainel .ac-tarefa-meta span{display:inline-flex;align-items:center;gap:3px}
+#atlasComPainel .ac-tarefa-meta svg{width:14px;height:14px}
+#atlasComPainel .ac-tarefa-previa{font-size:11.5px;line-height:1.45;color:#536174;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:3.0em;overflow:hidden}
+#atlasComPainel .ac-tarefa-extra{display:grid;gap:4px;padding:9px 10px;background:#f8fafb;border-radius:7px;border:1px solid #edf0f3;color:#536175}
+#atlasComPainel .ac-tarefa-extra small{font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere}
+#atlasComPainel .ac-tarefa-extra .ac-tarefa-confirmacao{color:#197645;font-weight:650}
+#atlasComPainel .ac-tarefa-acoes{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px;margin-top:1px}
+#atlasComPainel button.ac-tarefa-detalhes{background:#fff;color:#a4161a;border:1px solid #f1d6d9;font-size:11px;min-height:32px;padding:7px 9px}
+#atlasComPainel button.ac-tarefa-concluir{font-size:11px;min-height:32px;padding:7px 11px}
+#atlasComPainel .ac-tarefa-acoes svg{width:14px;height:14px}
+#atlasComPainel .ac-form-tarefa{margin:2px auto;max-width:560px;width:100%}
+@media(max-width:768px){
+ #atlasComPainel .ac-tarefas-resumo{gap:5px}
+ #atlasComPainel .ac-tarefa-indicador{padding:7px 6px;gap:5px}
+ #atlasComPainel .ac-tarefa-ind-icone{width:27px;height:27px;border-radius:7px}
+ #atlasComPainel .ac-tarefa-ind-icone svg{width:15px;height:15px}
+ #atlasComPainel .ac-tarefa-ind-detalhe strong{font-size:17px}
+ #atlasComPainel .ac-tarefa-ind-detalhe small{font-size:9px;white-space:normal}
+ #atlasComPainel .ac-tarefas-corpo{padding:8px}
+ #atlasComPainel .ac-tarefas-controles{display:grid;grid-template-columns:1fr}
+ #atlasComPainel .ac-tarefas-busca input{font-size:16px}
+ #atlasComPainel .ac-tarefas-apresentacao strong{font-size:13px}
+ #atlasComPainel button.ac-tarefa-nova{padding:6px 7px;font-size:10px}
+}
+#atlasComPainel .ac-form-tarefa{display:grid;gap:10px;background:white;border:1px solid #e4e8ee;padding:14px;border-radius:12px}
+#atlasComPainel .ac-form-tarefa label{display:grid;gap:5px;font-size:12px;font-weight:700;color:#26374b}
+#atlasComPainel .ac-form-tarefa textarea{min-height:100px;resize:vertical}
+#atlasComPainel .ac-form-tarefa button{min-height:40px}
+#atlasComPainel .ac-estado{display:inline-flex!important;font-size:11px!important;padding:3px 7px;border-radius:5px;background:#fff0d9;color:#8c570a!important;font-weight:700}
+#atlasComPainel .ac-estado.ac-ok{background:#e2f5e6;color:#24723c!important}
+@media(max-width:768px){#atlasComPainel.ac-minimizado{max-width:calc(100vw - 12px);max-height:calc(100dvh - 85px)}#atlasComAcoes{gap:5px;margin-right:-6px}#atlasComAcoes .atlas-com-icone{width:32px;min-width:32px;height:32px}#atlasComPainel{right:6px;bottom:max(72px,env(safe-area-inset-bottom));width:calc(100vw - 12px);max-width:100%;border-radius:13px}#atlasComPainel header{min-height:46px;padding:9px 12px;font-size:17px}#atlasComPainel nav{padding:8px;gap:5px}#atlasComPainel nav button{font-size:11px;gap:4px;padding:6px 4px}#atlasComPainel nav svg{width:14px;height:14px}#atlasComPainel .ac-linha{padding:4px 9px 9px}#atlasComPainel .ac-composer{padding:8px;gap:4px}#atlasComPainel .ac-composer textarea,#atlasComPainel input,#atlasComPainel select,#atlasComPainel textarea{font-size:16px}#atlasComPainel .ac-composer .ac-ferramenta,#atlasComPainel .ac-composer .ac-enviar{width:36px;min-width:36px;height:42px}#atlasComPainel .ac-balao{max-width:85%}}
+/* Acabamento: horário e recibo compactos, iguais à referência do chat. */
+#atlasComPainel .ac-balao>div{display:inline}
+#atlasComPainel .ac-balao .ac-meta{display:inline-flex;vertical-align:baseline;margin:0 0 0 9px;white-space:nowrap}
+#atlasComPainel .ac-balao{padding:10px 11px 8px}
+#atlasComPainel .ac-composer .ac-enviar:disabled{opacity:1;background:#b20f1c;color:white;border-color:#b20f1c}
+#atlasComPainel .ac-sistema .ac-meta{display:flex;margin-top:4px}
+
+/* Busca instantânea — mesma linguagem visual do chat aprovado. */
+#atlasComPainel .ac-busca-contatos{position:relative;min-width:0;width:100%;z-index:3;font-weight:400}
+#atlasComPainel .ac-busca-campo{display:flex;align-items:center;gap:8px;min-height:48px;border:1px solid #e0e3e7;background:#fff;border-radius:9px;padding:0 12px;box-shadow:0 1px 2px #15233807}
+#atlasComPainel .ac-busca-campo:focus-within{border-color:#be444b;box-shadow:0 0 0 2px #a4161a12}
+#atlasComPainel .ac-busca-icone{color:#7b8796;display:grid;place-items:center;flex:none}
+#atlasComPainel .ac-busca-campo input{appearance:none;border:0;background:transparent;outline:0!important;box-shadow:none;flex:1;min-width:0;width:100%;padding:12px 0;min-height:44px;color:#142338;font-weight:500}
+#atlasComPainel .ac-busca-campo input::-webkit-search-cancel-button{cursor:pointer}
+#atlasComPainel .ac-busca-resultados{position:absolute;top:calc(100% + 5px);left:0;right:0;max-height:min(280px,35vh);overflow:auto;overscroll-behavior:contain;background:#fff;border:1px solid #e5dada;border-radius:10px;box-shadow:0 8px 24px #14233824;padding:4px;scrollbar-width:thin}
+#atlasComPainel button.ac-busca-opcao{display:flex;align-items:center;justify-content:flex-start;gap:10px;text-align:left;border:0;background:#fff;border-radius:7px;padding:7px 9px;width:100%;min-height:52px;font-weight:400}
+#atlasComPainel button.ac-busca-opcao:hover,#atlasComPainel button.ac-busca-opcao.ac-busca-active{background:#fff0f1;color:#a4161a}
+#atlasComPainel button.ac-busca-opcao .ac-avatar{width:34px;height:34px;font-size:15px}
+#atlasComPainel button.ac-busca-opcao>svg{width:16px;height:16px;color:#a4161a}
+#atlasComPainel .ac-busca-vazio{padding:15px 10px;color:#627185;font-size:13px;text-align:center}
+#atlasComPainel .ac-form-tarefa .ac-busca-resultados{position:relative;top:auto;margin-top:5px;box-shadow:none;max-height:180px}
+@media(max-width:768px){#atlasComPainel .ac-busca-campo input{font-size:16px}}
+/* V5 — anexo selecionado acima do campo, sem modificar o layout do painel. */
+#atlasComPainel .ac-anexo-preview{position:absolute;left:12px;right:12px;bottom:calc(100% + 4px);display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fff;border:1px solid #ead4d6;border-radius:10px;box-shadow:0 4px 14px #14233815;z-index:2;color:#a4161a}
+#atlasComPainel .ac-anexo-preview>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+#atlasComPainel .ac-anexo-preview button{padding:4px}
+#atlasComPainel .ac-emojis{z-index:4}
+#atlasComPainel button.ac-anexo-msg{display:flex;justify-content:flex-start;text-align:left;max-width:100%;white-space:normal;overflow-wrap:anywhere;margin:0 0 5px;font-size:12px;color:#a4161a;background:#ffffffb0}
+#atlasComPainel .ac-busca-opcao.ac-contato-pendente{opacity:.68}
+#atlasComPainel .ac-contato-pendente small{color:#925510}
+/* V6: conversas compactas, sem alterar os módulos do Atlas. */
+#atlasComPainel{font-size:12px}
+#atlasComPainel header{font-size:17px;min-height:48px;padding:10px 13px}
+#atlasComPainel nav{padding:9px 10px;gap:6px}
+#atlasComPainel nav button{font-size:12px;min-height:34px}
+#atlasComPainel.ac-duplo{width:clamp(610px,43vw,760px)}
+#atlasComPainel .ac-chat-layout{display:grid;grid-template-columns:minmax(185px,35%) minmax(0,1fr);min-height:0;flex:1;border-top:1px solid #e7e7e7;overflow:hidden}
+#atlasComPainel .ac-conversas{display:flex;flex-direction:column;min-height:0;min-width:0;border-right:1px solid #e6e5e5;background:#fff}
+#atlasComPainel .ac-conversas-topo{display:flex;align-items:center;gap:5px;padding:8px;background:#fff;border-bottom:1px solid #eee}
+#atlasComPainel .ac-conversas-topo .ac-busca-campo{flex:1;min-height:34px;min-width:0;padding:0 7px;gap:5px;border-radius:8px}
+#atlasComPainel .ac-conversas-topo input{min-height:32px;padding:6px 0;font-size:11.5px}
+#atlasComPainel .ac-conversas-topo svg{width:14px;height:14px}
+#atlasComPainel button.ac-refresh-contatos{padding:5px;width:30px;height:32px;flex:none}
+#atlasComPainel .ac-conversas-lista{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:3px 5px}
+#atlasComPainel .ac-grupo-contato{padding:9px 6px 5px;font-size:10px;font-weight:700;letter-spacing:.03em;color:#76808c;text-transform:uppercase}
+#atlasComPainel button.ac-conversa{width:100%;display:flex;justify-content:flex-start;align-items:center;gap:7px;text-align:left;border:0;border-radius:8px;min-height:52px;padding:6px;background:#fff;margin-bottom:2px}
+#atlasComPainel button.ac-conversa:hover,#atlasComPainel button.ac-conversa-ativa{background:#fbecee;color:#142338}
+#atlasComPainel button.ac-conversa-ativa{box-shadow:inset 3px 0 #a4161a}
+#atlasComPainel .ac-conversa .ac-avatar{width:30px;height:30px;font-size:13px}
+#atlasComPainel .ac-contato-titulo,#atlasComPainel .ac-contato-sub{display:flex;min-width:0;align-items:center;gap:4px}
+#atlasComPainel .ac-contato-titulo strong{flex:1;min-width:0;font-size:12px}
+#atlasComPainel .ac-contato-titulo .ac-hora-contato{flex:none;font-size:9px;color:#64748b}
+#atlasComPainel .ac-contato-sub .ac-previa{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px}
+#atlasComPainel .ac-contato-sub svg{width:13px;height:12px;color:#8b929c}
+#atlasComPainel .ac-contato-sub svg.ac-lida{color:#1686e5}
+#atlasComPainel .ac-naolidas{border-radius:20px;padding:2px 5px;min-width:16px;text-align:center;background:#b20f1c;color:white;font-size:9px;font-weight:700;flex:none}
+#atlasComPainel .ac-lista-vazia{text-align:center;color:#64748b;font-size:11px;padding:10px}
+#atlasComPainel .ac-conversa-aberta{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+#atlasComPainel .ac-conversa-cabecalho{display:flex;align-items:center;gap:8px;background:#fff;padding:8px 10px;min-height:50px;flex:none;border-bottom:1px solid #e8e8e8}
+#atlasComPainel .ac-conversa-cabecalho .ac-avatar{width:32px;height:32px;font-size:14px}
+#atlasComPainel .ac-conversa-cabecalho strong{font-size:12px}
+#atlasComPainel button.ac-voltar-conversas{display:none}
+#atlasComPainel .ac-corpo{padding:11px 9px}
+#atlasComPainel .ac-balao{font-size:12px;padding:7px 9px 6px;max-width:86%;line-height:1.4}
+#atlasComPainel .ac-balao.ac-meu{max-width:88%}
+#atlasComPainel .ac-msg-linha{gap:5px;margin:6px 0}
+#atlasComPainel .ac-msg-linha .ac-avatar{width:26px;height:26px;font-size:11px}
+#atlasComPainel .ac-meta{font-size:9.5px}
+#atlasComPainel .ac-composer{padding:8px;gap:4px}
+#atlasComPainel .ac-composer .ac-ferramenta,#atlasComPainel .ac-composer .ac-enviar{width:34px;min-width:34px;height:42px}
+#atlasComPainel .ac-composer textarea{font-size:12.5px;padding:11px 8px}
+#atlasComPainel .ac-emojis{width:min(260px,calc(100% - 16px));left:8px;gap:2px;padding:6px}
+#atlasComPainel .ac-emojis button{font-size:18px;padding:5px}
+#atlasComPainel .ac-card strong{font-size:13px}
+#atlasComPainel .ac-contato-info strong{font-size:12px}
+@media(max-width:768px){
+ #atlasComPainel.ac-duplo{width:calc(100vw - 12px);max-width:100%}
+ #atlasComPainel .ac-chat-layout{grid-template-columns:minmax(0,1fr)}
+ #atlasComPainel .ac-chat-layout:not(.ac-mobile-thread) .ac-conversa-aberta{display:none}
+ #atlasComPainel .ac-chat-layout.ac-mobile-thread .ac-conversas{display:none}
+ #atlasComPainel button.ac-voltar-conversas{display:flex;padding:5px;border:0;background:transparent;color:#a4161a}
+ #atlasComPainel .ac-voltar-conversas svg{transform:rotate(90deg)}
+ #atlasComPainel .ac-conversas-topo input,#atlasComPainel .ac-composer textarea{font-size:16px}
+ #atlasComPainel .ac-conversa{min-height:55px}
+ #atlasComPainel .ac-contato-titulo strong{font-size:13px}
+ #atlasComPainel .ac-balao{font-size:13px}
+ #atlasComPainel nav button{font-size:11px}
+}
+
+/* Campo de mensagem: foco neutro, sem contorno vermelho. */
+#atlasComPainel .ac-composer textarea:focus,#atlasComPainel .ac-composer textarea:focus-visible{outline:1px solid #dfe3e8!important;outline-offset:0!important;border-color:#dfe3e8!important;box-shadow:none!important}
+
+/* Compacto em celular: conversa permanece visível, sem substituir a lista na janela completa. */
+@media(max-width:768px){
+ #atlasComPainel.ac-minimizado .ac-chat-layout:not(.ac-mobile-thread) .ac-conversa-aberta{display:flex!important}
+ #atlasComPainel.ac-minimizado .ac-conversa-aberta{display:flex!important}
+ #atlasComPainel.ac-minimizado .ac-composer textarea{font-size:16px}
+ #atlasComPainel.ac-minimizado .ac-voltar-conversas{display:none!important}
+}
+
+/* Tarefas e histórico: estrutura e dimensões compactas compartilhadas. */
+#atlasComPainel.ac-historico .ac-barra-titulo{display:flex;align-items:center;gap:7px}
+#atlasComPainel.ac-historico .ac-barra-titulo svg{width:21px;height:21px}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefas-corpo{padding:9px 12px;background:#fafafb}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefas-area{gap:9px}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefa-indicador{padding:7px 9px;gap:9px;box-shadow:none}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefa-ind-icone{width:36px;height:36px;border-radius:50%}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefa-ind-detalhe strong{font-size:20px}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefa-ind-detalhe small{font-size:11px}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefas-controles{display:flex;flex-wrap:nowrap;gap:8px}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefas-busca{flex:1 1 0;min-width:0}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefas-busca input{min-height:34px}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefas-busca:focus-within{border-color:#be444b}
+#atlasComPainel.ac-historico .ac-tarefa-filtro.ac-ativo{background:#fff;color:#a4161a;border-color:#e9ced1;min-height:36px;font-size:11px;padding:7px 12px}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefas-lista{gap:6px}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefas-grupo{font-size:14px;color:#17243a;padding:3px 0}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefas-grupo small{font-size:10px;text-align:right}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-historico-cartao{padding:8px 10px;gap:7px;border-left-width:5px;box-shadow:none;min-width:0}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-historico-linha{display:grid;grid-template-columns:34px minmax(0,1fr) auto 34px;align-items:center;gap:10px;min-width:0}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-historico-ok{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#d7f9de;color:#16823a}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-historico-ok svg{width:21px;height:21px;stroke-width:2.8}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-historico-info{display:grid;gap:3px;min-width:0}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefa-titulo{font-size:13px;line-height:1.25}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefa-meta{gap:3px 10px;font-size:11px}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefa-meta span{min-width:0;overflow-wrap:anywhere}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefa-previa{font-size:11.5px;line-height:1.35;white-space:nowrap;max-height:none;overflow:hidden;text-overflow:ellipsis}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefa-cartao-topo{flex-direction:column;align-items:flex-end;gap:4px}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefa-status{min-height:20px;padding:3px 7px}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefa-acoes{margin:0}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) button.ac-tarefa-detalhes{width:34px;height:34px;min-height:34px;padding:0}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefa-detalhes svg{width:16px;height:16px;transform:rotate(-90deg)}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefa-detalhes[aria-expanded=true] svg{transform:none}
+#atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefa-extra{margin-left:44px}
+@media(max-width:768px){
+ #atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefas-corpo{padding:8px}
+ #atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefa-indicador{padding:6px;gap:5px}
+ #atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefa-ind-icone{width:26px;height:26px}
+ #atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefa-ind-detalhe strong{font-size:17px}
+ #atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefa-ind-detalhe small{font-size:9px}
+ #atlasComPainel.ac-historico .ac-tarefa-filtro.ac-ativo{padding:6px 8px}
+ #atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-historico-cartao{padding:8px}
+ #atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-historico-linha{grid-template-columns:26px minmax(0,1fr) 32px;gap:5px 8px}
+ #atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-historico-ok{width:26px;height:26px;grid-column:1;grid-row:1}
+ #atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-historico-ok svg{width:17px;height:17px}
+ #atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-historico-info{grid-column:2;grid-row:1}
+ #atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefa-acoes{grid-column:3;grid-row:1 / span 2}
+ #atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefa-cartao-topo{grid-column:2;grid-row:2;flex-direction:row;justify-content:flex-start;align-items:center;gap:6px}
+ #atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) .ac-tarefa-extra{margin-left:0}
+ #atlasComPainel:is(.ac-historico,.ac-tarefas-compactas) button.ac-tarefa-detalhes{width:32px}
+}
+
+/* Ações de tarefas pendentes (o histórico continua inalterado). */
+#atlasComPainel.ac-tarefas-compactas .ac-historico-linha{grid-template-columns:34px minmax(0,1fr) auto auto}
+#atlasComPainel.ac-tarefas-compactas .ac-tarefa-pendente-icone{background:#fff3e2;color:#b77919}
+#atlasComPainel.ac-tarefas-compactas .ac-tarefa-pendente-icone svg{stroke-width:1.8}
+#atlasComPainel.ac-tarefas-compactas .ac-tarefa-acoes{flex-wrap:nowrap;gap:5px}
+#atlasComPainel.ac-tarefas-compactas button.ac-tarefa-concluir{min-height:34px;padding:6px 8px;white-space:nowrap}
+#atlasComPainel.ac-tarefas-compactas .ac-tarefas-topo{gap:8px}
+#atlasComPainel.ac-tarefas-compactas .ac-tarefas-apresentacao{gap:2px}
+#atlasComPainel.ac-tarefas-compactas .ac-tarefas-filtros{flex-shrink:0}
+@media(max-width:768px){
+ #atlasComPainel.ac-tarefas-compactas .ac-tarefas-controles{display:flex;flex-wrap:wrap;gap:6px}
+ #atlasComPainel.ac-tarefas-compactas .ac-tarefas-busca{flex:1 1 100%}
+ #atlasComPainel.ac-tarefas-compactas .ac-tarefas-filtros{flex:1 1 auto;justify-content:flex-end}
+ #atlasComPainel.ac-tarefas-compactas .ac-historico-linha{grid-template-columns:26px minmax(0,1fr) auto;gap:5px 8px}
+ #atlasComPainel.ac-tarefas-compactas .ac-tarefa-cartao-topo{grid-column:3;grid-row:1;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px}
+ #atlasComPainel.ac-tarefas-compactas .ac-tarefa-acoes{grid-column:2 / 4;grid-row:2;justify-content:flex-end}
+}
+
+/* Fotos de perfil: preserva os círculos e as dimensões atuais. */
+#atlasComPainel .ac-avatar{position:relative;overflow:hidden}
+#atlasComPainel .ac-avatar>.ac-avatar-foto{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;border-radius:inherit;display:block;opacity:0;pointer-events:none;background:#fbe3e4}
+#atlasComPainel .ac-avatar>.ac-avatar-foto.ac-foto-pronta{opacity:1}
+#atlasComPainel .ac-tarefa-meta .ac-avatar-tarefa{display:grid;place-items:center;gap:0;width:14px;height:14px;min-width:14px;flex:none;background:transparent;color:inherit}
+
+/* Ações de mensagens: flutuantes, sem alterar a posição da hora ou dos recibos. */
+#atlasComPainel .ac-balao{position:relative}
+#atlasComPainel button.ac-msg-seta{position:absolute;right:1px;top:1px;width:23px;min-width:0;height:22px;min-height:0;padding:2px;border:0;border-radius:5px;display:grid;place-items:center;background:#fff;color:#627084;box-shadow:-5px 0 7px #ffffffb8;opacity:0;pointer-events:none;z-index:1}
+#atlasComPainel .ac-meu button.ac-msg-seta{background:#fbe1e3;box-shadow:-5px 0 7px #fbe1e3cc}
+#atlasComPainel .ac-balao:focus-within .ac-msg-seta,#atlasComPainel .ac-balao.ac-menu-aberto .ac-msg-seta{opacity:1;pointer-events:auto}
+@media(hover:hover) and (pointer:fine){#atlasComPainel .ac-balao:hover .ac-msg-seta{opacity:1;pointer-events:auto}}
+#atlasComPainel .ac-msg-seta svg{width:16px;height:16px}
+#atlasComPainel .ac-msg-menu{position:absolute;z-index:60;display:grid;gap:1px;width:max-content;max-width:calc(100% - 12px);min-width:164px;padding:5px;background:#fff;border:1px solid #e6e0e0;border-radius:9px;box-shadow:0 5px 20px #15203226}
+#atlasComPainel .ac-msg-menu button{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:32px;padding:6px 9px;border:0;background:transparent;border-radius:5px;color:#263445;font-size:12px;white-space:nowrap;text-align:left}
+#atlasComPainel .ac-msg-menu button:hover,#atlasComPainel .ac-msg-menu button:focus-visible{background:#f5f4f4}
+#atlasComPainel .ac-msg-menu svg{width:16px;height:16px;flex:none}
+#atlasComPainel .ac-msg-menu .ac-msg-apagar{color:#ad1823}
+#atlasComPainel .ac-balao>.ac-mensagem-citada,#atlasComPainel .ac-mensagem-citada{display:flex;flex-direction:column;gap:2px;background:#17243609;border-radius:5px;border-left:3px solid #a31523;padding:5px 8px;min-width:0;margin-bottom:4px;white-space:normal}
+#atlasComPainel .ac-mensagem-citada strong{font-size:11px;color:#a31523;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#atlasComPainel .ac-mensagem-citada span{font-size:11px;color:#536170;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#atlasComPainel .ac-resposta-preview{display:flex;align-items:center;gap:6px;padding:6px 10px 0;background:#fff;flex:none;min-width:0}
+#atlasComPainel .ac-resposta-preview[hidden]{display:none!important}
+#atlasComPainel .ac-resposta-preview .ac-mensagem-citada{flex:1;margin:0}
+#atlasComPainel button.ac-resposta-cancelar{width:26px;min-width:26px;height:26px;min-height:0;padding:3px;border:0;background:transparent}
+#atlasComPainel .ac-resposta-cancelar svg{width:15px;height:15px}
+#atlasComPainel .ac-msg-removida{font-style:italic;color:#727781}
+#atlasComPainel .ac-msg-dialog-backdrop{position:absolute;inset:0;z-index:61;background:#13203145;display:grid;place-items:center;padding:12px;border-radius:inherit}
+#atlasComPainel .ac-msg-dialog{display:grid;gap:10px;width:min(100%,380px);max-height:100%;overflow:auto;padding:15px;background:#fff;border:1px solid #e5dada;border-radius:12px;box-shadow:0 5px 25px #0002}
+#atlasComPainel .ac-msg-dialog>strong{font-size:15px;color:#9f1420}
+#atlasComPainel .ac-msg-dialog p{margin:0;color:#536170;font-size:12px}
+#atlasComPainel .ac-msg-dialog textarea{width:100%;box-sizing:border-box;min-height:85px;resize:vertical;font-size:14px}
+#atlasComPainel .ac-msg-dialog-acoes{display:flex;justify-content:flex-end;gap:6px}
+#atlasComPainel .ac-msg-dialog-error{color:#ae1421;font-size:12px}
+#atlasComPainel .ac-msg-dialog-error:empty{display:none}

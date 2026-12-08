@@ -112,6 +112,9 @@
   overflow:visible;
 }
 
+.bdr-top-actions[data-atlas-com-loading] > #atlasComAcoes,
+.bdr-top-actions[data-atlas-com-loading] > .notif-wrap{visibility:hidden}
+
 .notif-wrap,
 .user-menu,
 .dash-user,
@@ -427,6 +430,20 @@ min-width:32px;
 /* Verde = informativa */
 .notif-item.bdr-notif-info{border-left:4px solid #16a34a;background:#fff;}
 
+/* Ação compacta de tarefa concluída na central de notificações. */
+.notif-dropdown .notif-item button.bdr-notif-ver-tarefa{
+  display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;
+  width:auto!important;min-width:0!important;max-width:100%!important;
+  height:auto!important;min-height:0!important;margin:4px 0 0!important;padding:2px 0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;color:#166534!important;font-family:inherit!important;
+  font-size:11px!important;font-weight:700!important;line-height:1.4!important;
+  text-transform:none!important;letter-spacing:normal!important;cursor:pointer;
+}
+.notif-dropdown .notif-item button.bdr-notif-ver-tarefa:hover{background:transparent!important;text-decoration:underline;color:#14532d!important;}
+.notif-dropdown .notif-item button.bdr-notif-ver-tarefa:focus-visible{outline:2px solid #166534!important;outline-offset:2px;}
+.notif-dropdown .notif-item button.bdr-notif-ver-tarefa:disabled{opacity:.6;cursor:wait;}
+
 /* Vermelho = erro */
 .notif-item.bdr-notif-erro{border-left:4px solid #dc2626;background:#fef2f2;cursor:default;}
 .notif-item.bdr-notif-erro strong{color:#991b1b;}
@@ -528,6 +545,9 @@ min-width:32px;
 }
 
 #atlasOverlayPortal > *{pointer-events:auto;}
+/* Sininho acima da central flutuante, sem alterar a camada de outros menus. */
+#atlasOverlayPortal:has(> .notif-dropdown.ativo),
+#atlasOverlayPortal:has(> #notifDropdown.show){z-index:calc(var(--atlas-z-overlay) - 1);}
 
 /* =========================================================
    7. RESPONSIVIDADE
@@ -592,6 +612,35 @@ min-width:32px;
   .user-dropdown{
     width:min(220px,calc(100vw - 20px));
   }
+}
+
+/* Shell responsiva: tarefas, mensagens, sino e conta permanecem juntos. */
+@media(max-width:1200px){
+  body.atlas-shell-page #atlasHeader .bdr-top-actions{
+    width:100%!important;
+    justify-content:flex-end!important;
+    flex-wrap:nowrap!important;
+    gap:10px!important;
+    min-width:0;
+  }
+  body.atlas-shell-page #atlasHeader #atlasComAcoes{
+    gap:8px;
+    margin-right:0;
+    flex-shrink:0;
+  }
+  body.atlas-shell-page #atlasHeader .notif-wrap{flex:0 0 auto}
+  body.atlas-shell-page #atlasHeader .notif-btn,
+  body.atlas-shell-page #atlasHeader #atlasComAcoes .atlas-com-icone{
+    width:40px;height:40px;min-width:40px;min-height:40px!important;
+  }
+  body.atlas-shell-page #atlasHeader #userMenuTop{min-width:0;flex:0 1 auto}
+  body.atlas-shell-page #atlasHeader .user-mini{overflow:hidden}
+  body.atlas-shell-page #atlasHeader .avatar{flex-shrink:0}
+}
+@media(max-width:420px){
+  body.atlas-shell-page #atlasHeader .bdr-top-actions{gap:7px!important}
+  body.atlas-shell-page #atlasHeader #atlasComAcoes{gap:7px}
+  body.atlas-shell-page #atlasHeader #userMenuTop{padding-right:0}
 }
 
 @media print{
