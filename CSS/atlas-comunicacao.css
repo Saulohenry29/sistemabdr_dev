@@ -360,3 +360,12 @@
 #atlasComPainel .ac-msg-dialog-acoes{display:flex;justify-content:flex-end;gap:6px}
 #atlasComPainel .ac-msg-dialog-error{color:#ae1421;font-size:12px}
 #atlasComPainel .ac-msg-dialog-error:empty{display:none}
+
+/* Presença: somente lista de conversas e cabeçalho, sem alterar balões ou tarefas. */
+#atlasComPainel .ac-presenca-avatar{position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center}
+#atlasComPainel .ac-presenca-ponto{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;box-sizing:border-box;border:2px solid #fff;border-radius:50%;background:#a1aab4;pointer-events:none}
+#atlasComPainel .ac-presenca-ponto[data-status="online"]{background:#24a85a}
+#atlasComPainel .ac-presenca-ponto[hidden]{display:none}
+#atlasComPainel .ac-presenca-status[data-status="online"],#atlasComPainel .ac-presenca-status[data-status="digitando"]{color:#17814a}
+#atlasComPainel .ac-digitando{flex:none;padding:4px 12px;background:#fff;color:#17814a;font-size:11.5px;font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#atlasComPainel .ac-digitando[hidden]{display:none}

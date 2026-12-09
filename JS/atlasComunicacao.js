@@ -4,7 +4,7 @@
  let root=document.getElementById('atlasComAcoes');
  if(!root){const a=document.querySelector('#atlasHeader .bdr-top-actions');if(!a)return;root=document.createElement('div');root.id='atlasComAcoes';a.prepend(root);}
  if(root.dataset.iniciado)return;root.dataset.iniciado='1';root.hidden=!pilotoLocal;
- if(!document.querySelector('link[href*="atlas-comunicacao.css"]')){const css=document.createElement('link');css.rel='stylesheet';css.href='./CSS/atlas-comunicacao.css?v=20261208-acoes-mensagens';document.head.append(css);}
+ if(!document.querySelector('link[href*="atlas-comunicacao.css"]')){const css=document.createElement('link');css.rel='stylesheet';css.href='./CSS/atlas-comunicacao.css?v=20261209-presenca';document.head.append(css);}
 
  const el=(tag,cls,txt)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(txt!==undefined)a.textContent=txt;return a;};
  const btn=(txt,fn,cls)=>{const b=el('button',cls,txt);b.type='button';b.addEventListener('click',fn);return b;};
@@ -19,6 +19,88 @@
  const drafts=new Map(),sendingPeers=new Set(),visualReceipts=new Map();
  function receiptState(m){return m.lida_em?2:visualReceipts.has(m.id)?0:m.entregue_em?1:0;}
  function animateReceipt(m){if(!m?.id||!m.entregue_em||m.lida_em)return;visualReceipts.set(m.id,true);const e=epoch;setTimeout(()=>{visualReceipts.delete(m.id);if(e===epoch&&panel&&mode==='chat'){drawConversationList(true);drawMessages();}},350);}
+ // Presença opcional: uma linha por funcionário e uma por par de digitação.
+ const presenceRows=new Map(),typingRows=new Map(),typingSent=new Map();
+ let presenceChannel=null,presenceReady=false,presenceBusy=false,presenceBeatAt=0,presenceRetryAt=0,presenceSnapshotAt=0;
+ const presenceTTL=120000;
+ function presenceStatus(uid){
+  if(!presenceReady||!navigator.onLine)return {kind:'unknown',label:'Comunicação interna'};
+  const last=presenceRows.get(uid),now=Date.now();
+  const typing=typingRows.get(uid);
+  if(typing&&typing<=now)typingRows.delete(uid);
+  if(typing&&typing>now)return {kind:'digitando',label:'Digitando…'};
+  if(last&&last+presenceTTL>now)return {kind:'online',label:'Online'};
+  const yesterday=new Date(now);yesterday.setDate(yesterday.getDate()-1);
+  return {kind:'offline',label:last?'Visto por último '+(day(last)===day(now)?'hoje às ':day(last)===day(yesterday)?'ontem às ':day(last)+' às ')+time(last):'Offline'};
+ }
+ function presenceAvatar(c,fallback='?'){
+  const wrap=el('span','ac-presenca-avatar');wrap.append(contactAvatar(c,fallback));
+  if(canChat(c)){const dot=el('span','ac-presenca-ponto');dot.dataset.acPresenceUid=c.uid;dot.hidden=true;wrap.append(dot);}
+  return wrap;
+ }
+ function updatePresenceUI(){
+  if(!panel||mode!=='chat')return;
+  for(const dot of panel.querySelectorAll('[data-ac-presence-uid]')){
+   const state=presenceStatus(dot.dataset.acPresenceUid);
+   dot.hidden=state.kind==='unknown';dot.dataset.status=state.kind==='digitando'?'online':state.kind;dot.title=state.label;dot.setAttribute('aria-label',state.label);
+  }
+  const label=chatHeader?.querySelector('.ac-presenca-status');
+  if(label&&peer){const state=presenceStatus(peer);const text=state.kind==='digitando'?'Online':state.label;if(label.textContent!==text)label.textContent=text;label.dataset.status=state.kind;}
+  const writing=panel.querySelector('.ac-digitando');
+  if(writing){const active=Boolean(peer&&presenceStatus(peer).kind==='digitando');const text=active?name(peer)+' está digitando…':'';if(writing.textContent!==text)writing.textContent=text;writing.hidden=!active;}
+ }
+ function mergePresence(row){if(!row?.usuario_auth_id)return;const ts=Date.parse(row.ultima_atividade);if(Number.isFinite(ts))presenceRows.set(row.usuario_auth_id,Math.max(ts,presenceRows.get(row.usuario_auth_id)||0));}
+ function mergeTyping(row){if(row?.destino!==me?.uid||!row.origem)return;const ts=Date.parse(row.expira_em);if(Number.isFinite(ts))typingRows.set(row.origem,Math.max(ts,typingRows.get(row.origem)||0));}
+ async function presenceSnapshot(e){
+  const started=Date.now();
+  const [p,t]=await Promise.all([db.from('atlas_com_presenca').select('usuario_auth_id,ultima_atividade'),db.from('atlas_com_digitacao').select('origem,destino,expira_em').eq('destino',me.uid).gt('expira_em',new Date().toISOString())]);
+  if(e!==epoch||!enabled)return false;
+  if(p.error||t.error){presenceReady=false;presenceSnapshotAt=Date.now();updatePresenceUI();return false;}
+  // Mesclar por timestamp para que um evento Realtime concorrente não regrida.
+  const allowed=new Set((p.data||[]).map(row=>row.usuario_auth_id));
+  for(const [uid,ts] of presenceRows)if(!allowed.has(uid)&&ts<started)presenceRows.delete(uid);
+  for(const row of p.data||[])mergePresence(row);
+  for(const row of t.data||[])mergeTyping(row);
+  presenceSnapshotAt=Date.now();presenceReady=true;updatePresenceUI();return true;
+ }
+ async function presenceHeartbeat(){
+  if(!enabled||!me||!navigator.onLine||Date.now()-presenceBeatAt<40000)return;
+  const e=epoch;presenceBeatAt=Date.now();
+  try{const r=await db.rpc('atlas_com_presenca_heartbeat');if(e===epoch&&r.error){presenceBeatAt=0;if(['PGRST202','42883','42501'].includes(r.error.code))presenceRetryAt=Date.now()+120000;}}catch(_){if(e===epoch)presenceBeatAt=0;}
+ }
+ async function startPresence(e=epoch){
+  if(!enabled||!navigator.onLine||presenceBusy||Date.now()<presenceRetryAt)return;
+  presenceBusy=true;
+  try{
+   // Confirma a própria presença em qualquer módulo; assina eventos só com a janela de mensagens aberta.
+   await presenceHeartbeat();
+   if(e!==epoch||!enabled||!panel||mode!=='chat')return;
+   if(!presenceChannel){
+    if(!await presenceSnapshot(e)||e!==epoch){if(e===epoch)presenceRetryAt=Date.now()+120000;return;}
+    if(!panel||mode!=='chat')return;
+    presenceChannel=db.channel('atlas-com-presenca-'+me.uid+'-'+Math.random().toString(36).slice(2))
+     .on('postgres_changes',{event:'INSERT',schema:'public',table:'atlas_com_presenca'},p=>{if(e===epoch){mergePresence(p.new);updatePresenceUI();}})
+     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'atlas_com_presenca'},p=>{if(e===epoch){mergePresence(p.new);updatePresenceUI();}})
+     .on('postgres_changes',{event:'INSERT',schema:'public',table:'atlas_com_digitacao',filter:'destino=eq.'+me.uid},p=>{if(e===epoch){mergeTyping(p.new);updatePresenceUI();}})
+     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'atlas_com_digitacao',filter:'destino=eq.'+me.uid},p=>{if(e===epoch){mergeTyping(p.new);updatePresenceUI();}})
+     .subscribe(status=>{if(e!==epoch)return;if(status==='SUBSCRIBED')void presenceSnapshot(e).catch(()=>{});});
+   }else if(Date.now()-presenceSnapshotAt>=120000){await presenceSnapshot(e);}
+  }catch(_){if(e===epoch)presenceRetryAt=Date.now()+120000;}
+  finally{if(e===epoch)presenceBusy=false;}
+ }
+ function sendTyping(uid){
+  if(!presenceReady||!enabled||!navigator.onLine||!uid||!contacts.some(c=>c.uid===uid&&canChat(c)))return;
+  const now=Date.now();if(now-(typingSent.get(uid)||0)<3000)return;typingSent.set(uid,now);
+  // Apenas o destinatário; nenhum caractere ou conteúdo é transmitido.
+  void Promise.resolve(db.rpc('atlas_com_presenca_digitando',{p_destino:uid})).catch(()=>{});
+ }
+ function closePresenceView(){
+  const old=presenceChannel;presenceChannel=null;presenceReady=false;presenceSnapshotAt=0;typingRows.clear();
+  if(old)void db.removeChannel(old).catch(()=>{});
+ }
+ function stopPresence(){
+  closePresenceView();presenceBusy=false;presenceBeatAt=0;presenceRetryAt=0;presenceRows.clear();typingSent.clear();
+ }
  const canChat=c=>Boolean(c?.uid)&&c.disponivel!==false&&c.uid!==me?.uid;
  const fileTypes={pdf:'application/pdf',xml:'application/xml',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',zip:'application/zip'};
  const bucket='atlas-com-anexos';
@@ -215,7 +297,7 @@
   // Compatibilidade com o SQL anterior: leitura continua funcional, sem simular entrega.
   if(receiptSupport===false&&read.length&&e===epoch){unwrap(await db.from('atlas_com_mensagens').update({lida_em:new Date().toISOString()}).in('id',read).eq('destino',me.uid).is('lida_em',null));dirty=true;}
  }
- function close(){closeMessageMenu();closeMessageDialog();focusedTask=null;expandedTaskId='';minimized=false;dragState=null;chatEvents?.abort();chatEvents=null;panel?.remove();panel=null;body=null;err=null;composer=null;chatLayout=null;chatAside=null;chatHeader=null;chatList=null;chatSearch=null;chatView=null;chatListKey='';renderKey='';taskUi=null;setExpanded('');}
+ function close(){closePresenceView();closeMessageMenu();closeMessageDialog();focusedTask=null;expandedTaskId='';minimized=false;dragState=null;chatEvents?.abort();chatEvents=null;panel?.remove();panel=null;body=null;err=null;composer=null;chatLayout=null;chatAside=null;chatHeader=null;chatList=null;chatSearch=null;chatView=null;chatListKey='';renderKey='';taskUi=null;setExpanded('');}
  function open(which,preferUnread=false){
   if(!enabled){if(pilotoLocal){statusPanel();void start();}return;}
   closeMessageMenu();closeMessageDialog();
@@ -231,7 +313,7 @@
   }else{
    panel=el('section');panel.id='atlasComPainel';panel.setAttribute('aria-label','Comunicação operacional');
   }
-  mode=which;
+  mode=which;if(which!=='chat')closePresenceView();
   panel.classList.add('ac-duplo');
   panel.classList.toggle('ac-historico',which==='history');
   panel.classList.toggle('ac-tarefas-compactas',which==='tasks');
@@ -248,7 +330,7 @@
   panel.replaceChildren(heading(title),nav,err,body);
   if(!reusing)document.body.append(panel);
   positionPanel();setExpanded(which);
-  if(which==='chat')drawChat();else if(which==='new')drawNew();else drawTasks();
+  if(which==='chat'){drawChat();void startPresence();}else if(which==='new')drawNew();else drawTasks();
   void load();
  }
  // Abrir o registro exato pelo sininho, inclusive quando estiver fora das 150 tarefas recentes.
@@ -310,12 +392,12 @@
   let group='';for(const c of people){const m=latest.get(c.uid),n=unread.get(c.uid)||0;const next=m?'Conversas recentes':'Funcionários';if(next!==group){chatList.append(el('div','ac-grupo-contato',next));group=next;}
    const option=btn('',()=>{if(!canChat(c)){showError('Este funcionário precisa de acesso seguro e liberação para receber mensagens.');return;}chatLayout.dispatchEvent(new CustomEvent('ac-pick',{detail:c.uid}));},'ac-conversa'+(c.uid&&peer===c.uid?' ac-conversa-ativa':'')+(!canChat(c)?' ac-contato-pendente':''));
    option.setAttribute('aria-label',c.nome+(n?' · '+n+' não lidas':''));option.setAttribute('aria-pressed',String(Boolean(c.uid&&peer===c.uid)));if(!canChat(c))option.setAttribute('aria-disabled','true');
-   option.append(contactAvatar(c));const info=el('span','ac-contato-info'),title=el('span','ac-contato-titulo'),sub=el('span','ac-contato-sub');title.append(el('strong','',c.nome||'Funcionário'));if(m)title.append(el('small','ac-hora-contato',day(m.criado_em)===day(new Date())?time(m.criado_em):day(m.criado_em).slice(0,5)));
+   option.append(presenceAvatar(c));const info=el('span','ac-contato-info'),title=el('span','ac-contato-titulo'),sub=el('span','ac-contato-sub');title.append(el('strong','',c.nome||'Funcionário'));if(m)title.append(el('small','ac-hora-contato',day(m.criado_em)===day(new Date())?time(m.criado_em):day(m.criado_em).slice(0,5)));
    if(m&&m.origem===me.uid){const ticks=svg(receiptState(m)?'double':'check');if(m.lida_em)ticks.classList.add('ac-lida');sub.append(ticks);}
    sub.append(el('small','ac-previa',m?(m.anexo_nome?'📎 '+m.anexo_nome:m.corpo):canChat(c)?'Iniciar conversa':(c.motivo||'Ativar acesso seguro')));if(n)sub.append(el('span','ac-naolidas',n>99?'99+':String(n)));info.append(title,sub);option.append(info);chatList.append(option);
-  }chatList.scrollTop=old;
+  }chatList.scrollTop=old;updatePresenceUI();
  }
- function drawChatHeader(){if(!chatHeader)return;chatHeader.replaceChildren();const back=iconBtn('Voltar às conversas','chevron',()=>{mobileThread=false;chatLayout.classList.remove('ac-mobile-thread');chatSearch.focus();},'ac-voltar-conversas');chatHeader.append(back);if(peer){chatHeader.append(avatar(peer));const info=el('div','ac-contato-info');info.append(el('strong','',name(peer)),el('small','','Comunicação interna'));chatHeader.append(info);}else chatHeader.append(el('strong','','Selecione uma conversa'));}
+ function drawChatHeader(){if(!chatHeader)return;chatHeader.replaceChildren();const back=iconBtn('Voltar às conversas','chevron',()=>{mobileThread=false;chatLayout.classList.remove('ac-mobile-thread');chatSearch.focus();},'ac-voltar-conversas');chatHeader.append(back);if(peer){chatHeader.append(presenceAvatar(contacts.find(c=>c.uid===peer),name(peer)));const info=el('div','ac-contato-info');info.append(el('strong','',name(peer)),el('small','ac-presenca-status','Comunicação interna'));chatHeader.append(info);updatePresenceUI();}else chatHeader.append(el('strong','','Selecione uma conversa'));}
  function drawChat(){
   chatEvents=new AbortController();const signal=chatEvents.signal;
   chatLayout=el('div','ac-chat-layout'+(mobileThread?' ac-mobile-thread':''));chatAside=el('aside','ac-conversas');const toolbar=el('div','ac-conversas-topo'),field=el('div','ac-busca-campo');chatSearch=el('input');chatSearch.type='search';chatSearch.placeholder='Buscar funcionário...';chatSearch.autocomplete='off';chatSearch.setAttribute('aria-label','Buscar funcionário');const leading=el('span','ac-busca-icone');leading.append(svg('search'));field.append(leading,chatSearch);toolbar.append(field,iconBtn('Atualizar contatos','person',async()=>{try{contacts=unwrap(await db.rpc('atlas_com_contatos'))||[];photosCheckedAt=Date.now();if(!chatLayout||mode!=='chat')return;if(peer&&!contacts.some(c=>c.uid===peer&&canChat(c))){peer='';open('chat');}else{drawConversationList(true);drawChatHeader();drawMessages();}}catch(e){showError(e);}},'ac-refresh-contatos'));chatList=el('div','ac-conversas-lista');chatAside.append(toolbar,chatList);chatView=el('div','ac-conversa-aberta');chatHeader=el('div','ac-conversa-cabecalho');body.replaceWith(chatLayout);chatView.append(chatHeader,body);chatLayout.append(chatAside,chatView);
@@ -345,8 +427,8 @@
   function resizeInput(){input.style.height='42px';input.style.height=Math.min(110,Math.max(42,input.scrollHeight))+'px';}
   function updateComposer(){const busy=sending||sendingPeers.has(peer);input.disabled=false;input.readOnly=busy;send.disabled=busy||!peer||(!input.value.trim()&&!chosen);send.title=busy?'Enviando…':!peer?'Selecione um funcionário para enviar':'Enviar mensagem';smile.disabled=busy;attach.disabled=busy;if(chatSearch)chatSearch.disabled=sending;}
   file.addEventListener('change',()=>{const f=file.files?.[0];file.value='';if(!f)return;const ext=f.name.split('.').pop().toLowerCase();if(!fileTypes[ext]||f.size<1||f.size>10485760||f.name.length>240){showError('Escolha PDF, XML, foto ou ZIP de até 10 MB (nome até 240 caracteres).');return;}chosen=f;showError('');saveDraft();renderFile();updateComposer();});
-  input.addEventListener('input',()=>{resizeInput();saveDraft();updateComposer();});input.addEventListener('keydown',ev=>{if(ev.isComposing||ev.keyCode===229)return;if(ev.key==='Escape'&&replyId){ev.preventDefault();ev.stopPropagation();if(!sending){replyId=null;saveDraft();renderReply();}return;}if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();if(ev.repeat)return;if(!send.disabled)currentForm.requestSubmit();else if(!peer)showError('Selecione um funcionário para enviar a mensagem.');}});
-  currentForm.addEventListener('ac-update',()=>{restoreDraft();});currentForm.append(attach,smile,input,send,emojis,file,preview);chatView.append(replyPreview,currentForm);restoreDraft();drawChatHeader();drawConversationList(true);
+  input.addEventListener('input',()=>{resizeInput();saveDraft();updateComposer();if(input.value.trim())sendTyping(peer);});input.addEventListener('keydown',ev=>{if(ev.isComposing||ev.keyCode===229)return;if(ev.key==='Escape'&&replyId){ev.preventDefault();ev.stopPropagation();if(!sending){replyId=null;saveDraft();renderReply();}return;}if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();if(ev.repeat)return;if(!send.disabled)currentForm.requestSubmit();else if(!peer)showError('Selecione um funcionário para enviar a mensagem.');}});
+  currentForm.addEventListener('ac-update',()=>{restoreDraft();});currentForm.append(attach,smile,input,send,emojis,file,preview);const writing=el('div','ac-digitando');writing.hidden=true;writing.setAttribute('role','status');chatView.append(writing,replyPreview,currentForm);restoreDraft();drawChatHeader();drawConversationList(true);
   currentForm.onsubmit=async ev=>{ev.preventDefault();const destination=peer,content=input.value.trim(),actor=me?.uid,started=epoch,attachment=chosen,reply=replyId;if(!destination||(!content&&!attachment)||sending||sendingPeers.has(destination))return;sending=true;sendingPeers.add(destination);updateComposer();showError('');let uploaded='';try{
    const payload={origem:actor,destino:destination,corpo:content||attachment.name};if(reply)payload.resposta_a=reply;
    if(attachment){const ext=attachment.name.split('.').pop().toLowerCase();const path=actor+'/'+destination+'/'+crypto.randomUUID()+'.'+ext;const safeBlob=new Blob([attachment],{type:fileTypes[ext]});unwrap(await db.storage.from(bucket).upload(path,safeBlob,{contentType:fileTypes[ext],upsert:false}));uploaded=path;payload.anexo_path=path;payload.anexo_nome=attachment.name;payload.anexo_bytes=attachment.size;}
@@ -543,7 +625,7 @@
   list.scrollTop=oldScroll;
  }
  function drawNew(){body.replaceChildren();if(!contacts.length){body.append(el('p','','Nenhum funcionário disponível. Atualize os contatos.'),btn('Atualizar contatos',refreshContacts));return;}const f=el('form','ac-form-tarefa');const who=peopleSearch({required:true});const title=el('input');title.placeholder='Título da tarefa';title.required=true;title.maxLength=180;const desc=el('textarea');desc.placeholder='Instruções';desc.maxLength=4000;const due=el('input');due.type='date';const label=el('label','','Prazo (opcional)');label.append(due);const send=el('button','ac-principal','Enviar tarefa');send.type='submit';const field=(labelText,input)=>{const l=el('label','',labelText);l.append(input);return l;};f.append(field('Funcionário responsável',who.element),field('Título da tarefa',title),field('Instruções',desc),label,send);body.append(f);f.onsubmit=async ev=>{ev.preventDefault();if(!who.value||!title.value.trim())return;send.disabled=true;try{unwrap(await db.from('atlas_com_tarefas').insert({origem:me.uid,destino:who.value,titulo:title.value.trim(),descricao:desc.value.trim(),prazo:due.value||null}));taskFilter='enviadas';open('tasks');}catch(e){showError(e);}finally{send.disabled=false;}};}
- async function stop(reason){focusedTask=null;expandedTaskId='';epoch++;enabled=false;root.hidden=!pilotoLocal;task.b.hidden=true;badge(task,0);badge(chat,0);close();me=null;pinned=false;positionFull=null;positionMini=null;resetIncomingSounds();contacts=[];photosCheckedAt=0;photoRefreshPending=false;failedAvatars.clear();tasks=[];messages=[];quotedMessages.clear();peer='';drafts.clear();visualReceipts.clear();receiptSupport=null;setStatus(reason||'Entre novamente no Atlas com o acesso seguro para usar a comunicação.');if(channel){const old=channel;channel=null;await db.removeChannel(old);}}
+ async function stop(reason){focusedTask=null;expandedTaskId='';epoch++;enabled=false;stopPresence();root.hidden=!pilotoLocal;task.b.hidden=true;badge(task,0);badge(chat,0);close();me=null;pinned=false;positionFull=null;positionMini=null;resetIncomingSounds();contacts=[];photosCheckedAt=0;photoRefreshPending=false;failedAvatars.clear();tasks=[];messages=[];quotedMessages.clear();peer='';drafts.clear();visualReceipts.clear();receiptSupport=null;setStatus(reason||'Entre novamente no Atlas com o acesso seguro para usar a comunicação.');if(channel){const old=channel;channel=null;await db.removeChannel(old);}}
  async function initialize(){
   if(!db?.auth){setStatus('Cliente Supabase não carregado. Confira JS/supabaseClient.js e recarregue a página.');return;}
   const e=++epoch;setStatus('Verificando sessão e acesso à comunicação…');
@@ -562,6 +644,7 @@
    if(channel)await db.removeChannel(channel);
    if(e!==epoch)return;
    try{channel=db.channel('atlas-com-'+me.uid).on('postgres_changes',{event:'*',schema:'public',table:'atlas_com_tarefas'},payload=>{incomingRealtime('tarefa',payload,e);if(e===epoch)void load();}).on('postgres_changes',{event:'*',schema:'public',table:'atlas_com_mensagens'},payload=>{incomingRealtime('mensagem',payload,e);if(e===epoch)void load();}).subscribe();}catch(_){/* consulta periódica permanece disponível */}
+   void startPresence(e);
    await load();
    if(e===epoch)void abrirTarefaDaUrl();
   }catch(error){if(e!==epoch)return;root.hidden=!pilotoLocal&&!enabled;setStatus('Falha ao iniciar comunicação: '+(error?.message||String(error))+(error?.code?' ('+error.code+')':''));if(enabled)showError(statusText);}
@@ -571,6 +654,12 @@
  function boot(){db=window.client||window.supabaseClient;if(!db?.auth){if(++tentativas<30){setTimeout(boot,500);}else{setStatus('Cliente Supabase não carregado. Verifique os scripts e a conexão.');readyTopo();}return;}
   void start();db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')void stop();else if(event==='SIGNED_IN'||event==='TOKEN_REFRESHED')setTimeout(()=>{if(!enabled)void start();},0);});
   window.addEventListener('online',()=>enabled?load():start());let ciclosOcultos=0;setInterval(()=>{if(!enabled)return;if(document.visibilityState==='visible'){ciclosOcultos=0;void load();}else if(++ciclosOcultos>=3){ciclosOcultos=0;void load();}},15000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&enabled)void load();});window.addEventListener('resize',()=>{positionPanel();});window.addEventListener('focus',()=>{if(enabled)void load();});document.addEventListener('click',outsideClick,true);
+  // Não depende do modal aberto; presença representa uma sessão Atlas conectada.
+  setInterval(()=>{if(enabled)void startPresence();},45000);
+  setInterval(()=>{if(enabled&&panel&&mode==='chat')updatePresenceUI();},1000);
+  window.addEventListener('online',()=>{presenceReady=false;presenceRetryAt=0;presenceSnapshotAt=0;presenceBeatAt=0;updatePresenceUI();if(enabled)void startPresence();});
+  window.addEventListener('offline',updatePresenceUI);
+  document.addEventListener('visibilitychange',()=>{if(enabled&&document.visibilityState==='visible')void startPresence();});
   window.addEventListener('atlas:fechar-overlays',closeIfUnpinned);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel&&!e.defaultPrevented)close();});
   for(const f of document.querySelectorAll('iframe.atlas-module-frame'))connectFrameAudio(f);
@@ -579,3 +668,4 @@
 
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
+
