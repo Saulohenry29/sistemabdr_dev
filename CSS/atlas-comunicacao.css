@@ -158,7 +158,7 @@
 @media(max-width:768px){#atlasComPainel.ac-minimizado{max-width:calc(100vw - 12px);max-height:calc(100dvh - 85px)}#atlasComAcoes{gap:5px;margin-right:-6px}#atlasComAcoes .atlas-com-icone{width:32px;min-width:32px;height:32px}#atlasComPainel{right:6px;bottom:max(72px,env(safe-area-inset-bottom));width:calc(100vw - 12px);max-width:100%;border-radius:13px}#atlasComPainel header{min-height:46px;padding:9px 12px;font-size:17px}#atlasComPainel nav{padding:8px;gap:5px}#atlasComPainel nav button{font-size:11px;gap:4px;padding:6px 4px}#atlasComPainel nav svg{width:14px;height:14px}#atlasComPainel .ac-linha{padding:4px 9px 9px}#atlasComPainel .ac-composer{padding:8px;gap:4px}#atlasComPainel .ac-composer textarea,#atlasComPainel input,#atlasComPainel select,#atlasComPainel textarea{font-size:16px}#atlasComPainel .ac-composer .ac-ferramenta,#atlasComPainel .ac-composer .ac-enviar{width:36px;min-width:36px;height:42px}#atlasComPainel .ac-balao{max-width:85%}}
 /* Acabamento: horário e recibo compactos, iguais à referência do chat. */
 #atlasComPainel .ac-balao>div{display:inline}
-#atlasComPainel .ac-balao .ac-meta{display:inline-flex;vertical-align:baseline;margin:0 0 0 9px;white-space:nowrap}
+#atlasComPainel .ac-balao .ac-meta{display:inline-flex;vertical-align:-4px;margin:0 0 0 6px;gap:4px;white-space:nowrap}
 #atlasComPainel .ac-balao{padding:10px 11px 8px}
 #atlasComPainel .ac-composer .ac-enviar:disabled{opacity:1;background:#b20f1c;color:white;border-color:#b20f1c}
 #atlasComPainel .ac-sistema .ac-meta{display:flex;margin-top:4px}
