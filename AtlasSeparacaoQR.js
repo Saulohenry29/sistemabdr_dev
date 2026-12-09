@@ -304,7 +304,7 @@
   function somSucesso(){void motorAudio()?.scannerOK?.();}
   function somErro(){void motorAudio()?.scannerErro?.();}
   function somItem(){void motorAudio()?.scannerOK?.();}
-  function somPedido(){void motorAudio()?.concluido?.();}
+  function somPedido(){void motorAudio()?.expedicaoConfirmacao?.();}
 
   function toast(msg,tipo=""){
     garantirCss();

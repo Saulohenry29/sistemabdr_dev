@@ -158,7 +158,7 @@
 @media(max-width:768px){#atlasComPainel.ac-minimizado{max-width:calc(100vw - 12px);max-height:calc(100dvh - 85px)}#atlasComAcoes{gap:5px;margin-right:-6px}#atlasComAcoes .atlas-com-icone{width:32px;min-width:32px;height:32px}#atlasComPainel{right:6px;bottom:max(72px,env(safe-area-inset-bottom));width:calc(100vw - 12px);max-width:100%;border-radius:13px}#atlasComPainel header{min-height:46px;padding:9px 12px;font-size:17px}#atlasComPainel nav{padding:8px;gap:5px}#atlasComPainel nav button{font-size:11px;gap:4px;padding:6px 4px}#atlasComPainel nav svg{width:14px;height:14px}#atlasComPainel .ac-linha{padding:4px 9px 9px}#atlasComPainel .ac-composer{padding:8px;gap:4px}#atlasComPainel .ac-composer textarea,#atlasComPainel input,#atlasComPainel select,#atlasComPainel textarea{font-size:16px}#atlasComPainel .ac-composer .ac-ferramenta,#atlasComPainel .ac-composer .ac-enviar{width:36px;min-width:36px;height:42px}#atlasComPainel .ac-balao{max-width:85%}}
 /* Acabamento: horário e recibo compactos, iguais à referência do chat. */
 #atlasComPainel .ac-balao>div{display:inline}
-#atlasComPainel .ac-balao .ac-meta{display:inline-flex;vertical-align:baseline;margin:0 0 0 9px;white-space:nowrap}
+#atlasComPainel .ac-balao .ac-meta{display:inline-flex;vertical-align:-4px;margin:0 0 0 6px;gap:4px;white-space:nowrap}
 #atlasComPainel .ac-balao{padding:10px 11px 8px}
 #atlasComPainel .ac-composer .ac-enviar:disabled{opacity:1;background:#b20f1c;color:white;border-color:#b20f1c}
 #atlasComPainel .ac-sistema .ac-meta{display:flex;margin-top:4px}
@@ -330,3 +330,42 @@
 #atlasComPainel .ac-avatar>.ac-avatar-foto{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;border-radius:inherit;display:block;opacity:0;pointer-events:none;background:#fbe3e4}
 #atlasComPainel .ac-avatar>.ac-avatar-foto.ac-foto-pronta{opacity:1}
 #atlasComPainel .ac-tarefa-meta .ac-avatar-tarefa{display:grid;place-items:center;gap:0;width:14px;height:14px;min-width:14px;flex:none;background:transparent;color:inherit}
+
+/* Ações de mensagens: flutuantes, sem alterar a posição da hora ou dos recibos. */
+#atlasComPainel .ac-balao{position:relative}
+#atlasComPainel button.ac-msg-seta{position:absolute;right:-3px;top:-3px;width:23px;min-width:0;height:22px;min-height:0;padding:2px;border:0;border-radius:0;display:grid;place-items:center;background:transparent;color:#627084;box-shadow:none;opacity:0;pointer-events:none;z-index:1}
+#atlasComPainel .ac-meu button.ac-msg-seta,#atlasComPainel button.ac-msg-seta:hover,#atlasComPainel button.ac-msg-seta:active{background:transparent;box-shadow:none;border:0}
+#atlasComPainel .ac-balao:focus-within .ac-msg-seta,#atlasComPainel .ac-balao.ac-menu-aberto .ac-msg-seta{opacity:1;pointer-events:auto}
+@media(hover:hover) and (pointer:fine){#atlasComPainel .ac-balao:hover .ac-msg-seta{opacity:1;pointer-events:auto}}
+#atlasComPainel .ac-msg-seta svg{width:16px;height:16px}
+#atlasComPainel .ac-msg-menu{position:absolute;z-index:60;display:grid;gap:1px;width:max-content;max-width:calc(100% - 12px);min-width:164px;padding:5px;background:#fff;border:1px solid #e6e0e0;border-radius:9px;box-shadow:0 5px 20px #15203226}
+#atlasComPainel .ac-msg-menu button{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:32px;padding:6px 9px;border:0;background:transparent;border-radius:5px;color:#263445;font-size:12px;white-space:nowrap;text-align:left}
+#atlasComPainel .ac-msg-menu button:hover,#atlasComPainel .ac-msg-menu button:focus-visible{background:#f5f4f4}
+#atlasComPainel .ac-msg-menu svg{width:16px;height:16px;flex:none}
+#atlasComPainel .ac-msg-menu .ac-msg-apagar{color:#ad1823}
+#atlasComPainel .ac-balao>.ac-mensagem-citada,#atlasComPainel .ac-mensagem-citada{display:flex;flex-direction:column;gap:2px;background:#17243609;border-radius:5px;border-left:3px solid #a31523;padding:5px 8px;min-width:0;margin-bottom:4px;white-space:normal}
+#atlasComPainel .ac-mensagem-citada strong{font-size:11px;color:#a31523;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#atlasComPainel .ac-mensagem-citada span{font-size:11px;color:#536170;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#atlasComPainel .ac-resposta-preview{display:flex;align-items:center;gap:6px;padding:6px 10px 0;background:#fff;flex:none;min-width:0}
+#atlasComPainel .ac-resposta-preview[hidden]{display:none!important}
+#atlasComPainel .ac-resposta-preview .ac-mensagem-citada{flex:1;margin:0}
+#atlasComPainel button.ac-resposta-cancelar{width:26px;min-width:26px;height:26px;min-height:0;padding:3px;border:0;background:transparent}
+#atlasComPainel .ac-resposta-cancelar svg{width:15px;height:15px}
+#atlasComPainel .ac-msg-removida{font-style:italic;color:#727781}
+#atlasComPainel .ac-msg-dialog-backdrop{position:absolute;inset:0;z-index:61;background:#13203145;display:grid;place-items:center;padding:12px;border-radius:inherit}
+#atlasComPainel .ac-msg-dialog{display:grid;gap:10px;width:min(100%,380px);max-height:100%;overflow:auto;padding:15px;background:#fff;border:1px solid #e5dada;border-radius:12px;box-shadow:0 5px 25px #0002}
+#atlasComPainel .ac-msg-dialog>strong{font-size:15px;color:#9f1420}
+#atlasComPainel .ac-msg-dialog p{margin:0;color:#536170;font-size:12px}
+#atlasComPainel .ac-msg-dialog textarea{width:100%;box-sizing:border-box;min-height:85px;resize:vertical;font-size:14px}
+#atlasComPainel .ac-msg-dialog-acoes{display:flex;justify-content:flex-end;gap:6px}
+#atlasComPainel .ac-msg-dialog-error{color:#ae1421;font-size:12px}
+#atlasComPainel .ac-msg-dialog-error:empty{display:none}
+
+/* Presença: somente lista de conversas e cabeçalho, sem alterar balões ou tarefas. */
+#atlasComPainel .ac-presenca-avatar{position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center}
+#atlasComPainel .ac-presenca-ponto{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;box-sizing:border-box;border:2px solid #fff;border-radius:50%;background:#a1aab4;pointer-events:none}
+#atlasComPainel .ac-presenca-ponto[data-status="online"]{background:#24a85a}
+#atlasComPainel .ac-presenca-ponto[hidden]{display:none}
+#atlasComPainel .ac-presenca-status[data-status="online"],#atlasComPainel .ac-presenca-status[data-status="digitando"]{color:#17814a}
+#atlasComPainel .ac-digitando{flex:none;padding:4px 12px;background:#fff;color:#17814a;font-size:11.5px;font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#atlasComPainel .ac-digitando[hidden]{display:none}

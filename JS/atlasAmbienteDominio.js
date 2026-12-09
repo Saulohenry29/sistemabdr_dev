@@ -87,9 +87,5 @@
     resumo
   });
 
-  console.info(
-    "✅ ATLAS AMBIENTE/ORIGEM carregado",
-    global.AtlasAmbienteDominio.resumo()
-  );
 
 })(window);

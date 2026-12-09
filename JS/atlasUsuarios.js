@@ -319,6 +319,7 @@
       ["RELATORIOS_OBRAS_PERMITIDAS","Obras permitidas (mesmas da aba Obras)"],
       ["RELATORIOS_TODAS_OBRAS","Ver todas as obras / setores"],
       ["RELATORIOS_EXPORTAR","Imprimir / exportar Excel e CSV"],
+      ["RELATORIOS_AUTOMATIZAR","Automatizar e enviar relatórios"],
       ["PATRIMONIO_CONFERIR_RELATORIO","Conferir, assinar e consultar relatórios assinados"],
       ["SIENGE_EXPORTAR","Exportação e códigos Sienge"]
     ]},
@@ -339,8 +340,10 @@
       p.delete("RELATORIOS_OBRAS_PERMITIDAS");
       p.delete("RELATORIOS_TODAS_OBRAS");
       p.delete("RELATORIOS_EXPORTAR");
+      p.delete("RELATORIOS_AUTOMATIZAR");
       return p;
     }
+    if(!p.has("RELATORIOS_EXPORTAR")||!p.has("VALORES_VER"))p.delete("RELATORIOS_AUTOMATIZAR");
     // Não apagar tokens históricos sem o usuário desmarcá-los.
     // Concessões globais continuam proibidas para não-owner no formulário
     // e, principalmente, na Edge Function.
@@ -832,9 +835,6 @@
         scrollArea.scrollTop = 0;
       }
 
-      console.log(
-        `✅ Funcionário selecionado: ${user.nome} (ID ${user.id})`
-      );
 
       return true;
     }catch(error){
@@ -909,10 +909,11 @@
 
     const linhas=itensVisiveis.map(([p,l])=>{
       const soRevogacao=!permissaoConcedivelAtual(p);
-      const desabilitado=bloqueado||(soRevogacao&&!STATE.draft.permissions.has(p));
+      const faltaBase=p==="RELATORIOS_AUTOMATIZAR" && !["RELATORIOS_VER","RELATORIOS_EXPORTAR","VALORES_VER"].every(x=>STATE.draft.permissions.has(x));
+      const desabilitado=bloqueado||(soRevogacao&&!STATE.draft.permissions.has(p))||(faltaBase&&!STATE.draft.permissions.has(p));
       return `
       <div class="atlas-permission-row">
-        <label>${esc(l)}${soRevogacao?'<small>Pode remover, mas não conceder</small>':''}</label>
+        <label>${esc(l)}${p==="RELATORIOS_AUTOMATIZAR"?'<small>Requer acesso a relatórios, exportação e valores.</small>':''}${soRevogacao?'<small>Pode remover, mas não conceder</small>':''}</label>
         <label class="atlas-switch">
           <input type="checkbox" class="permission-toggle" value="${p}" ${STATE.draft.permissions.has(p)?"checked":""} ${desabilitado?"disabled":""}>
           <span></span>
@@ -2005,6 +2006,7 @@
     if(legenda)legenda.textContent=`${formularioPermissoes.size} permissões selecionadas. ${id&&!mudou?'Mantidas do cadastro atual.':'Carregadas do perfil '+perfil+'.'} Ajustes são limitados ao seu acesso.`;
   }
   function permissoesFormularioCadastro(){return [...formularioPermissoes].filter(p=>
+    p!=="RELATORIOS_AUTOMATIZAR" || ["RELATORIOS_VER","RELATORIOS_EXPORTAR","VALORES_VER"].every(x=>formularioPermissoes.has(x))).filter(p=>
     currentIsOwner() || permissaoConcedivelAtual(p) || (!!$("#formId")?.value && permsOf(STATE.selected).has(p)));
   }
 
@@ -2477,6 +2479,7 @@
           }
         });
 
+        if(modulo.id==="GERAL"&&!STATE.draft.permissions.has("VALORES_VER"))STATE.draft.permissions.delete("RELATORIOS_AUTOMATIZAR");
         renderPermissions();
         renderNotifications();
         renderSummary();

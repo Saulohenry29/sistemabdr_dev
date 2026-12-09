@@ -1136,7 +1136,7 @@
             if(window.AtlasComunicacao?.abrirTarefa){
               const abriu=await window.AtlasComunicacao.abrirTarefa(match[1]);
               if(!abriu){btn.textContent='Tarefa indisponível · tentar novamente';return;}
-              drop.classList.remove('ativo','show');drop.setAttribute('aria-hidden','true');
+              if(window.AtlasTopbar?.close)window.AtlasTopbar.close();else{drop.classList.remove('ativo','show');drop.setAttribute('aria-hidden','true');}
               await marcarNotificacaoComoLida(id,'');
             }else{
               await marcarNotificacaoComoLida(id,link);
