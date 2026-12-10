@@ -212,7 +212,7 @@ function gerarIA(){
     }
   }
   if(!top.length){
-    el.innerHTML=`<div class="insight-vazio"><strong>Nenhum alerta relevante detectado.</strong><br>O Atlas analisou manutenção, custos e preventivas disponíveis para a seleção atual.</div>`;
+    el.innerHTML=`<div class="insight-vazio"><strong>Nenhum alerta relevante detectado.</strong><br>O Analítico avaliou manutenção, custos e preventivas disponíveis para a seleção atual.</div>`;
     return;
   }
   el.innerHTML=`<div class="insight-atlas">${top.map(i=>`
@@ -238,11 +238,11 @@ function abrirInsightAtlas(id){
   bg.className="insight-modal-bg";
   bg.onclick=e=>{if(e.target===bg) bg.remove();};
   bg.innerHTML=`<div class="insight-modal">
-    <div class="insight-modal-head"><h3>🧠 Insight do Atlas</h3><button class="insight-modal-close" aria-label="Fechar">×</button></div>
+    <div class="insight-modal-head"><h3>🧠 Analítico</h3><button class="insight-modal-close" aria-label="Fechar">×</button></div>
     <div class="insight-modal-body">
       <div class="insight-resumo"><h4>${escaparHTMLAtlas(i.titulo)}</h4><p>${escaparHTMLAtlas(i.texto)}</p></div>
       <table class="insight-evidencias"><thead><tr><th>Data</th><th>Status</th><th>Motivo / evidência</th><th>Valor</th></tr></thead><tbody>${linhas||'<tr><td colspan="4">Sem registros detalhados para exibir.</td></tr>'}</tbody></table>
-      <div class="insight-meta">Regra objetiva do Atlas · dados registrados no sistema · prioridade ${Math.round(i.score)}/100</div>
+      <div class="insight-meta">Regra objetiva de análise · dados registrados no sistema · prioridade ${Math.round(i.score)}/100</div>
     </div>
   </div>`;
   bg.querySelector(".insight-modal-close").onclick=()=>bg.remove();
