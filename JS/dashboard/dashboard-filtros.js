@@ -28,6 +28,13 @@ function obraVisivelDashboard(id){
   return incluirObrasTesteDashboard || !idsObrasTesteDashboard.has(String(id));
 }
 
+// Patrimônio de teste identificado individualmente, inclusive em obra operacional.
+const CODIGOS_PATRIMONIOS_TESTE_DASHBOARD = new Set(["PAT-100130027"]);
+function patrimonioVisivelDashboard(p){
+  if(!obraVisivelDashboard(p.obra_id)) return false;
+  return incluirObrasTesteDashboard || ![p.codigo_qr,p.codigo_bem].some(c=>CODIGOS_PATRIMONIOS_TESTE_DASHBOARD.has(String(c??"").trim().toUpperCase()));
+}
+
 function somenteObrasTesteDashboard(){
   return obras.length > 0 && obras.every(o=>idsObrasTesteDashboard.has(String(o.id)));
 }
@@ -130,7 +137,7 @@ function movimentacoesPeriodo(){
   return movimentacoes.filter(m => {
     if(!obraVisivelDashboard(m.obra_origem_id) || !obraVisivelDashboard(m.obra_destino_id)) return false;
     const patrimonio = patrimonioPorIdDashboard.get(String(m.patrimonio_id));
-    if(patrimonio && !obraVisivelDashboard(patrimonio.obra_id)) return false;
+    if(patrimonio && !patrimonioVisivelDashboard(patrimonio)) return false;
     const dentroPeriodo = modoDashboard === "ATUAL"
       ? true
       : dataDentroPeriodo(m.data_movimentacao || m.criado_em);
@@ -149,7 +156,7 @@ function movimentacoesPeriodo(){
    O período serve para "Últimas movimentações", não para zerar o total patrimonial.
 ========================================================= */
 function patrimoniosDoPeriodo(){
-  return patrimonios.filter(p=>obraVisivelDashboard(p.obra_id));
+  return patrimonios.filter(p=>patrimonioVisivelDashboard(p));
 }
 
 let cacheBaseDashboard = null;
@@ -165,7 +172,7 @@ function basePatrimoniosDashboard(){
   return lista;
 }
 function calcularBasePatrimoniosDashboard(){
-  const base = patrimonios.filter(p=>obraVisivelDashboard(p.obra_id) && window.AtlasPatrimonial.cadastrado(p));
+  const base = patrimonios.filter(p=>patrimonioVisivelDashboard(p) && window.AtlasPatrimonial.cadastrado(p));
 
   if(modoDashboard === "ATUAL"){
     return base;
@@ -321,7 +328,7 @@ function renderizarModalObras(){
 
   const busca = normalizarBusca(document.getElementById("buscaObraModal")?.value || "");
   const baseContagem = basePatrimoniosDashboard();
-  const baseTotal = patrimonios.filter(p=>obraVisivelDashboard(p.obra_id) && window.AtlasPatrimonial.cadastrado(p));
+  const baseTotal = patrimonios.filter(p=>patrimonioVisivelDashboard(p) && window.AtlasPatrimonial.cadastrado(p));
 
   const qtdPorObra = contarPor(baseContagem,p=>String(p.obra_id));
   const totalPorObra = contarPor(baseTotal,p=>String(p.obra_id));
