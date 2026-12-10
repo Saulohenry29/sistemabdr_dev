@@ -94,7 +94,7 @@ input{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:
       </button>
     </div>
 
-    <div id="capsAviso" hidden role="status" style="color:#92400e;font-size:12px;margin-top:5px">Caps Lock ativado.</div>
+    <div id="capsAviso" role="status" style="visibility:hidden;color:#92400e;font-size:12px;margin-top:5px;line-height:16px;min-height:16px">Caps Lock ativado.</div>
     <div class="opcoes">
       <label><input type="checkbox" id="lembrar" style="width:auto;"> Lembrar</label>
       <a href="#" onclick="alert('Solicite uma nova senha ao administrador MASTER.')">Esqueci minha senha</a>
@@ -129,8 +129,8 @@ function mostrarSenha(){
 document.addEventListener("DOMContentLoaded", () => {
   const campoSenha=document.getElementById("senha");
   const aviso=document.getElementById("capsAviso");
-  for(const evento of ["keydown","keyup"]) campoSenha.addEventListener(evento,e=>{aviso.hidden=!e.getModifierState("CapsLock");});
-  campoSenha.addEventListener("blur",()=>{aviso.hidden=true;});
+  for(const evento of ["keydown","keyup"]) campoSenha.addEventListener(evento,e=>{aviso.style.visibility=e.getModifierState("CapsLock")?"visible":"hidden";});
+  campoSenha.addEventListener("blur",()=>{aviso.style.visibility="hidden";});
   const lembrado = localStorage.getItem("bdr_login_lembrado");
   if(lembrado){
     document.getElementById("usuario").value = lembrado;
