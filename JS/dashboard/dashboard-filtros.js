@@ -19,12 +19,17 @@ function identificarObrasTesteDashboard(){
   }
   idsObrasTesteDashboard = ids;
   // A lista de obras retornada já está limitada pelas permissões do usuário.
+  incluirObrasTesteDashboard = somenteObrasTesteDashboard();
   obrasSelecionadasDashboard = obrasSelecionadasDashboard.filter(id => obraVisivelDashboard(id));
   atualizarModoTesteDashboard();
 }
 
 function obraVisivelDashboard(id){
   return incluirObrasTesteDashboard || !idsObrasTesteDashboard.has(String(id));
+}
+
+function somenteObrasTesteDashboard(){
+  return obras.length > 0 && obras.every(o=>idsObrasTesteDashboard.has(String(o.id)));
 }
 
 function atualizarModoTesteDashboard(){
@@ -34,16 +39,17 @@ function atualizarModoTesteDashboard(){
   if(!faixa || !btn || !texto) return;
   const qtd = obras.filter(o=>idsObrasTesteDashboard.has(String(o.id))).length;
   faixa.hidden = !qtd;
-  btn.setAttribute("aria-pressed", String(incluirObrasTesteDashboard));
-  btn.textContent = incluirObrasTesteDashboard ? "Ocultar obras de teste" : "Exibir obras de teste";
+  const somenteTeste = somenteObrasTesteDashboard();
+  btn.hidden = somenteTeste || !qtd;
+  btn.setAttribute("aria-checked", String(incluirObrasTesteDashboard));
   faixa.classList.toggle("modo-teste-ativo",incluirObrasTesteDashboard);
-  texto.textContent = incluirObrasTesteDashboard
+  texto.textContent = somenteTeste ? "Ambiente de teste · obras autorizadas exibidas automaticamente" : incluirObrasTesteDashboard
     ? "Modo de teste ativo · obras de teste incluídas na análise"
     : "Visão operacional · " + (qtd === 1 ? "1 obra de teste oculta" : qtd + " obras de teste ocultas");
 }
 
 function alternarModoTesteDashboard(){
-  if(!dashboardPrincipalPronto) return;
+  if(!dashboardPrincipalPronto || somenteObrasTesteDashboard() || !obras.some(o=>idsObrasTesteDashboard.has(String(o.id)))) return;
   incluirObrasTesteDashboard = !incluirObrasTesteDashboard;
   obrasSelecionadasDashboard = obrasSelecionadasDashboard.filter(id=>obraVisivelDashboard(id));
   const detalhes=document.getElementById("cardItensAlerta");
@@ -215,7 +221,7 @@ function atualizarResumoFiltrosPremium(){
 
   if(resumoObras){
     if(obrasSelecionadasDashboard.length === 0){
-      resumoObras.innerText = incluirObrasTesteDashboard ? "Todas" : "Operacionais";
+      resumoObras.innerText = somenteObrasTesteDashboard() ? "Obras de teste" : incluirObrasTesteDashboard ? "Todas" : "Operacionais";
     }else if(obrasSelecionadasDashboard.length === 1){
       const o = obras.find(x => String(x.id) === String(obrasSelecionadasDashboard[0]));
       resumoObras.innerText = o ? `${o.codigo_obra || ""} ${o.nome || "-"}`.trim() : "1 selecionada";
@@ -335,7 +341,7 @@ function renderizarModalObras(){
 
   lista.innerHTML = `
     <div class="bdr-filter-option ${obrasSelecionadasDashboard.length === 0 ? "ativo" : ""}" onclick="selecionarTodasObras()">
-      <strong>🏢 ${incluirObrasTesteDashboard ? "TODAS" : "OBRAS OPERACIONAIS"}</strong>
+      <strong>🏢 ${somenteObrasTesteDashboard() ? "OBRAS DE TESTE" : incluirObrasTesteDashboard ? "TODAS" : "OBRAS OPERACIONAIS"}</strong>
       <span>${baseContagem.length}</span>
     </div>
   `;

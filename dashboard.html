@@ -16,7 +16,7 @@
 </script>
 <link rel="stylesheet" href="./CSS/layout-bdr.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<link rel="stylesheet" href="./CSS/dashboard/dashboard.css?v=20261209-obras-teste">
+<link rel="stylesheet" href="./CSS/dashboard/dashboard.css?v=20261210-toggle-obras">
 <link rel="stylesheet" href="./CSS/bdr-fix-menu-final.css?v=20260626-3">
 <script id="dashboardChartLib" async onerror="this.dataset.failed='1'" src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
@@ -38,7 +38,7 @@ if (!document.documentElement.classList.contains('atlas-embedded')) {
 <script defer src="./JS/bdrMenuPermissoes.js"></script>
 <script defer src="./JS/bdr-menu-ocultar-de-verdade.js?v=20260629-padrao-unico"></script>
 <script defer src="./JS/dashboard/dashboard-dados.js?v=20261210-consulta-revisao"></script>
-<script defer src="./JS/dashboard/dashboard-filtros.js?v=20261209-obras-teste"></script>
+<script defer src="./JS/dashboard/dashboard-filtros.js?v=20261210-toggle-obras"></script>
 <script defer src="./JS/dashboard/dashboard-kpis.js?v=20261209-modular"></script>
 <script defer src="./JS/dashboard/dashboard-graficos.js?v=20261209-modular"></script>
 <script defer src="./JS/dashboard/dashboard-insights.js?v=20261209-modular"></script>
@@ -219,7 +219,7 @@ if (!document.documentElement.classList.contains('atlas-embedded')) {
 
       <section id="dashboardModoTeste" class="dashboard-modo-teste" hidden>
         <span id="dashboardModoTesteTexto" role="status">Visão operacional</span>
-        <button type="button" id="dashboardToggleTeste" aria-pressed="false" onclick="alternarModoTesteDashboard()">Exibir obras de teste</button>
+        <button type="button" id="dashboardToggleTeste" role="switch" aria-checked="false" onclick="alternarModoTesteDashboard()"><span>Exibir obras de teste</span><span class="dashboard-teste-switch" aria-hidden="true"></span></button>
       </section>
 
       <!-- MODAL PREMIUM - OBRA/SETOR -->
