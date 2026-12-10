@@ -1,5 +1,5 @@
 /* BDR ERP - Service Worker V4 SAFE OFFLINE */
-const BDR_CACHE_VERSION = "bdr-erp-v4.0.46-toggle-obras";
+const BDR_CACHE_VERSION = "bdr-erp-v4.0.47-analitico";
 
 const BDR_ASSETS = [
   "./",
@@ -10,10 +10,10 @@ const BDR_ASSETS = [
   "./CSS/dashboard/dashboard.css?v=20261210-toggle-obras",
   "./JS/dashboard/dashboard.js?v=20261209-modular",
   "./JS/dashboard/dashboard-dados.js?v=20261210-consulta-revisao",
-  "./JS/dashboard/dashboard-filtros.js?v=20261210-toggle-obras",
+  "./JS/dashboard/dashboard-filtros.js?v=20261210-analitico",
   "./JS/dashboard/dashboard-kpis.js?v=20261209-modular",
   "./JS/dashboard/dashboard-graficos.js?v=20261209-modular",
-  "./JS/dashboard/dashboard-insights.js?v=20261209-modular",
+  "./JS/dashboard/dashboard-insights.js?v=20261210-analitico",
   "./estoque.html",
   "./expedicao.html",
   "./patrimonio.html",
