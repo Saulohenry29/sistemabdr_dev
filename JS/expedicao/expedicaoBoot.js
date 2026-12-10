@@ -222,9 +222,12 @@
         await global.AtlasRomaneio.abrirRemessa(rpId);
         return;
       }
-      await carregarScript('./JS/expedicao/expedicaoImagens.js');
-      await carregarScript('./JS/componentes/atlasGaleria.js?v=20261130-galeria');
-      await carregarScript('./JS/expedicao/expedicaoCore.js?v=20261204-sync-rp-shell');
+      // Dependências independentes: download em paralelo, core depois das duas.
+      await Promise.all([
+        carregarScript('./JS/expedicao/expedicaoImagens.js'),
+        carregarScript('./JS/componentes/atlasGaleria.js?v=20261130-galeria')
+      ]);
+      await carregarScript('./JS/expedicao/expedicaoCore.js?v=20261209-central-integrada');
 
       instalarAbaLazy();
       instalarAcoesLazy();

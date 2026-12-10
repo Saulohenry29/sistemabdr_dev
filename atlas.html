@@ -38,11 +38,12 @@
   }
   </style>
   <script src="./JS/componentes/atlasMenu.js?v=20261202-scanner-local" defer></script>
-  <script src="./JS/componentes/atlasTopo.js?v=20261207-central" defer></script>
+  <script src="./JS/componentes/atlasTopo.js?v=20261210-topo-rota" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js" defer></script>
   <script src="./JS/supabaseClient.js" defer></script>
-  <script src="./JS/auth.js?v=20261126-sessao-central" defer></script>
+  <script src="./JS/auth.js?v=20261210-login-revisao" defer></script>
   <script src="./JS/bdrCore.js" defer></script>
+  <script src="./JS/atlasDataEngine.js?v=20261209-central-integrada" defer></script>
   <script src="./JS/atlasAudio/atlasAudio.js?v=20261207-audio-recebimento" defer></script>
   <script src="./JS/atlasDialog.js" defer></script>
   <script src="./JS/pwa-update.js?v=20261126-pwa-login" defer></script>
@@ -203,20 +204,79 @@
     let moduloAtivo = null;
     const titulos={dashboard:['Dashboard','Visão geral do sistema'],entrada:['Entrada','Recebimentos e entradas'],triagem:['Triagem','Triagem de materiais'],estoque:['Estoque','Consulta e movimentação de estoque'],patrimonio:['Patrimônio','Gestão patrimonial'],manutencao:['Manutenção','Gestão de manutenções'],expedicao:['Expedição','Solicitações, separação e retirada'],movimentacoes:['Movimentações','Histórico de movimentações'],relatorios:['Relatórios','Relatórios do sistema'],empresa:['Empresas','Empresas e obras'],usuarios:['Usuários','Usuários e permissões'],scanner:['Scanner Inteligente','Leitura e conferência patrimonial'],sentinela:['Saúde e Segurança','Central Sentinela'],'minha-conta':['Minha conta','Perfil, preferências e acessos']};
     const paginas={dashboard:'dashboard.html',entrada:'entrada.html',triagem:'triagem.html',estoque:'estoque.html',patrimonio:'patrimonio.html',manutencao:'manutencao.html',expedicao:'expedicao.html',movimentacoes:'movimentacoes.html',relatorios:'relatorios.html',empresa:'empresa.html',usuarios:'usuarios.html',scanner:'scanner.html',sentinela:'sentinela.html','minha-conta':'MinhaConta/minha-conta.html'};
-    function prepararPaginas(){
-      const atual=contextoDaUrl().modulo;
-      const prioridade=['dashboard','patrimonio','expedicao','estoque','manutencao','movimentacoes'];
-      const fila=[...prioridade,...Object.keys(paginas)].filter((m,i,a)=>m!==atual&&m!=='manutencao'&&a.indexOf(m)===i);
-      const executar=()=>fila.forEach(m=>{
-        const link=document.createElement('link');
-        link.rel='prefetch'; link.as='document'; link.href=paginas[m];
-        document.head.appendChild(link);
-      });
-      if('requestIdleCallback' in window) requestIdleCallback(executar,{timeout:1800});
-      else setTimeout(executar,700);
+    // Preparação limitada a leituras e arquivos estáticos: nunca executar
+    // módulos ocultos, pois eles podem iniciar filas, modais e sincronizações.
+    let prefetchInicialAgendado=false;
+    const prefetchArquivos=new Set(),ultimaIntencao=new Map();
+    const podeAntecipar=()=>!document.hidden && navigator.onLine!==false &&
+      !navigator.connection?.saveData && !/^(slow-)?2g$/.test(navigator.connection?.effectiveType||'') &&
+      !(Number(navigator.deviceMemory)>0 && Number(navigator.deviceMemory)<=2);
+    function acessoVisivel(m){
+      const b=document.querySelector('[data-shell-module="'+m+'"]');
+      return !!b && !b.closest('[hidden]') && b.getClientRects().length>0;
     }
+    function prefetchArquivo(url){
+      if(prefetchArquivos.has(url))return;
+      const link=document.createElement('link');
+      if(!link.relList?.supports('prefetch'))return;
+      prefetchArquivos.add(url);link.rel='prefetch';link.href=url;
+      document.head.appendChild(link);
+    }
+    function prepararModulo(m){
+      const motor=window.AtlasDataEngine;
+      if(!motor || !podeAntecipar() || frames.has(m) || !acessoVisivel(m))return;
+      if(m==='patrimonio')void motor.prepararPatrimonio().catch(()=>{});
+      if(m==='expedicao')void motor.prepararExpedicao().catch(()=>{});
+      if(m==='expedicao' || (m==='patrimonio' && Number(usuarioAtualShell()?.id)!==1))
+        void motor.prepararDestinos().catch(()=>{});
+    }
+    function prepararPaginas(){
+      if(prefetchInicialAgendado || moduloAtivo!=='dashboard') return;
+      prefetchInicialAgendado=true;
+      const executar=async()=>{
+        const motor=window.AtlasDataEngine;
+        const podeContinuar=()=>moduloAtivo==='dashboard' && podeAntecipar();
+        if(!motor || !podeContinuar())return;
+        // Uma página por vez. Se houver navegação, não iniciar a próxima.
+        if(!frames.has('patrimonio') && acessoVisivel('patrimonio')){
+          prefetchArquivo(paginas.patrimonio+'?atlas=1');
+          prefetchArquivo('./JS/patrimonio/patrimonio.js?v=20261209-central-integrada');
+          await motor.prepararPatrimonio();
+        }
+        if(!podeContinuar())return;
+        if(!frames.has('expedicao') && acessoVisivel('expedicao')){
+          prefetchArquivo(paginas.expedicao+'?atlas=1');
+          prefetchArquivo('./JS/expedicao/expedicaoBoot.js?v=20261209-central-integrada');
+          prefetchArquivo('./JS/expedicao/expedicaoCore.js?v=20261209-central-integrada');
+          await motor.prepararExpedicao();
+        }
+        if(podeContinuar() && ((!frames.has('expedicao')&&acessoVisivel('expedicao')) ||
+            (!frames.has('patrimonio')&&acessoVisivel('patrimonio')&&Number(usuarioAtualShell()?.id)!==1)))
+          await motor.prepararDestinos();
+      };
+      const tarefa=()=>void executar().catch(()=>{});
+      if('requestIdleCallback' in window) requestIdleCallback(tarefa,{timeout:1000});
+      else setTimeout(tarefa,350);
+    }
+    // Intenção de navegação adianta dados enquanto os arquivos do iframe chegam.
+    document.addEventListener('pointerover',e=>{
+      if(!prefetchInicialAgendado || moduloAtivo!=='dashboard')return;
+      const b=e.target.closest?.('[data-shell-module]');
+      if(b && ['patrimonio','expedicao'].includes(b.dataset.shellModule) &&
+         !b.contains(e.relatedTarget)){
+        const m=b.dataset.shellModule,agora=Date.now();
+        if(agora-(ultimaIntencao.get(m)||0)<2000)return;
+        ultimaIntencao.set(m,agora);prepararModulo(m);
+      }
+    });
+    window.addEventListener('message',e=>{
+      if(e.origin!==window.location.origin || moduloAtivo!=='dashboard' ||
+         e.source!==frames.get('dashboard')?.contentWindow ||
+         e.data?.tipo!=='atlas:dashboard-inicializacao-concluida') return;
+      prepararPaginas();
+    });
     function moduloDePagina(p){const n=String(p||'').split('/').pop().split('?')[0].split('#')[0].replace(/\.html$/i,''); return paginas[n]?n:null}
-    function atualizarTopo(m){const x=titulos[m]||[m,'']; const a=document.getElementById('atlasShellTitulo'),b=document.getElementById('atlasShellSubtitulo'); if(a)a.textContent=x[0];if(b)b.textContent=x[1]; document.querySelectorAll('[data-shell-module]').forEach(el=>el.classList.toggle('active',el.dataset.shellModule===m));}
+    function atualizarTopo(m){const x=titulos[m]||titulos.dashboard; const topo=document.querySelector('atlas-topo'); if(topo){topo.dataset.titulo=x[0];topo.dataset.subtitulo=x[1];} const a=document.getElementById('atlasShellTitulo'),b=document.getElementById('atlasShellSubtitulo'); if(a)a.textContent=x[0];if(b)b.textContent=x[1]; document.querySelectorAll('[data-shell-module]').forEach(el=>el.classList.toggle('active',el.dataset.shellModule===m));}
 
     function fecharOverlaysShell(){
       try{ window.dispatchEvent(new CustomEvent('atlas:fechar-overlays')); }catch(_){ }
@@ -237,6 +297,9 @@
           w.bdrAvisoAtlas=(mensagem,titulo,tipo,duracao)=>window.bdrAvisoAtlas(mensagem,titulo,tipo,duracao);
           w.AtlasFeedback=window.AtlasFeedback;
         }
+        const invalidar=()=>window.AtlasDataEngine?.invalidarLeituras();
+        w.addEventListener('atlas:evento',invalidar);
+        w.addEventListener('bdrOfflineSincronizado',invalidar);
         d.addEventListener('click',ev=>{
           try{ parent.Atlas.closeOverlays(); }catch(_){ }
           const a=ev.target.closest?.('a[href]'); if(!a)return;
@@ -248,6 +311,7 @@
 
     // Encaminha o evento da central ao módulo já montado, sem recarregar.
     window.addEventListener('atlas:rp-notificacao',()=>{
+      window.AtlasDataEngine?.invalidarLeituras();
       const frame=frames.get('expedicao');
       try{
         const w=frame?.contentWindow;
@@ -288,6 +352,8 @@
       if(!paginas[modulo]) modulo='dashboard';
       fecharOverlaysShell();
       atualizarTopo(modulo);
+      if(!parametros && ['patrimonio','expedicao'].includes(modulo))
+        prepararModulo(modulo);
       const frame=obterFrame(modulo,parametros);
       frames.forEach((f,m)=>{
         const ativo=m===modulo;
@@ -371,12 +437,51 @@
       const ctx=contextoDaUrl();
       abrir(ctx.modulo,false,ctx.parametros);
     }
+    // Define o título na primeira renderização, independentemente da sessão/rede.
+    atualizarTopo(contextoDaUrl().modulo);
     addEventListener('popstate',abrirDaUrl);
     addEventListener('hashchange',abrirDaUrl);
+    // Painel temporário, sem consultas adicionais até o Owner solicitar a leitura.
+    function instalarDiagnostico(){
+      let registro;
+      try{registro=JSON.parse(sessionStorage.getItem('bdr_diag_login')||'null');}catch(_){return;}
+      const owner=u=>Number(u?.id)===1;
+      const vigente=()=>registro?.marca===localStorage.getItem('bdr_login_cache_em') && owner(usuarioAtualShell());
+      if(!registro || !vigente())return;
+      const botao=document.createElement('button');
+      botao.type='button';botao.textContent='Diagnóstico de desempenho';
+      botao.style.cssText='position:fixed;bottom:12px;left:80px;z-index:9999;padding:8px 12px;border:1px solid #64748b;border-radius:6px;background:#fff;color:#172033;font:12px sans-serif;cursor:pointer';
+      document.body.appendChild(botao);
+      botao.addEventListener('click',async()=>{
+        if(!vigente()){botao.remove();return;}
+        botao.disabled=true;
+        try{
+          // Capturar antes da verificação adicional para não contaminar os contadores.
+          const medidas=w=>Array.from(w.performance.getEntriesByType('measure')).filter(e=>/^BDR dashboard: /.test(e.name)).map(e=>({etapa:e.name,ms:Math.round(e.duration)}));
+          const dash=frames.get('dashboard')?.contentWindow;
+          const pat=frames.get('patrimonio')?.contentWindow;
+          const relatorio={login:registro.etapas,shell_ms:diagShellMs,dashboard:dash?medidas(dash):[],patrimonio:pat?.AtlasPatrimonioAPI?.desempenho?.()||null,central:window.AtlasDataEngine?.diagnostico?.()||null};
+          const perfil=await window.AtlasDataEngine?.confirmarPerfil();
+          if(!vigente() || !owner(perfil))throw Error('Acesso não confirmado');
+          const dialog=document.createElement('dialog');
+          dialog.style.cssText='max-width:min(620px,90vw);width:100%;padding:18px;border:1px solid #64748b;border-radius:10px;color:#172033;background:#fff';
+          const titulo=document.createElement('h3');titulo.textContent='Diagnóstico de desempenho (ms)';
+          const pre=document.createElement('pre');pre.style.cssText='max-height:55vh;overflow:auto;white-space:pre-wrap;font-size:12px';pre.textContent=JSON.stringify(relatorio,null,2);
+          const copiar=document.createElement('button');copiar.type='button';copiar.textContent='Copiar diagnóstico';
+          copiar.onclick=async()=>{try{await navigator.clipboard.writeText(pre.textContent);copiar.textContent='Copiado';}catch(_){copiar.textContent='Selecione e copie o texto';}};
+          const fechar=document.createElement('button');fechar.type='button';fechar.textContent='Fechar';fechar.style.marginLeft='8px';fechar.onclick=()=>dialog.close();
+          dialog.append(titulo,pre,copiar,fechar);document.body.appendChild(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
+        }catch(_){botao.textContent='Diagnóstico indisponível — tentar novamente';}
+        finally{botao.disabled=false;}
+      });
+    }
+    let diagShellMs=null;
     addEventListener('DOMContentLoaded',async()=>{
+      const inicioShell=performance.now();
       const estado=await window.AtlasSessao?.iniciar();
+      diagShellMs=Math.round(performance.now()-inicioShell);
       if(estado==='encerrada')return;
-      prepararTopoShell(); setTimeout(abrirDaUrl,0); setTimeout(prepararPaginas,250);
+      prepararTopoShell(); setTimeout(abrirDaUrl,0); instalarDiagnostico();
     });
   })();
   </script>

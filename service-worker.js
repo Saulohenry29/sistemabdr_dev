@@ -1,5 +1,5 @@
 /* BDR ERP - Service Worker V4 SAFE OFFLINE */
-const BDR_CACHE_VERSION = "bdr-erp-v4.0.31-multiobra";
+const BDR_CACHE_VERSION = "bdr-erp-v4.0.45-relatorios-obras";
 
 const BDR_ASSETS = [
   "./",
@@ -7,6 +7,13 @@ const BDR_ASSETS = [
   "./login.html",
   "./atlas.html",
   "./dashboard.html",
+  "./CSS/dashboard/dashboard.css?v=20261209-obras-teste",
+  "./JS/dashboard/dashboard.js?v=20261209-modular",
+  "./JS/dashboard/dashboard-dados.js?v=20261209-data-engine",
+  "./JS/dashboard/dashboard-filtros.js?v=20261209-obras-teste",
+  "./JS/dashboard/dashboard-kpis.js?v=20261209-modular",
+  "./JS/dashboard/dashboard-graficos.js?v=20261209-modular",
+  "./JS/dashboard/dashboard-insights.js?v=20261209-modular",
   "./estoque.html",
   "./expedicao.html",
   "./patrimonio.html",
@@ -39,7 +46,9 @@ const BDR_ASSETS = [
   "./CSS/pwa-update.css?v=20261126-pwa-update",
   "./JS/supabaseClient.js",
   "./JS/auth.js",
+  "./JS/auth.js?v=20261210-login-desempenho",
   "./JS/bdrCore.js",
+  "./JS/atlasDataEngine.js?v=20261209-central-integrada",
   "./JS/bdrSessaoRealtime.js",
   "./JS/offlineDB.js",
   "./JS/offlineSync.js",
@@ -57,8 +66,11 @@ const BDR_ASSETS = [
   "./JS/triagem.js",
   "./JS/estoque.js",
   "./JS/expedicao.js",
+  "./JS/expedicao/expedicaoBoot.js?v=20261209-central-integrada",
+  "./JS/expedicao/expedicaoCore.js?v=20261209-central-integrada",
   "./JS/patrimonioService.js",
   "./JS/patrimonio/patrimonio.js",
+  "./JS/patrimonio/patrimonio.js?v=20261210-filtro-obras",
   "./JS/movimentacao.js",
   "./JS/usuarios.js"
 ];

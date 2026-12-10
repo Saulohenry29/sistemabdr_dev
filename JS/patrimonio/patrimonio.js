@@ -15,6 +15,17 @@ let atlasPatSyncEmCurso = false;
 let atlasPatSessao = null;
 let atlasPatAuthUid = null;
 let atlasPatAcessoNegado = false;
+let atlasPatValidacaoCentralFalhou = false;
+let atlasPatMotorConfirmado = null;
+function atlasPatMotorCentral(){
+  try{
+    if(window.parent!==window && window.parent.location.origin===location.origin &&
+       new URLSearchParams(location.search).get("atlas")==="1" && localStorage.getItem("bdr_login_cache_em")){
+      return window.parent.AtlasDataEngine || null;
+    }
+  }catch(_){}
+  return null;
+}
 let atlasPatAuthSub = null;
 let atlasPatCacheTimer = null;
 let atlasPatCacheEmCurso = null;
@@ -480,7 +491,7 @@ function aplicarRegraObraLancamentoBDR(){
   }
 
   mostrarAvisoModoOffline();
-  setTimeout(atlasCompactarObraPatrimonio,0);
+  atlasCompactarObraPatrimonio();
 }
 
 function bloquearPatrimonioSemPermissaoBDR(){
@@ -618,10 +629,13 @@ function preencherFiltroObraPatrimonio(){
     filtro.innerHTML += `<option value="${o.id}">${texto}</option>`;
   });
 
-  const usuario = usuarioAtual();
-  if(usuario && !usuarioPodeVerTodasObras() && usuario.obra_id){
-    filtro.value = usuario.obra_id;
-    filtro.disabled = true;
+  // O filtro usa os vinculos confirmados, nao a antiga obra principal do cadastro.
+  const global = usuarioPodeVerTodasObras();
+  const ids = idsObrasAtuacaoUsuarioBDR();
+  filtro.disabled = !global && ids.length <= 1;
+  if(!global && ids.length === 1){
+    filtro.value = [...filtro.options].some(op => op.value === String(ids[0])) ? String(ids[0]) : "";
+    window.atlasSincronizarCombosPatrimonio?.();
     return;
   }
 
@@ -1080,7 +1094,13 @@ async function carregarObras(onlineInicial,escopoConfirmado=false){
     const cliente=db();
     const [consultaObras, consultaDestinos]=await Promise.all([
       cliente.from("obras").select("*").eq("ativa",true).order("nome"),
-      owner ? Promise.resolve({data:[],error:null}) : cliente.rpc("atlas_obras_destino_expedicao")
+      owner ? Promise.resolve({data:[],error:null}) : (async()=>{
+        // Só no primeiro carregamento, após a confirmação remota de perfil.
+        const motor=atlasPatMotorConfirmado;
+        const dados=await motor?.consultarDestinos?.();
+        return dados!==null && dados!==undefined
+          ? {data:dados,error:null} : cliente.rpc("atlas_obras_destino_expedicao");
+      })()
     ]);
     if(consultaObras.error) throw consultaObras.error;
     // Falha na RPC não deve habilitar destinos por fallback de cache ou empresa.
@@ -1859,39 +1879,27 @@ function atlasCompactarObraPatrimonio(){
 
   if(!card || !select || !u) return;
 
-  const idsLiberados = String(u.obras_liberadas || "")
-    .split(/[;,|]/)
-    .map(x=>x.trim())
-    .filter(Boolean);
-
-  const ids = new Set(idsLiberados);
-  if(u.obra_id) ids.add(String(u.obra_id));
-
-  // O seletor fica disponível quando o usuário possui mais de uma obra de atuação.
-  // Perfil/permissão não amplia o escopo além das obras marcadas no cadastro.
-  const acessoAmplo = usuarioOwnerBDR(u) || idsObrasAtuacaoUsuarioBDR().length > 1;
-
-  if(!acessoAmplo && ids.size === 1){
-    const obraId = Array.from(ids)[0];
-    const obra = (window.obras || obras || []).find(o=>String(o.id)===String(obraId));
-
-    if(obra){
-      select.value = String(obra.id);
-      select.disabled = true;
-      window.obraAtiva = obra;
-      window.obraTravada = true;
-      card.classList.add("obra-unica");
-
-      const titulo = card.querySelector("h3");
-      if(titulo) titulo.textContent = "🏗 Obra:";
-
-      if(btn) btn.style.display = "none";
-      return;
-    }
+  const ids = idsObrasAtuacaoUsuarioBDR();
+  const obra = !usuarioOwnerBDR(u) && ids.length === 1
+    ? (obras || []).find(o=>String(o.id)===String(ids[0])) : null;
+  const titulo = card.querySelector("h2, h3");
+  const seta = document.getElementById("obraComboSeta");
+  if(obra){
+    select.value = String(obra.id);
+    select.disabled = true;
+    window.obraAtiva = obra;
+    window.obraTravada = true;
+    card.classList.add("obra-unica");
+    if(titulo) titulo.textContent = "🏗 Obra de lançamento";
+    if(btn) btn.hidden = true;
+    if(seta) seta.hidden = true;
+    atlasSincronizarCampoObra();
+    return;
   }
 
   card.classList.remove("obra-unica");
-  if(btn) btn.style.display = "";
+  if(btn) btn.hidden = false;
+  if(seta) seta.hidden = false;
 }
 
 
@@ -3201,7 +3209,8 @@ function atlasPatParametros(){
     p_antigo:document.getElementById("filtroAntigo")?.getAttribute("aria-pressed")==="true",
     p_inativos:atlasMostrarInativos&&atlasPodeVerInativos()};
 }
-async function atlasPatConsultarPagina({silenciosa=false}={}){
+async function atlasPatConsultarPagina({silenciosa=false,inicial=false}={}){
+  if(atlasPatValidacaoCentralFalhou)return;
   const lista=document.getElementById("lista");if(!lista)return;
   const escopo=atlasPatChaveEscopo(),sessao=atlasPatSessao;
   if(!escopo){atlasPatCancelarConsulta();atlasPatAcessoNegado=true;patrimonios=[];lista.replaceChildren();lista.inert=false;lista.removeAttribute("aria-busy");return;}
@@ -3213,9 +3222,28 @@ async function atlasPatConsultarPagina({silenciosa=false}={}){
   atlasPatUltimaConsultaEm=Date.now();
   if(!silenciosa){lista.inert=true;lista.setAttribute("aria-busy","true");}
   try{
-    let q=db().rpc("atlas_patrimonio_pagina",params);
-    if(typeof q.abortSignal==="function")q=q.abortSignal(abort.signal);
-    const {data,error}=await q;
+    let resposta=null;
+    // Só a primeira página sem filtros pode vir da preparação em memória.
+    // A validação de sessão e escopo acima continua obrigatória.
+    if(inicial&&!silenciosa&&atlasPatMotorConfirmado){
+      const motor=atlasPatMotorConfirmado;
+      atlasPatMotorConfirmado=null;
+      const autorizacao=atlasPatEscopo();
+      // Para um único vínculo, a página sem filtro de obra tem o mesmo
+      // escopo que a página da obra selecionada. O motor valida a sessão
+      // e a igualdade do escopo antes de retornar qualquer dado.
+      const paramsPreparacao=autorizacao?.obras?.length===1 &&
+        params.p_obra===autorizacao.obras[0] ? {...params,p_obra:""} : params;
+      const dados=await motor.consumirPaginaPatrimonio(paramsPreparacao,autorizacao);
+      if(!atual())return;
+      if(dados)resposta={data:dados,error:null};
+    }
+    if(!resposta){
+      let q=db().rpc("atlas_patrimonio_pagina",params);
+      if(typeof q.abortSignal==="function")q=q.abortSignal(abort.signal);
+      resposta=await q;
+    }
+    const {data,error}=resposta;
     if(!atual())return;
     if(error)throw error;
     if(!data||!Array.isArray(data.itens)||!Array.isArray(data.cadastradores)||!Number.isInteger(Number(data.total))||Number(data.total)<0||data.itens.length>30||data.itens.some(p=>!atlasPatPodeVer(p)))throw Error("Resposta de paginação inválida.");
@@ -3248,6 +3276,7 @@ async function atlasPatConsultarPagina({silenciosa=false}={}){
   }
 }
 async function carregarPatrimonios(onlineInicial,opcoes={}){
+  if(atlasPatValidacaoCentralFalhou)return;
   const inicio=performance.now();
   const onlineReal=typeof onlineInicial==="boolean"?onlineInicial:await patrimonioOnlineReal();
   await (opcoes.antesRenderizar||Promise.resolve());
@@ -3255,6 +3284,14 @@ async function carregarPatrimonios(onlineInicial,opcoes={}){
   if(atlasPatOfflineCarregando)await atlasPatOfflineCarregando;
   const sessao=await db().auth?.getSession?.();
   const uid=sessao?.data?.session?.user?.id;
+  if(atlasPatMotorConfirmado && (!uid || !sessao?.data?.session?.access_token || sessao?.error ||
+      String(uid).toLowerCase()!==String(usuarioAtual()?.auth_user_id||"").toLowerCase())){
+    atlasPatMotorConfirmado=null;atlasPatValidacaoCentralFalhou=true;atlasPatAcessoNegado=true;
+    atlasPatCancelarConsulta();patrimonios=[];
+    const lista=document.getElementById("lista");
+    if(lista)lista.textContent="Sessão alterada. Recarregue a página para continuar.";
+    return;
+  }
   const chave=atlasPatChaveEscopo();
   if(!chave){atlasPatCancelarConsulta();atlasPatAcessoNegado=true;patrimonios=[];document.getElementById("lista")?.replaceChildren();return;}
   const identidade=JSON.stringify([uid||"legado",chave]);
@@ -3285,7 +3322,7 @@ async function carregarPatrimonios(onlineInicial,opcoes={}){
     }catch(e){if(patrimonioErroInternet(e))return atlasPatCarregarOffline();console.warn("Patrimônio: consulta legada indisponível.",e?.message||e);}
   }else{
     atlasPatPaginaOnline=true;
-    if(!opcoes.silenciosa||atlasPatPodeAtualizarSilencioso(false,true))await atlasPatConsultarPagina({silenciosa:opcoes.silenciosa===true});
+    if(!opcoes.silenciosa||atlasPatPodeAtualizarSilencioso(false,true))await atlasPatConsultarPagina({silenciosa:opcoes.silenciosa===true,inicial:opcoes.inicial===true});
   }
   if(opcoes.inicial)atlasTemposPatrimonio.lista_pronta_ms=Math.round(performance.now()-inicio);
   void atlasCarregarAReceber();
@@ -5893,7 +5930,25 @@ async function iniciar(){
   // contexto do usuário autenticado a partir da fonte oficial. Assim,
   // alterações de obras/permissões feitas por um administrador passam a
   // valer no próximo carregamento do módulo sem depender de logout/cache.
-  if(window.BDRAcessoObras?.sincronizarUsuarioAtual){
+  const motor=atlasPatMotorCentral();
+  if(motor?.confirmarPerfil && usuarioAtual()?.auth_user_id && navigator.onLine!==false){
+    try{
+      await motor.confirmarPerfil();
+      atlasPatMotorConfirmado=motor;
+    }catch(_){
+      // Não transformar uma falha de autenticação em acesso por cache.
+      atlasPatValidacaoCentralFalhou=true;
+      atlasPatAcessoNegado=true;
+      patrimonios=[];
+      const lista=document.getElementById("lista");
+      if(lista){
+        lista.textContent="Não foi possível confirmar sua sessão. Recarregue a página para tentar novamente.";
+        lista.inert=false;
+        lista.removeAttribute("aria-busy");
+      }
+      return;
+    }
+  }else if(window.BDRAcessoObras?.sincronizarUsuarioAtual){
     await window.BDRAcessoObras.sincronizarUsuarioAtual();
   }
 
@@ -5947,8 +6002,17 @@ async function iniciar(){
   }
 
   atualizarVisualTrava();
+  if(!usuarioPodeLancarQualquerObra()) aplicarRegraObraLancamentoBDR();
+  atlasCompactarObraPatrimonio();
   aplicarPermissoesTela();
   aplicarMenuPorPermissaoBDR();
+  window.atlasSincronizarCombosPatrimonio?.();
+  const buscaObra=document.getElementById("obraBusca");
+  if(buscaObra) buscaObra.placeholder=idsObrasAtuacaoUsuarioBDR().length===0 && !usuarioPodeVerTodasObras() ? "Nenhuma obra autorizada" : "Digite o codigo ou nome da obra...";
+  document.getElementById("cardObraLancamento")?.removeAttribute("data-obras-pendentes");
+  document.documentElement.classList.remove("atlas-previa-obra-unica");
+  document.getElementById("cardEntradaPatrimonio")?.removeAttribute("inert");
+  document.getElementById("cardBuscaPatrimonio")?.removeAttribute("inert");
 
   atlasTemposPatrimonio.obras_ms=Math.round(performance.now()-inicio);
   })();
@@ -6065,7 +6129,11 @@ setInterval(async () => {
   await bdrTentarSincronizarPendenciasPatrimonio();
 }, 30000);
 
-iniciar();
+iniciar().catch(erro=>{
+  console.error("Patrimônio: falha na inicialização.",erro);
+  const lista=document.getElementById("lista");
+  if(lista) lista.textContent="Não foi possível inicializar o Patrimônio. Recarregue a página para tentar novamente.";
+});
 
 // Interface oficial do módulo Patrimônio para Remessas, Histórico e demais módulos integrados.
 // A memória contém os itens visitados e selecionados; a listagem online usa a RPC.

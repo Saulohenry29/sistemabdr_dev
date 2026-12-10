@@ -16,6 +16,15 @@
 (function(){
   const params=new URLSearchParams(location.search);
   if(params.get('atlas')==='1') document.documentElement.classList.add('atlas-embedded');
+  // Apenas uma previsão visual; nenhuma obra é selecionada nem autorizada aqui.
+  // A lista e os controles continuam bloqueados até a confirmação do servidor.
+  try{
+    const u=JSON.parse(localStorage.getItem('usuario_logado')||localStorage.getItem('usuarioLogado')||'null');
+    const ids=new Set(String(u?.obras_liberadas||'').split(/[;,|]/).map(x=>x.trim()).filter(x=>/^\d+$/.test(x)));
+    if(u?.obra_id) ids.add(String(u.obra_id));
+    if(u && Number(u.id)!==1 && ids.size===1)
+      document.documentElement.classList.add('atlas-previa-obra-unica');
+  }catch(_){}
 })();
 </script>
 <style>
@@ -78,7 +87,7 @@ html.atlas-embedded .bdr-main{
 <link href="./CSS/bdr-fix-menu-final.css?v=20260724-padrao-profissional-v1" rel="stylesheet"/>
 <link href="./CSS/atlas-topbar.css?v=20260724-padrao-profissional-v1" rel="stylesheet"/><link href="./CSS/patrimonio-lote.css?v=20260727-alinhamento-dinamico" rel="stylesheet"/>
 <link href="./CSS/patrimonio-etiquetas-lote.css?v=20261114-b1auto02" rel="stylesheet"/>
-<link href="./CSS/patrimonio.css?v=20261130-historico-modal" rel="stylesheet"/>
+<link href="./CSS/patrimonio.css?v=20261210-obra-inicial" rel="stylesheet"/>
 <link href="./CSS/patrimonio-remessas.css" rel="stylesheet"/>
 <style>
 /* Revisão de transferência: dimensões compactas sem zoom, uma linha por patrimônio. */
@@ -484,27 +493,27 @@ button.pat-status.atlas-status-lote-botao:disabled{cursor:wait;opacity:.65}
 </div>
 </div>
 </div>
-<div class="card" id="cardObraLancamento">
+<div class="card" id="cardObraLancamento" data-obras-pendentes="1">
 <h2>🏗 Obra de lançamento</h2>
 <div class="obra-lock-helper" id="obraLockHelper">
     🔓 Escolha a obra e confirme para lançar patrimônios nela.
   </div>
 <div class="lock-row">
 <div class="atlas-obra-combo" id="atlasObraCombo">
-<input aria-label="Pesquisar obra ou setor" autocomplete="off" id="obraBusca" placeholder="Digite o código ou nome da obra..." type="text"/>
-<button aria-label="Abrir lista de obras" class="atlas-obra-combo-seta" id="obraComboSeta" title="Abrir lista de obras" type="button">▼</button>
+<input aria-label="Pesquisar obra ou setor" autocomplete="off" id="obraBusca" placeholder="Confirmando obras autorizadas..." disabled type="text"/>
+<button aria-label="Abrir lista de obras" class="atlas-obra-combo-seta" id="obraComboSeta" disabled title="Abrir lista de obras" type="button">▼</button>
 <div class="atlas-obra-sugestoes" id="obraSugestoes" role="listbox"></div>
 <!-- Mantido internamente para preservar toda a lógica atual do sistema. -->
 <select aria-hidden="true" id="obraSelect" tabindex="-1">
 <option value="">Selecione a obra/setor</option>
 </select>
 </div>
-<button class="lock-btn lock-off" id="btnTravarObra" onclick="alternarTravaObra()">
+<button class="lock-btn lock-off" id="btnTravarObra" disabled onclick="alternarTravaObra()">
       ✅ Confirmar obra
     </button>
 </div>
 </div>
-<div class="card" id="cardEntradaPatrimonio">
+<div class="card" id="cardEntradaPatrimonio" inert>
 <h3>➕ Novo Patrimônio</h3>
 <div class="grid">
 <div class="atlas-autocomplete-wrap">
@@ -623,7 +632,7 @@ button.pat-status.atlas-status-lote-botao:disabled{cursor:wait;opacity:.65}
 <br/>
 <button class="btn-ok" id="btnGerarPatrimonio" onclick="gerarPatrimonio()">Gerar Patrimônio</button>
 </div>
-<div class="card">
+<div class="card" id="cardBuscaPatrimonio" inert>
 <h3>🔎 Localizar patrimônio</h3>
 <div class="grid">
 <input id="busca" name="atlas_busca_patrimonio" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" oninput="bdrAgendarBuscaPatrimonio()" placeholder="Pesquisar PAT, nome, placa, NF-e, CNPJ, fornecedor..." title="Pesquise também por chave de acesso da NF-e">
@@ -695,7 +704,7 @@ button.pat-status.atlas-status-lote-botao:disabled{cursor:wait;opacity:.65}
 <button class="bdr-lote-cancelar" id="bdrBotaoCancelarSelecao" onclick="bdrCancelarSelecaoEtiquetas()" type="button">Cancelar</button>
 </div>
 </div>
-<div id="lista"></div>
+<div id="lista"><p role="status">Carregando patrimônios...</p></div>
 </div>
 
 
@@ -958,7 +967,7 @@ button.pat-status.atlas-status-lote-botao:disabled{cursor:wait;opacity:.65}
 <script src="./JS/atlasGestorNotificacoes.js?v=20261202-transferencia-responsiva"></script>
 <script src="./JS/atlasWorkflow.js"></script>
 <script src="./JS/componentes/atlasGaleria.js?v=20261201-carga-paralela"></script>
-<script src="./JS/patrimonio/patrimonio.js?v=20261204-multiobra"></script>
+<script src="./JS/patrimonio/patrimonio.js?v=20261210-obra-inicial"></script>
 <script src="./JS/patrimonio/patrimonio-status-lote.js?v=20261204-multiobra"></script>
 <script src="./JS/patrimonio/patrimonio-remessas.js?v=20261204-retorno-rp"></script>
 <script src="./JS/patrimonio/patrimonio-etiqueta-individual.js?v=20261116-b1-referencia-git07"></script>

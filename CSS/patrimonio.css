@@ -790,19 +790,22 @@ input, textarea{
   box-shadow:none!important;
 }
 
-#cardObraLancamento.obra-unica{
+#cardObraLancamento.obra-unica,
+.atlas-previa-obra-unica #cardObraLancamento[data-obras-pendentes]{
   display:flex!important;
   align-items:center!important;
   gap:7.2px!important;
   min-height:30.6px!important;
 }
 
-#cardObraLancamento.obra-unica h3{
+#cardObraLancamento.obra-unica :is(h2,h3),
+.atlas-previa-obra-unica #cardObraLancamento[data-obras-pendentes] :is(h2,h3){
   margin:0!important;
   white-space:nowrap;
 }
 
-#cardObraLancamento.obra-unica .lock-row{
+#cardObraLancamento.obra-unica .lock-row,
+.atlas-previa-obra-unica #cardObraLancamento[data-obras-pendentes] .lock-row{
   display:block!important;
   flex:1;
 }
@@ -818,7 +821,10 @@ input, textarea{
   color:#0f172a!important;
 }
 
-#cardObraLancamento.obra-unica #btnTravarObra{
+#cardObraLancamento.obra-unica #btnTravarObra,
+.atlas-previa-obra-unica #cardObraLancamento[data-obras-pendentes] #btnTravarObra,
+.atlas-previa-obra-unica #cardObraLancamento[data-obras-pendentes] #obraComboSeta,
+#cardObraLancamento.obra-unica #obraComboSeta{
   display:none!important;
 }
 
@@ -1002,7 +1008,8 @@ input, textarea{
 
 @media(max-width:900px){
   #cardObraLancamento,
-  #cardObraLancamento.obra-unica{
+  #cardObraLancamento.obra-unica,
+  #cardObraLancamento[data-obras-pendentes]{
     display:block!important;
   }
 
@@ -1550,6 +1557,16 @@ input, textarea{
   background:#f8fffb!important;
   border-color:#86efac!important;
   cursor:not-allowed!important;
+}
+
+#cardObraLancamento[data-obras-pendentes] #btnTravarObra,
+#cardObraLancamento[data-obras-pendentes] #obraComboSeta{
+  visibility:hidden;
+}
+#cardObraLancamento[data-obras-pendentes] #obraBusca{
+  background:#fff!important;
+  border-color:#bfdbfe!important;
+  cursor:progress!important;
 }
 
 .atlas-obra-combo-seta{

@@ -1,0 +1,7 @@
+AJUSTE VISUAL DE USUÁRIOS
+Base: BDR_Gestao_Permissoes_Fiscal_Multiplas_Obras.zip.
+Este pacote contém apenas CSS/atlasUsuarios.css e usuarios.html, para o último pacote já instalado.
+Preserve um backup destes arquivos antes de substituir. Extraia na raiz do projeto.
+Reabra a sessão e recarregue com Ctrl+F5.
+Aumenta as letras pequenas; não instala o SQL nem corrige as dependências da Expedição.
+Não use por cima do pacote de recuperação, que usa outra versão da tela.

@@ -1967,7 +1967,8 @@
       const botaoOlho=$("#atlasMostrarSenha");
       if(botaoOlho)atualizarIconeSenha(botaoOlho,false);
       toast("Senha provisória definida. Confira e copie antes de fechar este formulário.");
-      await load();
+      // Não recarregar a lista aqui: load() limpa a seleção enquanto o modal segue aberto.
+      // A redefinição é independente e não altera os dados cadastrais em edição.
     }catch(erro){alert("Senha não redefinida: "+erro.message);}
     finally{if(botao)botao.disabled=false;}
   }
@@ -2045,7 +2046,7 @@
       toast("O usuário OWNER não pode ser alterado.","erro");
       return;
     }
-    if(id && !canEditSelected()){
+    if(id && (Number(STATE.selected?.id)!==Number(id) || !canEditSelected())){
       toast("Você não possui permissão para editar este usuário.","erro");
       return;
     }
@@ -2057,7 +2058,7 @@
     const payload={
       nome:$("#formNome").value.trim(),
       usuario:$("#formUsuario").value.trim(),
-      email:$("#formEmail").value.trim()||null,
+      email:$("#formEmail").value.trim().toLowerCase()||null,
       perfil:$("#formPerfil").value,
       empresa_id:$("#formEmpresa").value?Number($("#formEmpresa").value):null,
       obra_id:null,

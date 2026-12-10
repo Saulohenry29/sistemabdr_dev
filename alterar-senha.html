@@ -39,19 +39,19 @@ label{display:block;margin-top:14px;margin-bottom:5px;font-weight:bold}
       <label id="labelSenhaAtual">Senha atual</label>
       <div class="campo-senha">
         <input type="password" id="senhaAtual" placeholder="Digite a senha provisória" autocomplete="current-password">
-        <button class="toggle-senha" type="button" data-alvo="senhaAtual" aria-label="Mostrar senha atual" title="Mostrar senha">&#128065;</button>
+        <button class="toggle-senha" type="button" data-alvo="senhaAtual" aria-label="Mostrar senha atual" title="Mostrar senha"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
       </div>
     </div>
     <label>Nova senha</label>
     <div class="campo-senha">
       <input type="password" id="novaSenha" placeholder="Digite a nova senha" required autocomplete="new-password">
-      <button class="toggle-senha" type="button" data-alvo="novaSenha" aria-label="Mostrar nova senha" title="Mostrar senha">&#128065;</button>
+      <button class="toggle-senha" type="button" data-alvo="novaSenha" aria-label="Mostrar nova senha" title="Mostrar senha"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
     <div id="regraNovaSenha" class="validacao-senha" aria-live="polite"></div>
     <label>Confirmar nova senha</label>
     <div class="campo-senha">
       <input type="password" id="confirmarSenha" placeholder="Confirme a nova senha" required autocomplete="new-password">
-      <button class="toggle-senha" type="button" data-alvo="confirmarSenha" aria-label="Mostrar confirmação da senha" title="Mostrar senha">&#128065;</button>
+      <button class="toggle-senha" type="button" data-alvo="confirmarSenha" aria-label="Mostrar confirmação da senha" title="Mostrar senha"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
     <div id="validacaoConfirmacao" class="validacao-senha" aria-live="polite"></div>
     <button class="btn" id="btnSalvar" type="submit">Salvar nova senha</button>
@@ -159,13 +159,24 @@ function configurarCamposSenha(){
       if(!input) return;
       const mostrar=input.type==='password';
       input.type=mostrar?'text':'password';
-      botao.innerHTML=mostrar?'&#128584;':'&#128065;';
+      botao.innerHTML=mostrar?`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18" stroke="white" stroke-width="4"/><path d="M3 3l18 18"/></svg>`:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>`;
+      botao.setAttribute('aria-pressed',String(mostrar));
       botao.setAttribute('aria-label',mostrar?'Ocultar senha':'Mostrar senha');
       botao.title=mostrar?'Ocultar senha':'Mostrar senha';
       input.focus();
     });
   });
 
+  for(const id of ['senhaAtual','novaSenha','confirmarSenha']){
+    const campo=document.getElementById(id);
+    const aviso=document.createElement('div');
+    aviso.hidden=true; aviso.setAttribute('role','status');
+    aviso.style.cssText='color:#92400e;font-size:12px;margin-top:5px';
+    aviso.textContent='Caps Lock ativado.';
+    campo.closest('.campo-senha').after(aviso);
+    for(const evento of ['keydown','keyup']) campo.addEventListener(evento,e=>{aviso.hidden=!e.getModifierState('CapsLock');});
+    campo.addEventListener('blur',()=>{aviso.hidden=true;});
+  }
   const nova=document.getElementById('novaSenha');
   const confirmar=document.getElementById('confirmarSenha');
   const regra=document.getElementById('regraNovaSenha');

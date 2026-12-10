@@ -1,4 +1,4 @@
-/* BDR Gestão — relatórios automáticos e piloto de entrega interna. */
+/* BDR Gestão — relatórios automáticos e entrega interna. */
 window.addEventListener("load", () => {
   aplicarPermissoesRelatoriosBDR();
 });
@@ -223,7 +223,7 @@ document.addEventListener("keydown", e => {
         <div class="bdr-auto-row" style="justify-content:flex-end"><button type="button" class="bdr-auto-small" id="bdrAutoPessoaCancelar">Cancelar</button><button type="button" class="bdr-auto-small bdr-auto-rec-save" id="bdrAutoPessoaSalvar">Adicionar</button></div>
       </section>
       <small class="bdr-auto-hint">Para, Cc e Cco: disponíveis na edição do destinatário (Outlook).</small>
-      <p class="bdr-auto-pilot">Envio piloto pelo sininho: Laboratório e SATH. Períodos relativos são recalculados a cada envio. Para agendar, deixe pesquisa e funcionários da consulta vazios. Outlook e Teams ainda indisponíveis.</p>
+      <p class="bdr-auto-pilot">Envio pelo sininho da BDR Gestão, limitado às obras autorizadas do remetente e dos destinatários. Períodos relativos são recalculados a cada envio. Para agendar, deixe pesquisa e funcionários da consulta vazios. Outlook e Teams ainda indisponíveis.</p>
       <p id="bdrAutoResumo" class="bdr-auto-note" role="status">Use a prévia para conferir os filtros patrimoniais.</p>
       <div id="bdrAutoResultados" class="bdr-auto-results" hidden></div></div><footer><p id="bdrAutoFeedback" class="bdr-auto-feedback" role="status" aria-live="polite" hidden></p><small title="Horário sugerido: relógio do dispositivo + 3 minutos. Você pode editar.">Horário de Mato Grosso</small><div class="bdr-auto-footer-actions"><button type="button" data-previa>Conferir prévia</button><button type="button" data-enviar>Enviar agora</button><button type="button" data-salvar>Salvar agendamento</button></div></footer></form>`;
     document.body.append(dialog);
@@ -420,13 +420,14 @@ document.addEventListener("keydown", e => {
     const nome=el('bdrAutoNome').value.trim();
     if(!nome)return avisoOperacao('Informe o nome do relatório.');
     const obrasEnvio=[...filtrosAuto.obras].map(Number);
-    if(!obrasEnvio.length||obrasEnvio.some(id=>![22,33].includes(id)))return avisoOperacao('Neste piloto, selecione somente Laboratório (999) ou SATH (1440) nos filtros principais.');
+    const obrasAutorizadas=new Set(obras.map(o=>Number(o.id)));
+    if(!obrasEnvio.length||obrasEnvio.some(id=>!Number.isSafeInteger(id)||id<=0||!obrasAutorizadas.has(id)))return avisoOperacao('Selecione somente obras autorizadas nos filtros principais.');
     const formatos=[el('bdrAutoExcel').checked?'excel':'',el('bdrAutoPdf').checked?'pdf':''].filter(Boolean);
     if(!formatos.length)return avisoOperacao('Selecione pelo menos um formato.');
     if(!destinatarios.length)return avisoOperacao('Adicione ao menos um destinatário.');
-    if(destinatarios.some(p=>!p.bdr||!p.usuarioId||p.outlook||p.teams))return avisoOperacao('Neste piloto, selecione apenas BDR Gestão para funcionários cadastrados. Outlook e Teams ainda não enviam.');
+    if(destinatarios.some(p=>!p.bdr||!p.usuarioId||p.outlook||p.teams))return avisoOperacao('Selecione apenas BDR Gestão para funcionários cadastrados. Outlook e Teams ainda não enviam.');
     const payload={nome,obras:obrasEnvio.sort((a,b)=>a-b),formatos,filtros:filtrosPersistentes(),destinatarios:destinatarios.map(p=>({usuarioId:p.usuarioId,bdr:true,outlook:false,teams:false}))};
-    if(acao==='salvar'&&(payload.filtros.busca.trim()||payload.filtros.funcionarios.length||!['','ambas'].includes(payload.filtros.sentido)))return avisoOperacao('Para agendar neste piloto, limpe a pesquisa e o filtro de funcionários da consulta e mantenha origem ou destino.');
+    if(acao==='salvar'&&(payload.filtros.busca.trim()||payload.filtros.funcionarios.length||!['','ambas'].includes(payload.filtros.sentido)))return avisoOperacao('Para agendar, limpe a pesquisa e o filtro de funcionários da consulta e mantenha origem ou destino.');
     if(acao==='enviar'){
       const lista=previa();if(!Array.isArray(lista)||!lista.length)return avisoOperacao('Nenhum patrimônio ativo encontrado. Confira a consulta antes de enviar.');
       payload.patrimonios=lista.map(p=>Number(p.id)).sort((a,b)=>a-b);

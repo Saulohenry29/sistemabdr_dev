@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BDR ERP - Login</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
 
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icons/icon-192.png">
@@ -61,6 +62,7 @@ input{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:
   border:none;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer;
 }
 .btn-login:hover{background:#7d1013}
+.btn-login:disabled{opacity:.78;cursor:wait}
 #mensagem{text-align:center;color:red;margin-top:15px;font-weight:800}
 .rodape{text-align:center;margin-top:20px;color:#777;font-size:12px}
 </style>
@@ -76,10 +78,10 @@ input{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:
   </div>
 
   <form id="formLogin">
-    <label>Usuário</label>
+    <label for="usuario">Usuário</label>
     <input type="text" id="usuario" placeholder="Digite seu usuário" required autocomplete="username">
 
-    <label>Senha</label>
+    <label for="senha">Senha</label>
     <div class="campo-senha">
       <input type="password" id="senha" placeholder="Digite sua senha" required autocomplete="current-password">
       <button type="button" class="btn-mostrar" id="btnOlho" onclick="mostrarSenha()" title="Mostrar senha">
@@ -92,13 +94,14 @@ input{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:
       </button>
     </div>
 
+    <div id="capsAviso" hidden role="status" style="color:#92400e;font-size:12px;margin-top:5px">Caps Lock ativado.</div>
     <div class="opcoes">
       <label><input type="checkbox" id="lembrar" style="width:auto;"> Lembrar</label>
       <a href="#" onclick="alert('Solicite uma nova senha ao administrador MASTER.')">Esqueci minha senha</a>
     </div>
 
     <button class="btn-login" type="submit">Entrar no Sistema</button>
-    <div id="mensagem"></div>
+    <div id="mensagem" role="status" aria-live="polite"></div>
   </form>
 
   <div class="rodape">Sistema BDR ERP • v1.0</div>
@@ -106,7 +109,7 @@ input{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
 <script src="JS/supabaseClient.js"></script>
-<script src="JS/auth.js?v=20261114-sessao"></script>
+<script src="JS/auth.js?v=20261210-login-ajustes"></script>
 <script src="./JS/bdrSessaoRealtime.js"></script>
 <script src="./JS/pwa-update.js?v=20261126-pwa-login"></script>
 
@@ -124,12 +127,36 @@ function mostrarSenha(){
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  const campoSenha=document.getElementById("senha");
+  const aviso=document.getElementById("capsAviso");
+  for(const evento of ["keydown","keyup"]) campoSenha.addEventListener(evento,e=>{aviso.hidden=!e.getModifierState("CapsLock");});
+  campoSenha.addEventListener("blur",()=>{aviso.hidden=true;});
   const lembrado = localStorage.getItem("bdr_login_lembrado");
   if(lembrado){
     document.getElementById("usuario").value = lembrado;
     document.getElementById("lembrar").checked = true;
   }
 });
+
+// Apenas recursos públicos estáticos, sem executar scripts ou consultar dados.
+let bdrRecursosPreparados = false;
+function prepararRecursosLogin(){
+  if(bdrRecursosPreparados || document.hidden || !navigator.onLine ||
+     navigator.connection?.saveData || /^(slow-)?2g$/.test(navigator.connection?.effectiveType || "") ||
+     (Number(navigator.deviceMemory)>0 && Number(navigator.deviceMemory)<=2)) return;
+  const teste = document.createElement("link");
+  if(!teste.relList?.supports("prefetch")) return;
+  bdrRecursosPreparados = true;
+  for(const href of ["./atlas.html", "./CSS/layout-bdr.css", "./CSS/bdr-fix-menu-final.css",
+    "./JS/bdrCore.js", "./JS/atlasDataEngine.js?v=20261209-central-integrada"]){
+    const link=document.createElement("link");
+    link.rel="prefetch"; link.href=href; document.head.appendChild(link);
+  }
+}
+document.getElementById("formLogin").addEventListener("focusin",()=>{
+  if(window.requestIdleCallback) requestIdleCallback(prepararRecursosLogin,{timeout:1200});
+  else setTimeout(prepararRecursosLogin,300);
+},{once:true});
 
 document.getElementById("formLogin").addEventListener("submit", (e) => {
   e.preventDefault();

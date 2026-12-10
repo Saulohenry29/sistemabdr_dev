@@ -8,8 +8,8 @@
       this.classList.add('bdr-topbar');
       this.innerHTML = `
         <div class="atlas-topo-identificacao">
-          <div id="atlasShellTitulo" class="bdr-topbar-title">Atlas</div>
-          <div id="atlasShellSubtitulo" class="bdr-topbar-sub">Carregando módulo...</div>
+          <div id="atlasShellTitulo" class="bdr-topbar-title"></div>
+          <div id="atlasShellSubtitulo" class="bdr-topbar-sub"></div>
         </div>
 
         <div id="atlasFeedbackSlot" class="atlas-feedback-slot" aria-live="polite" aria-atomic="true"></div>
@@ -53,6 +53,10 @@
             </div>
           </div>
         </div>`;
+      // O shell define a identificação pela rota antes de validar a sessão.
+      // Não publicar um título provisório que pisca durante o carregamento.
+      this.querySelector('#atlasShellTitulo').textContent=this.dataset.titulo||'BDR Gestão';
+      this.querySelector('#atlasShellSubtitulo').textContent=this.dataset.subtitulo||'';
       // Uma única liberação visual após as consultas iniciais; fora da shell, não interfere.
       const actions=this.querySelector('[data-atlas-com-loading]');
       if(actions){

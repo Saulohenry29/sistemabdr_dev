@@ -39,23 +39,27 @@ function destinoPadraoBDR(usuario){
 }
 
 async function buscarUsuarioLoginBDR(db, login){
-  const campos = "id,nome,usuario,email,senha,perfil,empresa_id,obra_id,ativo,permissoes,obras_liberadas,foto_url,telefone,cargo,senha_provisoria,trocar_senha,senha_temporaria,auth_user_id,auth_status,owner_sistema";
+  const campos = "id,nome,usuario,email,perfil,empresa_id,obra_id,ativo,permissoes,obras_liberadas,foto_url,telefone,cargo,senha_provisoria,trocar_senha,senha_temporaria,auth_user_id,auth_status,owner_sistema";
 
+  let inicioConsulta = relogioLoginBDR();
   let resp = await db
     .from("usuarios_sistema")
     .select(campos)
     .eq("usuario", login)
     .limit(1);
 
+  medirEtapaLoginBDR("consulta por usuário", inicioConsulta);
   if(resp.error) throw resp.error;
   if(resp.data?.[0]) return resp.data[0];
 
+  inicioConsulta = relogioLoginBDR();
   resp = await db
     .from("usuarios_sistema")
     .select(campos)
     .eq("email", login)
     .limit(1);
 
+  medirEtapaLoginBDR("consulta por e-mail", inicioConsulta);
   if(resp.error) throw resp.error;
   return resp.data?.[0] || null;
 }
@@ -79,144 +83,276 @@ function salvarSessaoAtlas(usuario, login){
   return usuarioSessao;
 }
 
+// Somente a tela de login usa estas rotinas. A sessão central permanece intacta.
+let bdrLoginEmAndamento = false;
+
+function estadoAuthLoginBDR(usuario){
+  return String(usuario?.auth_status || "LEGADO").trim().toUpperCase();
+}
+
+function identidadeLoginBDR(id){
+  return String(id || "").trim().toLowerCase();
+}
+
+// Não guardar dados da conta anterior quando uma nova autenticação começa.
+function limparSessaoLoginBDR(){
+  try{sessionStorage.removeItem("bdr_diag_login");}catch(_e){}
+  for(const chave of [
+    "usuario_logado", "usuarioLogado", "perfil_usuario",
+    "bdr_login_cache_em", "atlas_sessao_atividade"
+  ]){
+    localStorage.removeItem(chave);
+  }
+}
+
+// A senha legada não é solicitada para contas migradas. Revalidar os
+// indicadores do cadastro evita usar o caminho legado após uma migração.
+async function validarSenhaLegadaLoginBDR(db, usuario, senha){
+  const {data, error} = await db.from("usuarios_sistema")
+    .select("senha,ativo,auth_status,auth_user_id")
+    .eq("id", usuario.id)
+    .limit(1);
+  if(error) throw error;
+  const atual = data?.[0];
+  if(!atual || atual.ativo === false || String(atual.ativo).toLowerCase() === "false") return false;
+  if(estadoAuthLoginBDR(atual) !== estadoAuthLoginBDR(usuario) ||
+     identidadeLoginBDR(atual.auth_user_id) !== identidadeLoginBDR(usuario.auth_user_id)){
+    return false;
+  }
+  return (estadoAuthLoginBDR(atual) === "LEGADO" ||
+          estadoAuthLoginBDR(atual) === "AGUARDANDO_ATIVACAO") &&
+         String(atual.senha || "") === String(senha);
+}
+
+// A consulta remota usa o JWT explícito retornado pelo login. A leitura
+// da sessão persistida pode ocorrer em paralelo, mas nenhuma delas basta
+// sozinha. Se o SDK renovou o JWT, validar também o token efetivamente salvo.
+async function confirmarSessaoLoginBDR(db, authData, identidade){
+  const tokenLogin = authData?.session?.access_token;
+  if(!tokenLogin || identidadeLoginBDR(authData.session?.user?.id) !== identidade) return null;
+  const [leitura, consulta] = await Promise.allSettled([
+    db.auth.getSession(),
+    db.auth.getUser(tokenLogin)
+  ]);
+  if(leitura.status !== "fulfilled" || leitura.value?.error) return null;
+  const sessao = leitura.value?.data?.session;
+  const token = sessao?.access_token;
+  if(!token || identidadeLoginBDR(sessao?.user?.id) !== identidade) return null;
+
+  let conta;
+  if(token === tokenLogin){
+    if(consulta.status !== "fulfilled") return null;
+    conta = consulta.value;
+  }else{
+    // Renovação legítima: a identidade do token armazenado precisa ser
+    // confirmada no servidor, não apenas a identidade do token anterior.
+    conta = await db.auth.getUser(token);
+  }
+  if(conta?.error || identidadeLoginBDR(conta?.data?.user?.id) !== identidade) return null;
+  return conta.data.user;
+}
+
+// Somente o HTML público da página de destino, sem consultar dados,
+// antecipar autenticação ou inicializar o painel antes das verificações.
+function anteciparPaginaLoginBDR(destino){
+  try{
+    if(navigator.connection?.saveData || document.visibilityState === "hidden") return;
+    const url = new URL(destino, window.location.href);
+    if(url.origin !== window.location.origin) return;
+    url.hash = "";
+    const link = document.createElement("link");
+    if(!link.relList?.supports("prefetch")) return;
+    link.rel = "prefetch";
+    link.href = url.href;
+    document.head.appendChild(link);
+  }catch(_e){}
+}
+
+function medirEtapaLoginBDR(nome, inicio){
+  // Apenas durações, disponíveis na gravação Performance do navegador.
+  // Nenhuma credencial, token, nome de usuário ou informação pessoal.
+  try{performance.measure("BDR login: " + nome, {start:inicio, end:performance.now()});}catch(_e){}
+}
+function relogioLoginBDR(){
+  try{return performance.now();}catch(_e){return 0;}
+}
+
 async function fazerLogin(){
-  const login = document.getElementById("usuario")?.value.trim();
+  if(bdrLoginEmAndamento) return;
+  const loginDigitado = document.getElementById("usuario")?.value.trim();
+  const login = loginDigitado?.includes("@") ? loginDigitado.toLowerCase() : loginDigitado;
   const senha = document.getElementById("senha")?.value;
 
   mostrarMensagemAuth("");
-
   if(!login || !senha){
     mostrarMensagemAuth("Informe usuário e senha.");
     return;
   }
-
   if(!bdrEstaOnline()){
     mostrarMensagemAuth("Sem internet. Conecte-se para fazer login.");
     return;
   }
-
   const db = getClient();
-  if(!db){
+  if(!db?.auth){
     mostrarMensagemAuth("Erro: serviço de autenticação indisponível.");
     return;
   }
 
-    try{
-    // Encerra a sessão Auth anterior antes de consultar o funcionário.
-    // Evita que o RLS de outro usuário oculte o cadastro pesquisado.
-    const { error: erroSaida } = await db.auth.signOut({
-      scope: "local"
-    });
+  bdrLoginEmAndamento = true;
+  const botao = document.querySelector("#formLogin .btn-login");
+  const formulario = document.getElementById("formLogin");
+  const textoBotao = botao?.textContent;
+  if(botao){botao.disabled = true; botao.textContent = "Entrando...";}
+  formulario?.setAttribute("aria-busy", "true");
+  let redirecionando = false;
+  let authIniciado = false;
+  let tentativaIniciada = false;
+  const inicio = relogioLoginBDR();
 
+  // Em falhas após a autenticação, descartar a sessão parcial. Nenhuma
+  // navegação protegida é iniciada enquanto a identidade não for confirmada.
+  async function descartarAuth(){
+    if(authIniciado){
+      try{await db.auth.signOut({scope:"local"});}catch(_e){}
+      authIniciado = false;
+    }
+    if(tentativaIniciada){
+      try{limparSessaoLoginBDR();}catch(_e){}
+    }
+  }
+
+  try{
+    let etapa = relogioLoginBDR();
+    // Preservar o isolamento da consulta RLS em relação à sessão anterior.
+    tentativaIniciada = true;
+    limparSessaoLoginBDR();
+    // O próprio SDK resolve a sessão antes de encerrar. Evitar uma
+    // leitura externa redundante, mantendo o isolamento RLS e o logout.
+    const {error: erroSaida} = await db.auth.signOut({scope:"local"});
+    medirEtapaLoginBDR("encerrar sessão anterior", etapa);
     if(erroSaida){
-      mostrarMensagemAuth(
-        "Não foi possível encerrar a sessão anterior. Atualize a página e tente novamente."
-      );
+      mostrarMensagemAuth("Não foi possível encerrar a sessão anterior. Atualize a página e tente novamente.");
       return;
     }
 
+    etapa = relogioLoginBDR();
     const usuario = await buscarUsuarioLoginBDR(db, login);
-
+    medirEtapaLoginBDR("localizar cadastro", etapa);
     if(!usuario || usuario.ativo === false || String(usuario.ativo).toLowerCase() === "false"){
       mostrarMensagemAuth("Usuário ou senha inválidos.");
       return;
     }
 
-    const migrado = String(usuario.auth_status || "LEGADO").toUpperCase() === "ATIVO" && Boolean(usuario.auth_user_id);
-
-    // null/undefined: contas antigas sem marcador no Supabase Auth.
-    // true/false: estado explícito da troca obrigatória no servidor.
+    const status = estadoAuthLoginBDR(usuario);
+    const identidade = identidadeLoginBDR(usuario.auth_user_id);
+    // Uma conta declarada migrada ou em migração nunca cai no legado
+    // por falta de vínculo. Estados desconhecidos também não liberam acesso.
+    if(!["ATIVO", "LEGADO", "AGUARDANDO_ATIVACAO"].includes(status) ||
+       ((status === "ATIVO" || status === "AGUARDANDO_ATIVACAO") && !identidade) ||
+       (status === "LEGADO" && identidade)){
+      mostrarMensagemAuth("Cadastro de autenticação incompleto. Procure o administrador.");
+      return;
+    }
+    const migrado = status === "ATIVO";
     let trocaPendenteAuth = null;
 
     if(migrado){
-      // O login visível pode ser "saulo"; o Auth usa o e-mail vinculado internamente.
-      if(!usuario.email){
+      if(!String(usuario.email || "").trim()){
         mostrarMensagemAuth("Cadastro de autenticação incompleto. Procure o administrador.");
         return;
       }
-
-        const { data: authData, error: authError } = await db.auth.signInWithPassword({
+      etapa = relogioLoginBDR();
+      authIniciado = true;
+      const {data:authData, error:authError} = await db.auth.signInWithPassword({
         email: String(usuario.email).trim(),
         password: senha
       });
-
+      medirEtapaLoginBDR("autenticar senha", etapa);
       if(authError || !authData?.user){
+        // Uma autenticação rejeitada normalmente não cria sessão.
+        // Se a resposta veio parcialmente preenchida, limpar por segurança.
+        if(authData?.session || authData?.user) await descartarAuth();
+        else authIniciado = false;
         mostrarMensagemAuth("Usuário ou senha inválidos.");
         return;
       }
-
-      trocaPendenteAuth = authData.user.app_metadata?.atlas_troca_senha_pendente;
-
-      // Segurança crítica: o UUID autenticado deve ser exatamente o vinculado ao cadastro Atlas.
-      if(String(authData.user.id).toLowerCase() !== String(usuario.auth_user_id).toLowerCase()){
-        await db.auth.signOut({scope:"local"});
+      if(identidadeLoginBDR(authData.user.id) !== identidade){
+        await descartarAuth();
         mostrarMensagemAuth("Identidade de autenticação inválida.");
         return;
       }
 
-      // Não exibir o Atlas como conectado se a sessão Auth não foi persistida.
-      // O cadastro administrativo depende dessa mesma sessão nas telas internas.
-      const {data:sessaoVerificada,error:erroSessao}=await db.auth.getSession();
-      const token=sessaoVerificada?.session?.access_token;
-      if(erroSessao || !token){
-        await db.auth.signOut({scope:"local"});
-        mostrarMensagemAuth("Não foi possível manter a sessão segura. Atualize a página e entre novamente.");
-        return;
-      }
-      const {data:contaVerificada,error:erroConta}=await db.auth.getUser(token);
-      if(erroConta || String(contaVerificada?.user?.id||"").toLowerCase()!==String(usuario.auth_user_id).toLowerCase()){
-        await db.auth.signOut({scope:"local"});
+      etapa = relogioLoginBDR();
+      const conta = await confirmarSessaoLoginBDR(db, authData, identidade);
+      medirEtapaLoginBDR("confirmar sessão segura", etapa);
+      if(!conta){
+        await descartarAuth();
         mostrarMensagemAuth("Sua sessão segura não pôde ser confirmada. Entre novamente.");
         return;
       }
+      // Priorizar o metadado confirmado pelo servidor, e nunca um falso
+      // local que contradiga uma exigência de troca do servidor.
+      const marcador = conta.app_metadata?.atlas_troca_senha_pendente;
+      trocaPendenteAuth = typeof marcador === "boolean"
+        ? marcador : authData.user.app_metadata?.atlas_troca_senha_pendente;
     }else{
-      // TRANSIÇÃO: somente usuários ainda não migrados podem usar a senha legada.
-      if(String(usuario.senha || "") !== String(senha)){
+      etapa = relogioLoginBDR();
+      const valida = await validarSenhaLegadaLoginBDR(db, usuario, senha);
+      medirEtapaLoginBDR("validar acesso legado", etapa);
+      if(!valida){
         mostrarMensagemAuth("Usuário ou senha inválidos.");
         return;
       }
     }
 
-    // Para contas Supabase Auth, o marcador explícito do servidor prevalece
-    // sobre indicadores legados de senha (que podem continuar preenchidos).
-    // Sem marcador, mantém a regra legada por segurança.
     if(migrado && typeof trocaPendenteAuth === "boolean"){
       usuario.trocar_senha = trocaPendenteAuth;
     }
-    const usuarioSessao = salvarSessaoAtlas(usuario, login);
-
-    try{
-      await db
-        .from("usuarios_sistema")
-        .update({ ultimo_login: new Date().toISOString() })
-        .eq("id", usuario.id);
-    }catch(_e){}
-
-    const migracaoSeguraPendente =
-      String(usuarioSessao.auth_status || "").toUpperCase() === "AGUARDANDO_ATIVACAO" &&
-      Boolean(usuarioSessao.auth_user_id);
-
-    if(migracaoSeguraPendente){
-      window.location.href = "alterar-senha.html";
-      return;
-    }
-
-    // Após a troca concluída no Supabase Auth, não obrigar nova troca
-    // apenas porque campos antigos ainda estão marcados no cadastro.
-    // O marcador true continua exigindo troca; sem marcador usamos o legado.
     const exigeTroca = migrado
       ? (trocaPendenteAuth === true ||
-         (trocaPendenteAuth !== false && senhaEhTemporariaBDR(usuarioSessao)))
-      : senhaEhTemporariaBDR(usuarioSessao);
-    if(exigeTroca){
-      window.location.href = "alterar-senha.html";
-      return;
-    }
+         (trocaPendenteAuth !== false && senhaEhTemporariaBDR(usuario)))
+      : senhaEhTemporariaBDR(usuario);
+    const destino = status === "AGUARDANDO_ATIVACAO" || exigeTroca
+      ? "alterar-senha.html" : destinoPadraoBDR(usuario);
 
-    window.location.href = destinoPadraoBDR(usuarioSessao);
-  }catch(e){
-    console.error("Erro login:", e);
+    const usuarioSessao = salvarSessaoAtlas(usuario, login);
+    anteciparPaginaLoginBDR(destino);
+    etapa = relogioLoginBDR();
+    // Manter o comportamento original: tentar registrar o último acesso
+    // antes de navegar, sem tratar falha de auditoria como senha incorreta.
+    // Contas Auth não possuem UPDATE nesta tabela. O Auth registra seu próprio acesso.
+    // Preservar a tentativa legada até a migração da auditoria personalizada.
+    if(!migrado){
+      try{
+        await db.from("usuarios_sistema")
+          .update({ultimo_login:new Date().toISOString()})
+          .eq("id", usuarioSessao.id);
+      }catch(_e){}
+    }
+    medirEtapaLoginBDR("registrar último acesso", etapa);
+
+    medirEtapaLoginBDR("total antes da navegação", inicio);
+    // Diagnóstico opt-in: somente durações, para o Owner autenticado.
+    try{
+      if(new URLSearchParams(location.search).get("diagnostico")==="1" &&
+         migrado && Number(usuarioSessao.id)===1 && !exigeTroca){
+        const etapas=performance.getEntriesByType("measure")
+          .filter(e=>e.name.startsWith("BDR login: ") && e.startTime>=inicio)
+          .map(e=>({etapa:e.name.slice(11),ms:Math.round(e.duration)}));
+        sessionStorage.setItem("bdr_diag_login",JSON.stringify({marca:localStorage.getItem("bdr_login_cache_em"),etapas}));
+      }
+    }catch(_e){}
+    window.location.replace(destino);
+    redirecionando = true;
+  }catch(_e){
+    await descartarAuth();
     mostrarMensagemAuth("Não foi possível autenticar. Tente novamente.");
+  }finally{
+    if(!redirecionando){
+      bdrLoginEmAndamento = false;
+      if(botao){botao.disabled = false;botao.textContent = textoBotao;}
+      formulario?.removeAttribute("aria-busy");
+    }
   }
 }
 
