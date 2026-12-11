@@ -4,7 +4,7 @@
  let root=document.getElementById('atlasComAcoes');
  if(!root){const a=document.querySelector('#atlasHeader .bdr-top-actions');if(!a)return;root=document.createElement('div');root.id='atlasComAcoes';a.prepend(root);}
  if(root.dataset.iniciado)return;root.dataset.iniciado='1';root.hidden=!pilotoLocal;
- if(!document.querySelector('link[href*="atlas-comunicacao.css"]')){const css=document.createElement('link');css.rel='stylesheet';css.href='./CSS/atlas-comunicacao.css?v=20261209-presenca';document.head.append(css);}
+ if(!document.querySelector('link[href*="atlas-comunicacao.css"]')){const css=document.createElement('link');css.rel='stylesheet';css.href='./CSS/atlas-comunicacao.css?v=20261211-lembrete-integrado';document.head.append(css);}
 
  const el=(tag,cls,txt)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(txt!==undefined)a.textContent=txt;return a;};
  const btn=(txt,fn,cls)=>{const b=el('button',cls,txt);b.type='button';b.addEventListener('click',fn);return b;};
@@ -110,6 +110,89 @@
  const taskMode=()=>mode==='tasks'||mode==='history';
  const readyTopo=()=>root.closest('.bdr-top-actions')?.atlasComReady?.('comunicacao');
  const task=icon('Minhas tarefas','task',()=>{taskFilter='pendentes';taskSearchText='';focusedTask=null;expandedTaskId='';open('tasks');});task.b.hidden=true;
+ // Lembrete visual de tarefas: uma animação por shell, nenhum pedido extra ao banco.
+ // A shell permanece viva durante a navegação entre os módulos.
+ let reminderPending=0,reminderFresh=false,reminderTimer=null,reminderBanner=null,reminderMotion=null,reminderBlink=null;
+ const reminderTabId=Math.random().toString(36).slice(2)+Date.now().toString(36);
+ function clearReminderBanner(){
+  if(reminderMotion){const a=reminderMotion;reminderMotion=null;a.cancel();}
+  if(reminderBlink){const a=reminderBlink;reminderBlink=null;a.cancel();}
+  if(reminderBanner){reminderBanner.remove();reminderBanner=null;}
+ }
+ function resetReminderClock(){
+  if(reminderTimer)clearInterval(reminderTimer);
+  reminderTimer=reminderPending>0?setInterval(()=>playTaskReminder(false),60000):null;
+ }
+ function stopTaskReminder(){
+  reminderPending=0;reminderFresh=false;
+  if(reminderTimer){clearInterval(reminderTimer);reminderTimer=null;}
+  clearReminderBanner();
+ }
+ function claimReminder(fresh){
+  // Uma aba em foco exibe a animação; o armazenamento impede dupla execução concorrente.
+  if(document.visibilityState!=='visible'||!document.hasFocus())return false;
+  try{
+   const key='bdr_atlas_lembrete_tarefas_v1:'+me.uid,now=Date.now();
+   const current=JSON.parse(localStorage.getItem(key)||'null');
+   // Uma nova chegada tem prioridade; o lembrete periódico usa janela de 54 s.
+   if(current&&now-current.at>=0&&now-current.at<(fresh?8000:54000))return false;
+   localStorage.setItem(key,JSON.stringify({at:now,tab:reminderTabId}));
+   return JSON.parse(localStorage.getItem(key)||'null')?.tab===reminderTabId;
+  }catch(_){return true;}
+ }
+ function playTaskReminder(fresh){
+  if(!enabled||!me||reminderPending<=0||task.b.hidden||!task.b.isConnected||reminderBanner||
+     (panel&&taskMode())||!claimReminder(fresh))return;
+  const banner=el('button','bdr-task-reminder-banner');banner.type='button';
+  banner.setAttribute('aria-label','Abrir minhas tarefas pendentes');
+  banner.append(svg('task'));
+  const copy=el('span');copy.append(el('strong','','Tarefas pendentes'));
+  const countText=el('small','',reminderPending===1?'Você possui 1 tarefa aguardando conclusão.':'Você possui '+reminderPending+' tarefas aguardando conclusão.');
+  copy.append(countText);banner.append(copy);
+  banner.addEventListener('click',()=>{clearReminderBanner();task.b.click();});
+  banner.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.stopPropagation();clearReminderBanner();task.b.focus();}});
+  document.body.append(banner);reminderBanner=banner;
+  const header=document.getElementById('atlasHeader')?.getBoundingClientRect();
+  const button=task.b.getBoundingClientRect();
+  const width=Math.min(310,Math.max(150,innerWidth-16));
+  const left=Math.max(8,Math.min(innerWidth-width-8,(header?header.left+header.width/2:innerWidth/2)-width/2));
+  const top=Math.max(5,Math.min(innerHeight-65,(header?header.top:0)+8));
+  Object.assign(banner.style,{width:width+'px',left:left+'px',top:top+'px'});
+  const rect=banner.getBoundingClientRect();
+  const dx=button.left+button.width/2-(rect.left+rect.width/2);
+  const dy=button.top+button.height/2-(rect.top+rect.height/2);
+  const origin='translate('+dx+'px,'+dy+'px) scale(.08)';
+  reminderMotion=banner.animate([
+   {transform:origin,opacity:0,offset:0,easing:'ease-out'},
+   {transform:'translate(0,0) scale(1)',opacity:1,offset:.1},
+   {transform:'translate(0,0) scale(1)',opacity:1,offset:4.6/6,easing:'ease-in-out'},
+   {transform:origin,opacity:0,offset:5.2/6},
+   {transform:origin,opacity:0,offset:1}
+  ],{duration:6000,fill:'forwards'});
+  reminderBlink=task.b.animate([
+   {backgroundColor:'transparent',boxShadow:'0 0 0 0 rgba(183,16,33,0)',transform:'scale(1)'},
+   {backgroundColor:'rgba(255,170,179,.65)',boxShadow:'0 0 0 6px rgba(183,16,33,.25)',transform:'scale(1.12)',offset:.4},
+   {backgroundColor:'transparent',boxShadow:'0 0 0 0 rgba(183,16,33,0)',transform:'scale(1)'}
+  ],{delay:5200,duration:800,iterations:1,easing:'ease-in-out'});
+  const finished=reminderMotion;
+  void finished.finished.then(()=>{
+   if(reminderMotion===finished)clearReminderBanner();
+  }).catch(()=>{});
+ }
+ function syncTaskReminder(pending){
+  reminderPending=pending;
+  if(!pending){stopTaskReminder();return;}
+  if(!reminderTimer)resetReminderClock();
+  if(reminderBanner){
+   const label=reminderBanner.querySelector('small');
+   if(label)label.textContent=pending===1?'Você possui 1 tarefa aguardando conclusão.':'Você possui '+pending+' tarefas aguardando conclusão.';
+  }
+  if(reminderFresh){
+   reminderFresh=false;
+   if(!reminderBanner)playTaskReminder(true);
+   resetReminderClock();
+  }
+ }
  const chat=icon('Mensagens','chat',()=>{if(panel?.classList.contains('ac-minimizado')){restoreWindow();return;}if(panel&&mode==='chat')return;open('chat',true);});
  function setStatus(text){statusText=text;if(panel&&mode==='status'&&body)drawStatus();}
  function drawStatus(){body.replaceChildren(el('p','',statusText),btn('Tentar novamente',()=>void start(),'ac-principal'));}
@@ -201,6 +284,7 @@
   const row=payload.new,st=soundState[kind];
   if(!isIncomingSound(kind,row)||st.ids.has(row.id))return;
   st.ids.add(row.id);
+  if(kind==='tarefa')reminderFresh=true;
   void window.AtlasAudio?.[kind]?.();
  }
  function incomingSound(kind,rows){
@@ -212,7 +296,7 @@
    if(!st.ready&&Number.isFinite(when))st.latest=Math.max(st.latest,when);
   }
   st.ready=true;
-  if(fresh)void window.AtlasAudio?.[kind]?.();
+  if(fresh){if(kind==='tarefa')reminderFresh=true;void window.AtlasAudio?.[kind]?.();}
  }
  function keepVisible(x,y,width,height){const margin=6;return {x:Math.max(margin,Math.min(x,Math.max(margin,innerWidth-width-margin))),y:Math.max(margin,Math.min(y,Math.max(margin,innerHeight-height-margin)))};}
  function positionPanel(){
@@ -265,7 +349,7 @@
   try{
    const requestedPeer=peer,requestedTask=focusedTask?.id;const res=await Promise.all([db.from('atlas_com_tarefas').select('*').order('criado_em',{ascending:false}).limit(150),db.from('atlas_com_mensagens').select('*').order('criado_em',{ascending:false}).limit(300),db.from('atlas_com_tarefas').select('id',{count:'exact',head:true}).eq('destino',me.uid).eq('status','PENDENTE'),db.from('atlas_com_mensagens').select('id',{count:'exact',head:true}).eq('destino',me.uid).is('lida_em',null),requestedPeer?db.from('atlas_com_mensagens').select('*').or('and(origem.eq.'+me.uid+',destino.eq.'+requestedPeer+'),and(origem.eq.'+requestedPeer+',destino.eq.'+me.uid+')').order('criado_em',{ascending:false}).limit(300):Promise.resolve({data:[],error:null}),requestedTask?db.from('atlas_com_tarefas').select('*').eq('id',requestedTask).eq('origem',me.uid).eq('status','CONCLUIDA').maybeSingle():Promise.resolve({data:null,error:null})]);
    if(e!==epoch)return;
-   unwrap(res[2]);const pending=res[2].count||0;task.b.hidden=pending===0;badge(task,pending);unwrap(res[3]);badge(chat,res[3].count||0);const allTasks=unwrap(res[0])||[];tasks=allTasks.slice();if(requestedTask&&focusedTask?.id===requestedTask){focusedTask=unwrap(res[5])||null;if(!focusedTask)expandedTaskId='';}if(focusedTask&&!tasks.some(t=>t.id===focusedTask.id))tasks.push(focusedTask);const allMessages=unwrap(res[1])||[],threadMessages=unwrap(res[4])||[];incomingSound('tarefa',allTasks);incomingSound('mensagem',allMessages);messages=Array.from(new Map([...allMessages,...threadMessages].map(m=>[m.id,m])).values()).sort((a,b)=>String(b.criado_em).localeCompare(String(a.criado_em)));root.hidden=false;readyTopo();
+   unwrap(res[2]);const pending=res[2].count||0;task.b.hidden=pending===0;badge(task,pending);unwrap(res[3]);badge(chat,res[3].count||0);const allTasks=unwrap(res[0])||[];tasks=allTasks.slice();if(requestedTask&&focusedTask?.id===requestedTask){focusedTask=unwrap(res[5])||null;if(!focusedTask)expandedTaskId='';}if(focusedTask&&!tasks.some(t=>t.id===focusedTask.id))tasks.push(focusedTask);const allMessages=unwrap(res[1])||[],threadMessages=unwrap(res[4])||[];incomingSound('tarefa',allTasks);incomingSound('mensagem',allMessages);syncTaskReminder(pending);messages=Array.from(new Map([...allMessages,...threadMessages].map(m=>[m.id,m])).values()).sort((a,b)=>String(b.criado_em).localeCompare(String(a.criado_em)));root.hidden=false;readyTopo();
    // Referências antigas fora das 300 mensagens: consulta sujeita à mesma RLS.
    const known=new Set(messages.map(m=>m.id)),refs=[...new Set(threadMessages.map(m=>m.resposta_a).filter(id=>id&&!known.has(id)))];
    if(refs.length){try{const rows=[];for(let i=0;i<refs.length;i+=50)rows.push(...(unwrap(await db.from('atlas_com_mensagens').select('*').in('id',refs.slice(i,i+50)))||[]));if(e!==epoch)return;quotedMessages.clear();for(const row of rows)quotedMessages.set(row.id,row);}catch(_){if(e!==epoch)return;quotedMessages.clear();}}else quotedMessages.clear();
@@ -625,7 +709,7 @@
   list.scrollTop=oldScroll;
  }
  function drawNew(){body.replaceChildren();if(!contacts.length){body.append(el('p','','Nenhum funcionário disponível. Atualize os contatos.'),btn('Atualizar contatos',refreshContacts));return;}const f=el('form','ac-form-tarefa');const who=peopleSearch({required:true});const title=el('input');title.placeholder='Título da tarefa';title.required=true;title.maxLength=180;const desc=el('textarea');desc.placeholder='Instruções';desc.maxLength=4000;const due=el('input');due.type='date';const label=el('label','','Prazo (opcional)');label.append(due);const send=el('button','ac-principal','Enviar tarefa');send.type='submit';const field=(labelText,input)=>{const l=el('label','',labelText);l.append(input);return l;};f.append(field('Funcionário responsável',who.element),field('Título da tarefa',title),field('Instruções',desc),label,send);body.append(f);f.onsubmit=async ev=>{ev.preventDefault();if(!who.value||!title.value.trim())return;send.disabled=true;try{unwrap(await db.from('atlas_com_tarefas').insert({origem:me.uid,destino:who.value,titulo:title.value.trim(),descricao:desc.value.trim(),prazo:due.value||null}));taskFilter='enviadas';open('tasks');}catch(e){showError(e);}finally{send.disabled=false;}};}
- async function stop(reason){focusedTask=null;expandedTaskId='';epoch++;enabled=false;stopPresence();root.hidden=!pilotoLocal;task.b.hidden=true;badge(task,0);badge(chat,0);close();me=null;pinned=false;positionFull=null;positionMini=null;resetIncomingSounds();contacts=[];photosCheckedAt=0;photoRefreshPending=false;failedAvatars.clear();tasks=[];messages=[];quotedMessages.clear();peer='';drafts.clear();visualReceipts.clear();receiptSupport=null;setStatus(reason||'Entre novamente no Atlas com o acesso seguro para usar a comunicação.');if(channel){const old=channel;channel=null;await db.removeChannel(old);}}
+ async function stop(reason){stopTaskReminder();focusedTask=null;expandedTaskId='';epoch++;enabled=false;stopPresence();root.hidden=!pilotoLocal;task.b.hidden=true;badge(task,0);badge(chat,0);close();me=null;pinned=false;positionFull=null;positionMini=null;resetIncomingSounds();contacts=[];photosCheckedAt=0;photoRefreshPending=false;failedAvatars.clear();tasks=[];messages=[];quotedMessages.clear();peer='';drafts.clear();visualReceipts.clear();receiptSupport=null;setStatus(reason||'Entre novamente no Atlas com o acesso seguro para usar a comunicação.');if(channel){const old=channel;channel=null;await db.removeChannel(old);}}
  async function initialize(){
   if(!db?.auth){setStatus('Cliente Supabase não carregado. Confira JS/supabaseClient.js e recarregue a página.');return;}
   const e=++epoch;setStatus('Verificando sessão e acesso à comunicação…');
@@ -639,7 +723,7 @@
    if(info.uid!==session.user.id){setStatus('A sessão atual não corresponde ao perfil de comunicação. Entre novamente no Atlas.');return;}
    const people=unwrap(await db.rpc('atlas_com_contatos'));
    if(e!==epoch)return;
-   me=info;pinned=readPin();resetIncomingSounds();contacts=people||[];photosCheckedAt=Date.now();enabled=true;setStatus('Comunicação disponível.');
+   stopTaskReminder();me=info;pinned=readPin();resetIncomingSounds();contacts=people||[];photosCheckedAt=Date.now();enabled=true;setStatus('Comunicação disponível.');
    if(panel&&mode==='status')open('chat');
    if(channel)await db.removeChannel(channel);
    if(e!==epoch)return;

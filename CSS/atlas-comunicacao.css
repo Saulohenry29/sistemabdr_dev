@@ -1,10 +1,17 @@
 /* Atlas Comunicação — painel aprovado, escopo exclusivo ao componente. */
 #atlasComAcoes[hidden],#atlasComAcoes [hidden],#atlasComPainel [hidden]{display:none!important}
-#atlasComAcoes{display:flex;align-items:center;gap:10px;margin-right:-18px;flex-shrink:0}
+#atlasComAcoes{display:flex;align-items:center;gap:12px;margin-right:-18px;flex-shrink:0}
 #atlasComAcoes .atlas-com-icone{position:relative;display:grid;place-items:center;width:32px;height:32px;min-width:32px;border:1px solid #fee2e2;border-radius:50%;background:#fff;color:#142338;cursor:pointer;padding:0;box-shadow:none;transition:background .15s,color .15s}
 #atlasComAcoes .atlas-com-icone:hover,#atlasComAcoes .atlas-com-icone[aria-expanded=true]{background:#fff0f0;color:#a4161a}
-#atlasComAcoes .atlas-com-badge{position:absolute;top:-4px;right:-4px;background:#c21c27;color:#fff;border:2px solid white;border-radius:20px;min-width:17px;height:17px;box-sizing:border-box;font:700 10px/13px Arial;text-align:center;padding:0 2px}
+#atlasComAcoes .atlas-com-badge{position:absolute;top:-5px;right:-8px;display:flex;align-items:center;justify-content:center;min-width:18px;height:18px;box-sizing:border-box;padding:0 1px;border:2px solid #fff;border-radius:999px;background:#cd3232;color:#fff;font-family:inherit;font-size:10px;font-weight:750;line-height:1}
 #atlasComAcoes svg{width:16px;height:16px;display:block;flex-shrink:0}
+/* Lembrete de tarefas: estilo próprio, sem alterar geometria do cabeçalho. */
+.bdr-task-reminder-banner{position:fixed;z-index:2147483000;display:flex;align-items:center;gap:9px;box-sizing:border-box;padding:9px 12px;border-radius:9px;background:#fff;color:#172333;border:1px solid #eed4d4;border-left:4px solid #b51021;box-shadow:0 6px 20px rgba(0,0,0,.18);font:12px Arial,sans-serif;text-align:left;cursor:pointer;opacity:0;will-change:transform,opacity}
+.bdr-task-reminder-banner svg{width:24px;height:24px;flex:0 0 24px;color:#b51021}
+.bdr-task-reminder-banner strong{display:block;font-size:12px;color:#a70f1d;line-height:1.3}
+.bdr-task-reminder-banner small{display:block;font-size:11px;line-height:1.4;margin-top:3px;color:#334155}
+.bdr-task-reminder-banner:focus-visible{outline:3px solid #b51021;outline-offset:3px}
+@media(max-width:480px){.bdr-task-reminder-banner{padding:7px 9px;gap:6px}}
 #atlasComPainel svg{width:19px;height:19px;display:block;flex-shrink:0}
 #atlasComPainel,#atlasComPainel *{box-sizing:border-box}
 #atlasComPainel{--ac-red:#a4161a;--ac-ink:#142338;--ac-line:#e4e6e9;position:fixed;right:10px;top:var(--ac-top,100px);bottom:16px;width:clamp(420px,30.8vw,600px);max-width:calc(100vw - 20px);z-index:2100;background:#fff;color:var(--ac-ink);box-shadow:0 8px 30px #14233824;border:1px solid #e8d6d8;border-left:4px solid var(--ac-red);border-right:3px solid var(--ac-red);border-radius:15px;display:flex;flex-direction:column;overflow:hidden;font:14px/1.35 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;isolation:isolate}
@@ -155,7 +162,7 @@
 #atlasComPainel .ac-form-tarefa button{min-height:40px}
 #atlasComPainel .ac-estado{display:inline-flex!important;font-size:11px!important;padding:3px 7px;border-radius:5px;background:#fff0d9;color:#8c570a!important;font-weight:700}
 #atlasComPainel .ac-estado.ac-ok{background:#e2f5e6;color:#24723c!important}
-@media(max-width:768px){#atlasComPainel.ac-minimizado{max-width:calc(100vw - 12px);max-height:calc(100dvh - 85px)}#atlasComAcoes{gap:5px;margin-right:-6px}#atlasComAcoes .atlas-com-icone{width:32px;min-width:32px;height:32px}#atlasComPainel{right:6px;bottom:max(72px,env(safe-area-inset-bottom));width:calc(100vw - 12px);max-width:100%;border-radius:13px}#atlasComPainel header{min-height:46px;padding:9px 12px;font-size:17px}#atlasComPainel nav{padding:8px;gap:5px}#atlasComPainel nav button{font-size:11px;gap:4px;padding:6px 4px}#atlasComPainel nav svg{width:14px;height:14px}#atlasComPainel .ac-linha{padding:4px 9px 9px}#atlasComPainel .ac-composer{padding:8px;gap:4px}#atlasComPainel .ac-composer textarea,#atlasComPainel input,#atlasComPainel select,#atlasComPainel textarea{font-size:16px}#atlasComPainel .ac-composer .ac-ferramenta,#atlasComPainel .ac-composer .ac-enviar{width:36px;min-width:36px;height:42px}#atlasComPainel .ac-balao{max-width:85%}}
+@media(max-width:768px){#atlasComPainel.ac-minimizado{max-width:calc(100vw - 12px);max-height:calc(100dvh - 85px)}#atlasComAcoes{gap:10px;margin-right:0}#atlasComAcoes .atlas-com-icone{width:32px;min-width:32px;height:32px}#atlasComPainel{right:6px;bottom:max(72px,env(safe-area-inset-bottom));width:calc(100vw - 12px);max-width:100%;border-radius:13px}#atlasComPainel header{min-height:46px;padding:9px 12px;font-size:17px}#atlasComPainel nav{padding:8px;gap:5px}#atlasComPainel nav button{font-size:11px;gap:4px;padding:6px 4px}#atlasComPainel nav svg{width:14px;height:14px}#atlasComPainel .ac-linha{padding:4px 9px 9px}#atlasComPainel .ac-composer{padding:8px;gap:4px}#atlasComPainel .ac-composer textarea,#atlasComPainel input,#atlasComPainel select,#atlasComPainel textarea{font-size:16px}#atlasComPainel .ac-composer .ac-ferramenta,#atlasComPainel .ac-composer .ac-enviar{width:36px;min-width:36px;height:42px}#atlasComPainel .ac-balao{max-width:85%}}
 /* Acabamento: horário e recibo compactos, iguais à referência do chat. */
 #atlasComPainel .ac-balao>div{display:inline}
 #atlasComPainel .ac-balao .ac-meta{display:inline-flex;vertical-align:-4px;margin:0 0 0 6px;gap:4px;white-space:nowrap}

@@ -624,7 +624,7 @@ min-width:32px;
     min-width:0;
   }
   body.atlas-shell-page #atlasHeader #atlasComAcoes{
-    gap:8px;
+    gap:10px;
     margin-right:0;
     flex-shrink:0;
   }
