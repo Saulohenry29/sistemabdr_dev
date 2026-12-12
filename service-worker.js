@@ -1,5 +1,5 @@
 /* BDR ERP - Service Worker V4 SAFE OFFLINE */
-const BDR_CACHE_VERSION = "bdr-erp-v4.0.47-analitico";
+const BDR_CACHE_VERSION = "bdr-erp-v4.0.48-api-fiscal";
 
 const BDR_ASSETS = [
   "./",
@@ -70,7 +70,8 @@ const BDR_ASSETS = [
   "./JS/expedicao/expedicaoCore.js?v=20261209-central-integrada",
   "./JS/patrimonioService.js",
   "./JS/patrimonio/patrimonio.js",
-  "./JS/patrimonio/patrimonio.js?v=20261210-filtro-obras",
+  "./JS/patrimonio/patrimonio.js?v=20261212-api-fiscal",
+  "./JS/atlasConsultasPublicas.js?v=20261212-api-fiscal",
   "./JS/movimentacao.js",
   "./JS/usuarios.js"
 ];
@@ -142,7 +143,7 @@ self.addEventListener("fetch", event => {
   if(req.method !== "GET") return;
 
   const url = new URL(req.url);
-  if(url.hostname.includes("supabase.co")) return;
+  if(url.hostname.includes("supabase.co") || url.hostname === "brasilapi.com.br") return;
 
   if(url.hostname.includes("cdn.jsdelivr.net") || url.hostname.includes("cdnjs.cloudflare.com")){
     event.respondWith(

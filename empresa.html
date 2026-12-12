@@ -36,6 +36,10 @@
 .obra-logradouro{grid-column:1/-1}
 .obra-cep-linha{display:flex;gap:6px;align-items:center}
 .obra-cep-linha button{flex-shrink:0}
+.emp-cnpj-acoes{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.emp-cnpj-acoes button{white-space:normal;max-width:100%;font-size:11px}
+.emp-cnpj-acoes [hidden]{display:none!important}
+.emp-cnpj-status{display:block;color:#52657b;font-size:11px;line-height:1.3;margin-top:4px;overflow-wrap:anywhere}
 .obra-localizacao{border:1px solid #dce6f1;border-radius:10px;padding:12px;background:#f5f8fc;display:flex;flex-direction:column;gap:8px;min-width:0}
 .obra-localizacao h4{margin:0}
 .obra-localizacao-botao{background:#234d80;font-size:12px;padding:10px;white-space:normal}
@@ -479,7 +483,9 @@
         <div class="emp-form-subtitulo"><strong>Dados jurídicos e endereço da empresa</strong><small> Não correspondem necessariamente ao endereço da obra.</small></div>
         <div>
           <label>CNPJ</label>
-          <input id="cnpj" placeholder="00.000.000/0000-00">
+          <input id="cnpj" placeholder="00.000.000/0000-00" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="empCnpjDigitado('')">
+          <div class="emp-cnpj-acoes"><button type="button" id="cnpj_buscar" class="btn-mini" onclick="empConsultarCnpj('',true)">Consultar CNPJ</button><button type="button" class="btn-mini" id="cnpj_aplicar" hidden onclick="empAplicarCnpj('')">Aplicar dados consultados</button></div>
+          <small class="emp-cnpj-status" id="cnpj_status" role="status" aria-live="polite"></small>
         </div>
 
         <div>
@@ -620,7 +626,9 @@
       <div class="empresa-form-grid">
         <div><label>Código da empresa</label><input id="edit_empresa_codigo"></div>
         <div><label>Nome da empresa</label><input id="edit_empresa_nome"></div>
-        <div><label>CNPJ</label><input id="edit_empresa_cnpj"></div>
+        <div><label>CNPJ</label><input id="edit_empresa_cnpj" placeholder="00.000.000/0000-00" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="empCnpjDigitado('edit_empresa_')">
+          <div class="emp-cnpj-acoes"><button type="button" id="edit_empresa_cnpj_buscar" class="btn-mini" onclick="empConsultarCnpj('edit_empresa_',true)">Consultar CNPJ</button><button type="button" class="btn-mini" id="edit_empresa_cnpj_aplicar" hidden onclick="empAplicarCnpj('edit_empresa_')">Aplicar dados consultados</button></div>
+          <small class="emp-cnpj-status" id="edit_empresa_cnpj_status" role="status" aria-live="polite"></small></div>
         <div><label>Setor/descrição no cadastro da empresa</label><input id="edit_empresa_setor"></div>
         <div><label>Endereço</label><input id="edit_empresa_endereco"></div>
         <div><label>Cidade</label><input id="edit_empresa_cidade"></div>
@@ -652,6 +660,7 @@ window.supabaseClient = window.client;
 </script>
 
 <script src="./JS/componentes/atlasPaginacao.js?v=20261109-fix02"></script>
+<script src="./JS/atlasConsultasPublicas.js?v=20261212-api-fiscal"></script>
 <script>
 
 // Reutiliza o AtlasDialog carregado pelo shell. Sem fallback para popups nativos.
@@ -728,12 +737,19 @@ function preencherDadosBDR(prefixo=""){
   });
 }
 
+// Reconhece a BDR pelo CNPJ quando informado: outro CNPJ não pode ser
+// vinculado à matriz apenas por conter um nome parecido.
+function empEhBDR(nome,cnpj){
+  const limpar=v=>String(v||'').toUpperCase().replace(/[.\/\-\s]/g,'');
+  return limpar(cnpj)?limpar(cnpj)===limpar(EMPRESA_PADRAO_BDR.cnpj):ehEmpresaBDR(nome);
+}
 function aplicarPadraoBDR(){
   if(campo("empresa_existente"))return;
   const nome = document.getElementById("nome");
   if(!nome) return;
 
-  if(ehEmpresaBDR(nome.value)){
+  if(empEhBDR(nome.value,campo("cnpj"))&&!campo("cnpj")){
+    empCnpjResetar("");
     preencherDadosBDR("");
   }
 }
@@ -775,6 +791,99 @@ async function operacaoSeguraEmpresaObra(acao, dados){
   return data;
 }
 
+// Preenchimento cadastral assistido; nenhuma consulta grava ou altera obras.
+const empCnpjEstados=new Map();
+function empCnpjCtx(p){
+  const campo=document.getElementById(p+'cnpj'),aviso=document.getElementById(p+'cnpj_status'),aplicar=document.getElementById(p+'cnpj_aplicar');
+  if(!campo||!aviso||!aplicar)return null;
+  let estado=empCnpjEstados.get(p);
+  if(!estado){estado={versao:0,timer:null,cnpj:'',auto:{},dados:null};empCnpjEstados.set(p,estado);}
+  const campos=['nome','cidade','estado','endereco','cep','telefone'].map(k=>[k,document.getElementById(p+k)]).filter(x=>x[1]);
+  return {campo,aviso,aplicar,estado,campos,p};
+}
+function empCnpjResetar(p){
+  const ctx=empCnpjCtx(p);if(!ctx)return;
+  clearTimeout(ctx.estado.timer);ctx.estado.versao++;ctx.estado.cnpj='';ctx.estado.auto={};ctx.estado.dados=null;
+  ctx.aplicar.hidden=true;ctx.aviso.textContent='';
+}
+function empCnpjAtivo(ctx){
+  return ctx.campo.isConnected&&!ctx.campo.readOnly&&!ctx.campo.closest('.emp-form')?.hidden&&
+    (ctx.p?empModalTipo==='empresa':empModalTipo==='cadastro');
+}
+function empCnpjDigitado(p){
+  const ctx=empCnpjCtx(p);if(!ctx||!empCnpjAtivo(ctx))return;
+  const api=window.AtlasConsultasPublicas;
+  if(!api){ctx.aviso.textContent='Consulta indisponível. Preencha manualmente.';return;}
+  const c=api.normalizarCnpj(ctx.campo.value),e=ctx.estado;
+  clearTimeout(e.timer);e.versao++;e.dados=null;ctx.aplicar.hidden=true;
+  if(e.cnpj&&e.cnpj!==c){
+    for(const [k,el] of ctx.campos)if(e.auto[k]!==undefined&&el.value===e.auto[k])el.value='';
+    e.auto={};
+  }
+  e.cnpj=c;
+  if(c.length!==14){ctx.aviso.textContent=c?'Informe o CNPJ completo.':'';return;}
+  ctx.campo.value=api.formatarCnpj(c);
+  if(!api.cnpjValido(c)){ctx.aviso.textContent='Confira o CNPJ informado.';return;}
+  e.timer=setTimeout(()=>empConsultarCnpj(p,false),350);
+}
+function empCnpjValores(d){
+  return {nome:d.razao_social,cidade:d.municipio,estado:d.uf,
+    endereco:[d.logradouro,d.numero,d.complemento,d.bairro].filter(Boolean).join(', '),cep:d.cep,telefone:d.telefone};
+}
+async function empConsultarCnpj(p,manual=false){
+  const ctx=empCnpjCtx(p);if(!ctx||!empCnpjAtivo(ctx))return;
+  const api=window.AtlasConsultasPublicas,e=ctx.estado;
+  clearTimeout(e.timer);ctx.aplicar.hidden=true;e.dados=null;
+  if(!api){ctx.aviso.textContent='Consulta indisponível. Preencha manualmente.';return;}
+  const c=api.normalizarCnpj(ctx.campo.value);
+  if(!api.cnpjValido(c)){ctx.aviso.textContent='Informe um CNPJ válido para consultar.';return;}
+  ctx.campo.value=api.formatarCnpj(c);e.cnpj=c;
+  const versao=++e.versao, snapshot=Object.fromEntries(ctx.campos.map(([k,el])=>[k,el.value]));
+  const atual=()=>empCnpjAtivo(ctx)&&e.versao===versao&&api.normalizarCnpj(ctx.campo.value)===c;
+  // Não duplicar empresas: orientar a seleção quando já cadastrada.
+  const existentes=!p?empresas.filter(x=>api.normalizarCnpj(x.cnpj)===c):[];
+  if(existentes.length){
+    if(existentes.length===1){
+      const seletor=document.getElementById('empresa_existente');
+      if([...seletor.options].some(o=>o.value===String(existentes[0].id))){
+        seletor.value=String(existentes[0].id);selecionarEmpresaExistente();
+        ctx.aviso.textContent='Empresa já cadastrada. Dados recuperados; será criada somente a nova obra.';
+        return;
+      }
+    }
+    ctx.aviso.textContent='CNPJ já cadastrado. Selecione a empresa existente acima.';return;
+  }
+  ctx.aviso.textContent='Consultando BrasilAPI…';
+  try{
+    const d=await api.consultarCnpj(c);
+    if(!atual())return;
+    const valores=empCnpjValores(d);let conflito=false;
+    for(const [k,el] of ctx.campos){
+      const valorNovo=String(valores[k]||'').toUpperCase();
+      if(!valorNovo)continue;
+      if(el.value===snapshot[k]&&(!el.value.trim()||el.value===e.auto[k])){
+        el.value=valorNovo;e.auto[k]=valorNovo;
+      }else if(el.value!==valorNovo)conflito=true;
+    }
+    e.dados={cnpj:c,valores};
+    ctx.aplicar.hidden=!conflito;
+    ctx.aviso.textContent='BrasilAPI: '+d.razao_social+(d.situacao?' • '+d.situacao:'')+
+      (conflito?'. Campos já preenchidos foram mantidos. Use Aplicar dados consultados se desejar substituir.':'. Confira antes de salvar.');
+  }catch(err){
+    if(atual())ctx.aviso.textContent=err?.status===404?'CNPJ não encontrado. Confira ou preencha manualmente.':'Consulta indisponível. Tente novamente ou preencha manualmente.';
+  }
+}
+async function empAplicarCnpj(p){
+  const ctx=empCnpjCtx(p);if(!ctx||!empCnpjAtivo(ctx))return;
+  const e=ctx.estado,d=e.dados,versao=e.versao;
+  if(!d||window.AtlasConsultasPublicas.normalizarCnpj(ctx.campo.value)!==d.cnpj)return;
+  if(!await empConfirmar('Substituir os dados jurídicos já preenchidos pelos dados consultados? O código da empresa e os dados da obra serão mantidos.'))return;
+  if(!empCnpjAtivo(ctx)||e.versao!==versao||window.AtlasConsultasPublicas.normalizarCnpj(ctx.campo.value)!==d.cnpj)return;
+  for(const [k,el] of ctx.campos){
+    const v=String(d.valores[k]||'').toUpperCase();if(v){el.value=v;e.auto[k]=v;}
+  }
+  ctx.aplicar.hidden=true;ctx.aviso.textContent='Dados consultados aplicados. Confira antes de salvar.';
+}
 function preencherFormularioEmpresa(e){
   for(const [campoId,chave] of Object.entries({
     nome:"nome",codigo_empresa:"codigo_empresa",cnpj:"cnpj",cidade:"cidade",estado:"estado",
@@ -785,6 +894,7 @@ function preencherFormularioEmpresa(e){
   }
 }
 function selecionarEmpresaExistente(){
+  empCnpjResetar("");
   const id=Number(campo("empresa_existente"));
   const e=empresas.find(x=>Number(x.id)===id);
   const campos=["nome","codigo_empresa","cnpj","cidade","estado","endereco","cep","telefone","observacao"];
@@ -793,6 +903,7 @@ function selecionarEmpresaExistente(){
     const el=document.getElementById(idCampo);
     if(el) el.readOnly=!!e;
   });
+  document.getElementById("cnpj_buscar").disabled=!!e;
   document.getElementById("avisoEmpresaExistente").textContent=e
     ? `Vinculando nova obra a ${e.nome} (ID ${e.id}). Para corrigir CNPJ/endereço use "Editar cadastro da empresa" nos Detalhes.`
     : "Nova empresa: preencha os dados cadastrais e a primeira obra. Se a empresa já existir, selecione-a acima.";
@@ -998,7 +1109,13 @@ function usuarioAtual(){
 async function salvarEmpresa(){
   if(!exigirPermissaoEmpresaBDR("EMPRESAS_CRIAR", "Você não tem permissão para cadastrar empresa/obra.")) return;
   let empresaId=Number(campo("empresa_existente"))||null;
-  if(!empresaId && ehEmpresaBDR(campo("nome"))) empresaId=EMPRESA_PADRAO_BDR.id;
+  if(!empresaId && empEhBDR(campo("nome"),campo("cnpj"))) empresaId=EMPRESA_PADRAO_BDR.id;
+  if(!empresaId&&campo("cnpj")){
+    const api=window.AtlasConsultasPublicas;
+    if(api&&empresas.some(e=>api.normalizarCnpj(e.cnpj)===api.normalizarCnpj(campo("cnpj")))){
+      return empAviso("Esse CNPJ já pertence a uma empresa cadastrada. Selecione-a acima.");
+    }
+  }
   // O código da obra é independente do código da empresa e do código Sienge.
   const codigoObra=campo("codigo_obra");
   const codigoSienge=campo("codigo_sienge_obra") || codigoObra;
@@ -1017,6 +1134,7 @@ async function salvarEmpresa(){
     cnpj:campo("cnpj"),cidade:campo("cidade"),estado:campo("estado"),
     endereco:campo("endereco"),cep:campo("cep"),telefone:campo("telefone"),observacao:campo("observacao")
   };
+  empCnpjResetar("");
   const botao=document.querySelector('button[onclick="salvarEmpresa()"]');
   if(botao)botao.disabled=true;
   try{
@@ -1252,8 +1370,8 @@ function exibirFormularioEmpresa(tipo=null){
   if(tipo&&!empModalTipo)empFocoAnterior=document.activeElement;
   for(const [k,id] of Object.entries(mapas)){const el=document.getElementById(id);if(el)el.hidden=k!==tipo;}
   if(tipo!=='obra'){document.getElementById('edit_id').value='';obraPreencherEndereco('edit_obra');}
-  if(tipo!=='empresa'){const id=document.getElementById('edit_empresa_id');if(id)id.value='';}
-  if(tipo!=='cadastro'){const st=obraEstado('novo_obra');clearTimeout(st.timer);st.versao++;st.cepReq++;st.geoReq++;}
+  if(tipo!=='empresa'){empCnpjResetar('edit_empresa_');const id=document.getElementById('edit_empresa_id');if(id)id.value='';}
+  if(tipo!=='cadastro'){empCnpjResetar('');const st=obraEstado('novo_obra');clearTimeout(st.timer);st.versao++;st.cepReq++;st.geoReq++;}
   empModalTipo=tipo;modal.hidden=!tipo;principal.inert=!!tipo;
   if(tipo){document.getElementById('empresaModalTitulo').textContent={cadastro:'Nova obra / setor',obra:'Editar obra / setor',empresa:'Editar cadastro da empresa',detalhe:'Detalhes da obra'}[tipo];const rolagem=modal.querySelector('.emp-form:not([hidden]) .emp-form-scroll');if(rolagem)rolagem.scrollTop=0;modal.querySelector('.emp-modal-head button').focus();}
   else if(empFocoAnterior?.isConnected){empFocoAnterior.focus();empFocoAnterior=null;}
@@ -1328,6 +1446,7 @@ async function salvarEdicaoObra(){
 }
 
 function editarCadastroEmpresa(id){
+  empCnpjResetar("edit_empresa_");
   if(!usuarioOwnerEmpresaBDR())return empAviso("Somente o proprietário pode editar os dados da empresa.");
   const empresa=empresas.find(e=>Number(e.id)===Number(id));
   if(!empresa)return empAviso("Empresa não localizada no cadastro atual.");
@@ -1358,6 +1477,7 @@ async function salvarEdicaoCadastroEmpresa(){
     telefone:campo("edit_empresa_telefone"),observacao:campo("edit_empresa_observacao")};
   if(!dados.codigo_empresa||!dados.nome_empresa)return empAviso("Nome e código da empresa são obrigatórios.");
   if(!await empConfirmar(`Atualizar os dados da empresa ${empresa.nome} (ID ${empresa.id})?\n\nOs dados serão refletidos em TODAS as obras vinculadas a essa empresa.`))return;
+  empCnpjResetar("edit_empresa_");
   const botao=document.querySelector('#cardEdicaoCadastroEmpresa .btn-salvar');
   if(botao)botao.disabled=true;
   try{

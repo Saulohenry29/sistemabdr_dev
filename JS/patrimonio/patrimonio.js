@@ -1653,17 +1653,79 @@ function atlasNcmDoCatalogoPatrimonio(registro){
   return codigos.size===1 ? [...codigos][0] : '';
 }
 
+// Sugestões fiscais: catálogo técnico interno primeiro; BrasilAPI sob demanda.
+// O código externo só é gravado quando o operador escolhe uma sugestão.
+const atlasNcmEstados=new WeakMap();
+function atlasNcmEstado(prefixo=''){
+  const nome=document.getElementById(prefixo+'nome_bem'), campo=document.getElementById(prefixo+'ncm');
+  const aviso=document.getElementById(prefixo+'ncm_status'), lista=document.getElementById(prefixo+'ncm_resultados'), busca=document.getElementById(prefixo+'ncm_busca');
+  if(!nome||!campo||!aviso||!lista||!busca)return null;
+  let estado=atlasNcmEstados.get(campo);
+  if(!estado){estado={versao:0,timer:null,auto:'',nome:''};atlasNcmEstados.set(campo,estado);}
+  return {nome,campo,aviso,lista,busca,estado};
+}
+function atlasNcmLimpar(ctx,msg=''){
+  clearTimeout(ctx.estado.timer);ctx.estado.versao++;ctx.lista.replaceChildren();ctx.lista.hidden=true;
+  ctx.aviso.textContent=msg;
+}
+function atlasNcmResetar(prefixo='',origemCatalogo=false){
+  const ctx=atlasNcmEstado(prefixo);if(!ctx)return;
+  atlasNcmLimpar(ctx,'As sugestões são consultadas pelo nome do bem.');
+  ctx.estado.auto=origemCatalogo?ctx.campo.value:'';
+  ctx.estado.nome=atlasNormalizarTextoSugestao(ctx.nome.value);ctx.busca.value='';
+}
+function atlasNcmManual(prefixo=''){
+  const ctx=atlasNcmEstado(prefixo);if(!ctx)return;
+  ctx.estado.auto='';atlasNcmLimpar(ctx,ctx.campo.value?'NCM informado manualmente. Confira com a NF-e.':'Use o nome do bem para buscar sugestões.');
+}
+function atlasNcmNomeDigitado(prefixo=''){
+  const ctx=atlasNcmEstado(prefixo);if(!ctx)return;
+  const novo=atlasNormalizarTextoSugestao(ctx.nome.value);
+  if(ctx.estado.nome!==novo){
+    if(ctx.estado.auto&&ctx.campo.value===ctx.estado.auto)ctx.campo.value='';
+    ctx.estado.auto='';ctx.estado.nome=novo;ctx.busca.value='';
+  }
+  atlasNcmLimpar(ctx,ctx.campo.value?'Nome alterado. Confira se o NCM informado ainda se aplica.':'');
+  if(!ctx.campo.value&&novo.length>=3)ctx.estado.timer=setTimeout(()=>atlasNcmPesquisar(prefixo),550);
+}
+async function atlasNcmPesquisar(prefixo='',manual=false){
+  const ctx=atlasNcmEstado(prefixo);if(!ctx)return;
+  const {campo,nome,busca,estado,aviso,lista}=ctx;
+  atlasNcmLimpar(ctx);
+  const referencia=atlasNormalizarTextoSugestao(nome.value);
+  estado.nome=referencia;
+  const termo=(manual&&busca.value.trim())||nome.value.trim();
+  if(termo.length<2){aviso.textContent='Informe o nome do bem ou um termo fiscal.';return;}
+  if(!manual&&campo.value){
+    aviso.textContent=estado.auto?'NCM do catálogo interno. Confira com a NF-e.':'NCM já informado. Confira com a NF-e.';
+    return;
+  }
+  if(!manual){
+    const ncm=atlasNcmDoCatalogoPatrimonio({nome_bem:nome.value,marca:document.getElementById(prefixo+'marca')?.value,modelo:document.getElementById(prefixo+'modelo')?.value});
+    if(ncm){campo.value=ncm;estado.auto=ncm;aviso.textContent='NCM do catálogo interno. Confira com a NF-e.';return;}
+  }
+  const versao=estado.versao,valorInicial=campo.value;
+  const atual=()=>campo.isConnected&&estado.versao===versao&&atlasNormalizarTextoSugestao(nome.value)===referencia&&campo.value===valorInicial;
+  aviso.textContent='Consultando tabela NCM…';
+  try{
+    const itens=await window.AtlasConsultasPublicas.pesquisarNcm(termo);
+    if(!atual())return;
+    if(!itens.length){aviso.textContent='Nenhuma sugestão. Tente um termo fiscal mais simples ou informe o NCM manualmente.';return;}
+    aviso.textContent='BrasilAPI • Sugestões por descrição. Selecione o código após conferir com a NF-e.';
+    for(const item of itens){
+      const botao=document.createElement('button'),titulo=document.createElement('strong'),descricao=document.createElement('small');
+      botao.type='button';titulo.textContent=item.codigo.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1.$2.$3')+' — '+item.descricao;
+      descricao.textContent=[item.contexto,item.parcial?'Correspondência parcial':''].filter(Boolean).join(' • ');
+      botao.append(titulo,descricao);
+      botao.onclick=()=>{if(!atual())return;campo.value=item.codigo;estado.auto='';atlasNcmLimpar(ctx,'NCM selecionado da BrasilAPI. Confira com a NF-e.');};
+      lista.append(botao);
+    }
+    lista.hidden=false;
+  }catch(_){if(atual())aviso.textContent='Consulta NCM indisponível. Use Buscar NCM para tentar novamente ou informe o código manualmente.';}
+}
 function atlasCompletarNcmPeloNomePatrimonio(){
-  const campo=document.getElementById('ncm');
-  const nome=document.getElementById('nome_bem');
-  if(!campo||!nome||String(campo.value||'').trim()) return;
-
-  const ncm=atlasNcmDoCatalogoPatrimonio({
-    nome_bem:nome.value,
-    marca:document.getElementById('marca')?.value,
-    modelo:document.getElementById('modelo')?.value
-  });
-  if(ncm) campo.value=ncm;
+  const ctx=atlasNcmEstado();if(!ctx||ctx.campo.value.trim()||!ctx.lista.hidden||ctx.aviso.textContent==='Consultando tabela NCM…')return;
+  void atlasNcmPesquisar();
 }
 
 async function atlasAplicarPatrimonioComoModelo(registro){
@@ -1682,6 +1744,8 @@ async function atlasAplicarPatrimonioComoModelo(registro){
   // NF-e nunca e copiada do catalogo.
   const campoNcm=document.getElementById('ncm');
   if(campoNcm) campoNcm.value=atlasNcmDoCatalogoPatrimonio(registro);
+  atlasNcmResetar('',true);
+  void atlasNcmPesquisar();
 
   // Dados individuais e fiscais da unidade nao podem ser herdados.
   [
@@ -1756,6 +1820,7 @@ async function atlasEscolherSugestaoPatrimonioIndice(indice){
 
   if(!item.id){
     atlasDefinirCampoSeExiste('nome_bem',item.nome_bem);
+    atlasNcmNomeDigitado();
     document.getElementById('nome_bem')?.focus();
     return;
   }
@@ -1797,6 +1862,7 @@ async function atlasEscolherSugestaoPatrimonioIndice(indice){
   atlasDefinirCampoSeExiste('nome_bem',item.nome_bem);
   atlasDefinirCampoSeExiste('marca',item.marca);
   atlasDefinirCampoSeExiste('modelo',item.modelo);
+  atlasNcmNomeDigitado();
 }
 
 function atlasEscolherSugestaoPatrimonioDados(dadosCodificados){
@@ -2498,22 +2564,31 @@ function atlasFiscalCnpjDigitado(prefixo=''){
   const tarefa=(async()=>{
     let timer;
     try{
-      if(navigator.onLine===false || !db())throw new Error('offline');
-      const controlador=new AbortController();
-      const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{controlador.abort();reject(new Error('timeout'));},4500);});
-      const consulta=db().from('atlas_fornecedores').select('razao_social').eq('cnpj',cnpj).abortSignal(controlador.signal).maybeSingle();
-      const {data,error}=await Promise.race([consulta,timeout]);
+      if(navigator.onLine!==false && db()){
+        const controlador=new AbortController();
+        const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{controlador.abort();reject(new Error('timeout'));},4500);});
+        try{
+          const consulta=db().from('atlas_fornecedores').select('razao_social').eq('cnpj',cnpj).abortSignal(controlador.signal).maybeSingle();
+          const {data,error}=await Promise.race([consulta,timeout]);
+          if(!aindaAtual())return;
+          if(!error&&data?.razao_social){
+            if(!nome.value.trim()){nome.value=data.razao_social;nome.readOnly=true;}
+            atlasFiscalAviso(ctx,'Fornecedor localizado no cadastro interno.',true);return;
+          }
+        }catch(_){}finally{clearTimeout(timer);}
+      }
       if(!aindaAtual())return;
-      if(error)throw error;
-      if(data?.razao_social){nome.value=data.razao_social;nome.readOnly=true;atlasFiscalAviso(ctx,'Fornecedor localizado.',true);}
-      else atlasFiscalAviso(ctx,'Fornecedor novo: informe o nome.');
+      const anterior=patrimonios.find(p=>atlasFiscalNormalizarCnpj(p.fornecedor_cnpj)===cnpj && p.fornecedor);
+      if(anterior && !nome.value.trim()){nome.value=anterior.fornecedor;atlasFiscalAviso(ctx,'Fornecedor localizado no histórico autorizado.',true);return;}
+      if(navigator.onLine===false)throw new Error('offline');
+      const dados=await window.AtlasConsultasPublicas.consultarCnpj(cnpj);
+      if(!aindaAtual())return;
+      if(!nome.value.trim())nome.value=dados.razao_social;
+      atlasFiscalAviso(ctx,'BrasilAPI: '+dados.razao_social+'. Confira o nome do fornecedor.',true);
     }catch(e){
       if(!aindaAtual())return;
-      // Usa somente o conjunto de patrimônios já autorizado e carregado na tela.
-      const anterior=patrimonios.find(p=>atlasFiscalNormalizarCnpj(p.fornecedor_cnpj)===cnpj && p.fornecedor);
-      if(anterior && !nome.value)nome.value=anterior.fornecedor;
-      atlasFiscalAviso(ctx,'Consulta indisponível. Confira ou informe o nome.');
-    }finally{clearTimeout(timer);if(aindaAtual())estado.pendente=null;}
+      atlasFiscalAviso(ctx,e?.status===404?'CNPJ não localizado. Confira ou informe o nome.':'Consulta indisponível. Confira ou informe o nome.');
+    }finally{if(aindaAtual())estado.pendente=null;}
   })();
   estado.pendente=tarefa;
   return tarefa;
@@ -2605,6 +2680,8 @@ function atlasAlternarDadosFiscais(forcarEstado){
   if(icone) icone.textContent = ativo ? "✓" : "○";
 
   if(ativo && typeof forcarEstado !== "boolean"){
+    const ctx=atlasNcmEstado();
+    if(ctx&&!ctx.campo.value&&!ctx.lista.childElementCount)void atlasNcmPesquisar();
     setTimeout(() => document.getElementById("fornecedor_cnpj")?.focus(), 120);
   }
 }
@@ -2871,6 +2948,7 @@ function limparFormularioCadastro(){
   document.getElementById("observacao").value = "";
   document.getElementById("codigo_antigo").value = "";
   document.getElementById("ncm").value = "";
+  atlasNcmResetar();
   document.getElementById("numero_nfe").value = "";
   atlasFiscalCarregar();
   atlasAlternarDadosFiscais(false);
@@ -5774,9 +5852,12 @@ function abrirEdicao(){
   bdrSetValorCampo("edit_horimetro", patrimonioSelecionado.horimetro || patrimonioSelecionado.quilometragem || "");
 
   document.getElementById("modalEdicaoBg").style.display = "flex";
+  atlasNcmResetar("edit_");
+  if(!valor("edit_ncm"))void atlasNcmPesquisar("edit_");
 }
 
 function fecharEdicao(){
+  atlasNcmResetar("edit_");
   document.getElementById("modalEdicaoBg").style.display = "none";
 }
 
