@@ -240,7 +240,7 @@
         // Uma página por vez. Se houver navegação, não iniciar a próxima.
         if(!frames.has('patrimonio') && acessoVisivel('patrimonio')){
           prefetchArquivo(paginas.patrimonio+'?atlas=1');
-          prefetchArquivo('./JS/patrimonio/patrimonio.js?v=20261209-central-integrada');
+          prefetchArquivo('./JS/patrimonio/patrimonio.js?v=20261213-ncm-coluna');
           await motor.prepararPatrimonio();
         }
         if(!podeContinuar())return;

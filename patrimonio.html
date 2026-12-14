@@ -372,6 +372,33 @@ button.pat-status.atlas-status-lote-botao:disabled{cursor:wait;opacity:.65}
 @media(max-width:800px){.atlas-a-receber-linha{grid-template-columns:1fr 38px}.atlas-a-receber-rota{grid-column:1}.atlas-a-receber-status{grid-column:1;justify-self:start}.atlas-a-receber-olho{grid-column:2;grid-row:1/4}.atlas-remessa-itens>div{grid-template-columns:1fr}.atlas-a-receber-topo{align-items:flex-start;flex-direction:column;gap:2px}}
 </style>
 
+<style>
+ .atlas-ncm-wrap{position:relative;display:block;min-width:0}.atlas-ncm-wrap input{padding-right:32px!important;width:100%;box-sizing:border-box}.atlas-ncm-lupa{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:28px;height:28px;padding:4px!important;border:0;background:transparent;color:#2563eb;cursor:pointer}.atlas-ncm-lupa svg{width:18px;height:18px;display:block}.atlas-ncm-consulta{position:fixed;z-index:2147483000;width:min(440px,calc(100vw - 24px));box-sizing:border-box;background:#fff;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 8px 28px #0f172a26;padding:12px;display:grid;gap:8px;max-height:calc(100vh - 24px);overflow:auto;color:#0f172a}.atlas-ncm-consulta[hidden]{display:none!important}.atlas-ncm-topo{display:flex;align-items:center;justify-content:space-between;font-size:16px}.atlas-ncm-fechar{border:0;background:transparent;color:#b91c1c;font-size:24px;line-height:1;cursor:pointer;padding:4px}.atlas-ncm-controles{display:flex;gap:6px}.atlas-ncm-controles input{flex:1;min-width:0;width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px}.atlas-ncm-controles button{background:#2563eb;color:white;border:0;border-radius:8px;padding:8px;cursor:pointer}.atlas-ncm-resultados{display:grid;gap:5px;max-height:220px;overflow:auto}.atlas-ncm-resultados[hidden]{display:none!important}.atlas-ncm-resultados button{border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;text-align:left;padding:8px;color:#334155;cursor:pointer;overflow-wrap:anywhere}.atlas-ncm-resultados small{display:block;color:#52657b;margin-top:3px}.atlas-ncm-consulta .atlas-fiscal-status{display:block;color:#475569;font-size:12px}
+
+/* Campo de produto: evita classificação como nome de contato pelos navegadores. */
+#nome_bem[type="search"],#edit_nome_bem[type="search"]{appearance:none;-webkit-appearance:none}
+#nome_bem::-webkit-search-cancel-button,#edit_nome_bem::-webkit-search-cancel-button{display:none;-webkit-appearance:none}
+/* Consulta compacta: resultados não alteram a posição da janela e rolam dentro dela. */
+.atlas-ncm-consulta{padding:12px!important;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}
+.atlas-ncm-consulta[hidden]{display:none!important}
+.atlas-ncm-topo,.atlas-ncm-controles,.atlas-ncm-consulta .atlas-fiscal-status{flex-shrink:0}
+.atlas-ncm-resultados{min-height:0;max-height:230px;overflow:auto;overscroll-behavior:contain}
+.atlas-ncm-resultados button{font-size:12px;line-height:1.4}
+.atlas-ncm-resultados strong{display:block;white-space:normal;overflow-wrap:anywhere}
+.atlas-ncm-resultados small{font-size:11px;line-height:1.35;font-weight:400;display:block;white-space:normal;overflow-wrap:anywhere}
+.atlas-ncm-lupa[data-sugestoes="true"]{background:#dbeafe!important;border-radius:6px}
+/* Ajuste local: proporções fiscais e espaço reservado para a lupa. */
+#camposFiscais > .atlas-fiscal-campo, .atlas-fiscal-edicao > .atlas-fiscal-campo { min-width:0; }
+#camposFiscais .atlas-ncm-wrap, .atlas-fiscal-edicao .atlas-ncm-wrap { display:block; position:relative; width:100%; min-width:0; }
+#camposFiscais .atlas-ncm-wrap input, .atlas-fiscal-edicao .atlas-ncm-wrap input { width:100%; min-width:0; box-sizing:border-box; padding-right:36px!important; }
+#camposFiscais .atlas-ncm-lupa, .atlas-fiscal-edicao .atlas-ncm-lupa { position:absolute; right:4px; top:50%; transform:translateY(-50%); display:flex; align-items:center; justify-content:center; width:28px; height:28px; margin:0; padding:0!important; border:0; background:transparent; color:#2563eb; }
+@media (min-width:1100px) {
+ #camposFiscais { grid-template-columns:minmax(130px,1.2fr) minmax(160px,2.65fr) minmax(105px,.72fr) minmax(125px,1fr) minmax(150px,1.05fr) minmax(290px,2.9fr)!important; }
+}
+@media (min-width:1100px) and (max-width:1250px) {
+ #camposFiscais { grid-template-columns:repeat(3,minmax(0,1fr))!important; }
+}
+</style>
 </head>
 <body>
 <!-- ===================================== -->
@@ -517,7 +544,7 @@ button.pat-status.atlas-status-lote-botao:disabled{cursor:wait;opacity:.65}
 <h3>➕ Novo Patrimônio</h3>
 <div class="grid">
 <div class="atlas-autocomplete-wrap">
-<input autocomplete="off" id="nome_bem" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="atlasSugestoesPatrimonio" onclick="atlasAlternarSugestoesPatrimonio()" oninput="atlasAtualizarSugestoesPatrimonio()" onkeydown="atlasTeclaSugestaoPatrimonio(event)" onblur="atlasCompletarNcmPeloNomePatrimonio()" placeholder="Nome do patrimônio. Ex.: Esmerilhadeira"/>
+<input type="search" name="bdr_asset_search" autocomplete="off" aria-label="Descrição do patrimônio" id="nome_bem" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="atlasSugestoesPatrimonio" onclick="atlasAlternarSugestoesPatrimonio()" oninput="atlasAtualizarSugestoesPatrimonio(); atlasNcmNomeDigitado()" onkeydown="atlasTeclaSugestaoPatrimonio(event)" onblur="atlasCompletarNcmPeloNomePatrimonio()" placeholder="Nome do patrimônio. Ex.: Esmerilhadeira"/>
 <div class="atlas-sugestoes" id="atlasSugestoesPatrimonio" role="listbox"></div>
 </div>
 <select id="tipo_item" onchange="mostrarCampos()">
@@ -574,8 +601,16 @@ button.pat-status.atlas-status-lote-botao:disabled{cursor:wait;opacity:.65}
 <label class="atlas-fiscal-campo"><span>Nome do fornecedor</span><input id="fornecedor" maxlength="200" autocomplete="off" placeholder="Razão social"/><small id="fornecedor_status" class="atlas-fiscal-status" aria-live="polite" hidden></small></label>
 <label class="atlas-fiscal-campo"><span>Número da nota fiscal</span><input id="numero_nfe" maxlength="30" placeholder="Número da NF-e"/></label>
 <label class="atlas-fiscal-campo"><span>Data de emissão</span><input id="data_emissao_nfe" type="date" title="Data de emissão da NF-e"/></label>
-<label class="atlas-fiscal-campo"><span>NCM</span><input id="ncm" inputmode="numeric" maxlength="10" oninput="atlasMascaraNCM(this)" placeholder="NCM. Ex.: 84672999"/></label>
+<label class="atlas-fiscal-campo"><span>NCM</span><span class="atlas-ncm-wrap"><input id="ncm" inputmode="numeric" maxlength="10" oninput="atlasMascaraNCM(this); atlasNcmManual('')" placeholder="NCM"/><button id="ncm_lupa" class="atlas-ncm-lupa" type="button" aria-label="Consultar NCM" aria-expanded="false" onclick="atlasNcmAbrir('')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button></span></label>
 <label class="atlas-fiscal-campo"><span>Chave de acesso da NF-e</span><input id="chave_nfe" autocapitalize="characters" maxlength="64" autocomplete="off" spellcheck="false" oninput="atlasFiscalChaveDigitada('')" onblur="atlasFiscalChaveDigitada('',true)" placeholder="44 caracteres (opcional)"/><small id="chave_nfe_status" class="atlas-fiscal-status" aria-live="polite" hidden></small></label>
+<div id="ncm_popup" class="atlas-ncm-consulta" role="dialog" aria-label="Consultar NCM" hidden>
+  <div class="atlas-ncm-topo"><strong>Consultar NCM</strong><button class="atlas-ncm-fechar" type="button" aria-label="Fechar" onclick="atlasNcmFechar('')">×</button></div>
+  <div class="atlas-ncm-controles">
+    <input id="ncm_busca" type="search" oninput="atlasNcmBuscaDigitada('')" maxlength="120" placeholder="Descrição ou código NCM" aria-label="Refinar consulta NCM" onkeydown="if(event.key==='Enter'){event.preventDefault();atlasNcmPesquisar('',true);}"/><button type="button" onclick="atlasNcmPesquisar('',true)">Pesquisar</button>
+  </div>
+  <small id="ncm_status" role="status" aria-live="polite" class="atlas-fiscal-status">As sugestões são consultadas pelo nome do bem.</small>
+  <div id="ncm_resultados" class="atlas-ncm-resultados" hidden></div>
+</div>
 </div>
 <br/>
 <textarea id="observacao" placeholder="Observações do patrimônio..."></textarea>
@@ -814,7 +849,7 @@ button.pat-status.atlas-status-lote-botao:disabled{cursor:wait;opacity:.65}
 <button class="fechar" onclick="fecharEdicao()">X</button>
 <h2>✏️ Correção Cadastral Completa</h2>
 <div class="grid">
-<input id="edit_nome_bem" placeholder="Nome do patrimônio"/>
+<input type="search" name="bdr_asset_edit_search" autocomplete="off" aria-label="Descrição do patrimônio" id="edit_nome_bem" oninput="atlasNcmNomeDigitado('edit_')" placeholder="Nome do patrimônio"/>
 <select id="edit_tipo_item" onchange="montarCamposEdicaoPorTipo()">
 <option value="">Tipo do patrimônio</option>
 <option value="FERRAMENTA">🔧 Ferramenta</option>
@@ -846,8 +881,16 @@ button.pat-status.atlas-status-lote-botao:disabled{cursor:wait;opacity:.65}
 <label class="atlas-fiscal-campo"><span>Nome do fornecedor</span><input id="edit_fornecedor" maxlength="200" autocomplete="off" placeholder="Razão social"/><small id="edit_fornecedor_status" class="atlas-fiscal-status" aria-live="polite" hidden></small></label>
 <label class="atlas-fiscal-campo"><span>Número da nota fiscal</span><input id="edit_numero_nfe" maxlength="30" placeholder="Número da NF-e"/></label>
 <label class="atlas-fiscal-campo"><span>Data de emissão</span><input id="edit_data_emissao_nfe" type="date" title="Data de emissão da NF-e"/></label>
-<label class="atlas-fiscal-campo"><span>NCM</span><input id="edit_ncm" inputmode="numeric" maxlength="10" oninput="atlasMascaraNCM(this)" placeholder="NCM. Ex.: 84672999"/></label>
+<label class="atlas-fiscal-campo"><span>NCM</span><span class="atlas-ncm-wrap"><input id="edit_ncm" inputmode="numeric" maxlength="10" oninput="atlasMascaraNCM(this); atlasNcmManual('edit_')" placeholder="NCM"/><button id="edit_ncm_lupa" class="atlas-ncm-lupa" type="button" aria-label="Consultar NCM" aria-expanded="false" onclick="atlasNcmAbrir('edit_')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button></span></label>
 <label class="atlas-fiscal-campo"><span>Chave de acesso da NF-e</span><input id="edit_chave_nfe" autocapitalize="characters" maxlength="64" autocomplete="off" spellcheck="false" oninput="atlasFiscalChaveDigitada('edit_')" onblur="atlasFiscalChaveDigitada('edit_',true)" placeholder="44 caracteres (opcional)"/><small id="edit_chave_nfe_status" class="atlas-fiscal-status" aria-live="polite" hidden></small></label>
+<div id="edit_ncm_popup" class="atlas-ncm-consulta" role="dialog" aria-label="Consultar NCM" hidden>
+  <div class="atlas-ncm-topo"><strong>Consultar NCM</strong><button class="atlas-ncm-fechar" type="button" aria-label="Fechar" onclick="atlasNcmFechar('edit_')">×</button></div>
+  <div class="atlas-ncm-controles">
+    <input id="edit_ncm_busca" type="search" oninput="atlasNcmBuscaDigitada('edit_')" maxlength="120" placeholder="Descrição ou código NCM" aria-label="Refinar consulta NCM" onkeydown="if(event.key==='Enter'){event.preventDefault();atlasNcmPesquisar('edit_',true);}"/><button type="button" onclick="atlasNcmPesquisar('edit_',true)">Pesquisar</button>
+  </div>
+  <small id="edit_ncm_status" role="status" aria-live="polite" class="atlas-fiscal-status">As sugestões são consultadas pelo nome do bem.</small>
+  <div id="edit_ncm_resultados" class="atlas-ncm-resultados" hidden></div>
+</div>
 </div>
 </div>
 <div class="grid" id="editCamposExtras" style="margin-top:8px;"></div>
@@ -967,7 +1010,8 @@ button.pat-status.atlas-status-lote-botao:disabled{cursor:wait;opacity:.65}
 <script src="./JS/atlasGestorNotificacoes.js?v=20261202-transferencia-responsiva"></script>
 <script src="./JS/atlasWorkflow.js"></script>
 <script src="./JS/componentes/atlasGaleria.js?v=20261201-carga-paralela"></script>
-<script src="./JS/patrimonio/patrimonio.js?v=20261210-obra-inicial"></script>
+<script src="./JS/atlasConsultasPublicas.js?v=20261213-ncm-coluna"></script>
+<script src="./JS/patrimonio/patrimonio.js?v=20261213-ncm-coluna"></script>
 <script src="./JS/patrimonio/patrimonio-status-lote.js?v=20261204-multiobra"></script>
 <script src="./JS/patrimonio/patrimonio-remessas.js?v=20261204-retorno-rp"></script>
 <script src="./JS/patrimonio/patrimonio-etiqueta-individual.js?v=20261116-b1-referencia-git07"></script>
