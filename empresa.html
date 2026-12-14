@@ -596,7 +596,7 @@
       <div class="emp-endereco-head"><h4><i class="fa-solid fa-map"></i> Localização da obra</h4><button class="emp-text-button emp-map-help" type="button" onclick="obraAjudaMapa()"><i class="fa-regular fa-circle-question"></i> Como funciona</button></div>
       <div class="emp-map-wrap">
         <div id="novo_obra_map" class="emp-map" aria-label="Mapa para selecionar a localização da obra"></div>
-        <div id="novo_obra_map_placeholder" class="emp-map-placeholder"><i class="fa-solid fa-map-location-dot"></i><span>Carregando mapa...</span><button type="button" class="emp-outline" onclick="obraVerMapa('novo_obra')" hidden>Tentar novamente</button></div>
+        <div id="novo_obra_map_placeholder" class="emp-map-placeholder"><i class="fa-solid fa-map-location-dot"></i><span>Carregando mapa...</span><button type="button" class="emp-outline" onclick="obraTentarMapa('novo_obra')" hidden>Tentar novamente</button></div>
         <div class="emp-map-layers"><button type="button" class="emp-layer-active" aria-pressed="true" onclick="obraVerMapa('novo_obra')"><i class="fa-solid fa-map"></i><span>Mapa</span></button><button type="button" aria-pressed="false" onclick="obraVerSatelite('novo_obra')"><i class="fa-solid fa-layer-group"></i><span>Satélite</span></button></div>
         <button type="button" class="emp-map-full" aria-label="Ampliar mapa" title="Ampliar mapa" onclick="obraExpandirMapa('novo_obra')"><i class="fa-solid fa-expand"></i></button>
       </div>
@@ -655,7 +655,7 @@
       <div class="emp-endereco-head"><h4><i class="fa-solid fa-map"></i> Localização da obra</h4><button class="emp-text-button emp-map-help" type="button" onclick="obraAjudaMapa()"><i class="fa-regular fa-circle-question"></i> Como funciona</button></div>
       <div class="emp-map-wrap">
         <div id="edit_obra_map" class="emp-map" aria-label="Mapa para selecionar a localização da obra"></div>
-        <div id="edit_obra_map_placeholder" class="emp-map-placeholder"><i class="fa-solid fa-map-location-dot"></i><span>Carregando mapa...</span><button type="button" class="emp-outline" onclick="obraVerMapa('edit_obra')" hidden>Tentar novamente</button></div>
+        <div id="edit_obra_map_placeholder" class="emp-map-placeholder"><i class="fa-solid fa-map-location-dot"></i><span>Carregando mapa...</span><button type="button" class="emp-outline" onclick="obraTentarMapa('edit_obra')" hidden>Tentar novamente</button></div>
         <div class="emp-map-layers"><button type="button" class="emp-layer-active" aria-pressed="true" onclick="obraVerMapa('edit_obra')"><i class="fa-solid fa-map"></i><span>Mapa</span></button><button type="button" aria-pressed="false" onclick="obraVerSatelite('edit_obra')"><i class="fa-solid fa-layer-group"></i><span>Satélite</span></button></div>
         <button type="button" class="emp-map-full" aria-label="Ampliar mapa" title="Ampliar mapa" onclick="obraExpandirMapa('edit_obra')"><i class="fa-solid fa-expand"></i></button>
       </div>
@@ -1161,26 +1161,45 @@ async function empCarregarMunicipios(p){
   }catch(_){/* Município permanece digitável se o serviço estiver indisponível. */}
 }
 
-// Mapa é carregado sob demanda; o formulário funciona mesmo sem internet.
-// Provedor de ruas: somente área visível, sem pré-cache/offline de mapas.
-// World Imagery: configuração de avaliação local, não habilitada em produção.
-// Antes de publicar, configure um serviço autorizado (ArcGIS Location Platform
-// ou outro provedor licenciado) em window.BDR_MAPA_SATELITE no próprio módulo.
-// https://developers.arcgis.com/rest/basemap-styles/service-data/
-// https://www.esri.com/en-us/legal/terms/web-site-service
-const empSateliteLocal=Object.freeze({
-  url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-  attribution:'Powered by Esri | Esri, Maxar, Earthstar Geographics, GIS User Community',
-  maxZoom:19
-});
+// Provedores autorizados, somente sob demanda. Chaves de aplicação web
+// restritas por origem/referrer; não são segredos de servidor. Nunca gravar no Git.
+// BDR_MAPAS_CONFIG pode ser injetado pela hospedagem; localStorage é a opção
+// para teste no navegador, sem alteração no banco de dados ou no código.
+const empMapasConfigKey='BDR_MAPAS_CONFIG';
 const empMapaRuas=Object.freeze({
   url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
   attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>',
   maxZoom:19
 });
+const empGeoAtribuicao='Geocodificação: <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a> &middot; &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>';
+function empMapasConfig(){
+  let local={};
+  try{local=JSON.parse(localStorage.getItem(empMapasConfigKey)||'{}')||{};}catch(_){}
+  const cfg=window.BDR_MAPAS_CONFIG||{};
+  const chave=v=>typeof v==='string'?v.trim():'';
+  return {geoapifyKey:chave(cfg.geoapifyKey??local.geoapifyKey),esriKey:chave(cfg.esriKey??local.esriKey)};
+}
+// Limites preventivos por navegador/origem, não representam a cota global da conta.
+// Contabilizam tentativas, inclusive falhas; sem armazenamento, não disparam chamadas.
+const empMapaLimites=Object.freeze({geo:100,satelite:2000});
+function empMapaConsumo(tipo,incrementar=true){
+  const k='bdr-mapas-consumo-'+tipo,dia=new Date().toISOString().slice(0,10);
+  try{
+    let c=JSON.parse(localStorage.getItem(k)||'null');
+    if(!c||c.dia!==dia)c={dia,total:0};
+    if(!Number.isSafeInteger(c.total)||c.total<0||c.total>=empMapaLimites[tipo])return false;
+    if(incrementar){c.total++;localStorage.setItem(k,JSON.stringify(c));}
+    return true;
+  }catch(_){return false;}
+}
 function empConfigSatelite(){
-  if(window.BDR_MAPA_SATELITE!=null)return window.BDR_MAPA_SATELITE;
-  return ['localhost','127.0.0.1','[::1]'].includes(window.location.hostname)?empSateliteLocal:null;
+  const {esriKey}=empMapasConfig();
+  if(!esriKey||!/^[-._a-zA-Z0-9]+$/.test(esriKey))return null;
+  return {
+    url:'https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token='+encodeURIComponent(esriKey),
+    attribution:'Powered by <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a> | Esri, Maxar, Earthstar Geographics, and the GIS User Community',
+    maxZoom:18
+  };
 }
 const empMapas=new Map();
 let empLeafletPendente=null;
@@ -1238,14 +1257,11 @@ function obraDefinirPonto(p,lat,lng,msg,centralizar=false){
   obraCampo(p,'latitude').value=ponto.lat.toFixed(6);obraCampo(p,'longitude').value=ponto.lng.toFixed(6);
   obraMarcadorSincronizar(p,centralizar);obraMensagem(p,'geo',msg);
 }
-// Geocodificação deliberada, somente por ação do usuário; sem autocomplete.
-// Política: https://operations.osmfoundation.org/policies/nominatim/
-// Nominatim público: apenas avaliação local, um operador e endereços públicos.
-// Produção: configurar um endpoint HTTPS autorizado (compatível JSONv2) com
-// identificação, cache e limite global por aplicação; não usar dados confidenciais.
-// Configuração em tempo de execução: window.BDR_GEOCODIFICADOR_URL ou
-// localStorage.setItem('BDR_GEOCODIFICADOR_URL', 'https://.../search').
-const empGeoCache=new Map(),empGeoCacheKey='bdr-geo-cache-20261214';
+// Geocodificação deliberada (Enter/botão CEP); sem autocomplete, sem Nominatim
+// público e sem reutilizar as coordenadas postais da BrasilAPI.
+// Cache de resultados apenas em memória (não guarda chaves nem endereços no PWA).
+const empGeoCache=new Map();
+let empGeoFila=Promise.resolve(),empGeoUltima=0,empGeoPausaAte=0;
 const empGeoNormalizar=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const empGeoUF={AC:'Acre',AL:'Alagoas',AP:'Amapá',AM:'Amazonas',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MT:'Mato Grosso',MS:'Mato Grosso do Sul',MG:'Minas Gerais',PA:'Pará',PB:'Paraíba',PR:'Paraná',PE:'Pernambuco',PI:'Piauí',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RS:'Rio Grande do Sul',RO:'Rondônia',RR:'Roraima',SC:'Santa Catarina',SP:'São Paulo',SE:'Sergipe',TO:'Tocantins'};
 function empGeoRua(v){return empGeoNormalizar(v).replace(/^(r|av|rod|trav) /,m=>({'r ':'rua ','av ':'avenida ','rod ':'rodovia ','trav ':'travessa '}[m]));}
@@ -1254,7 +1270,8 @@ function empGeoValidar(r,d,nivel='rua'){
   if(a.country_code!=='br'||!empGeoUF[uf])return null;
   const iso=String(a['ISO3166-2-lvl4']||'').toUpperCase();
   if(iso?iso!=='BR-'+uf:![empGeoUF[uf],uf].some(v=>n(v)===n(a.state)))return null;
-  if(![a.city,a.town,a.village,a.municipality,a.county].some(v=>v&&n(v)===n(d.municipio)))return null;
+  const municipio=a.city||a.town||a.village||a.municipality||a.county;
+  if(!municipio||n(municipio)!==n(d.municipio))return null;
   const ponto=empPontoValido(r.lat,r.lon);if(!ponto)return null;
   const bairros=[a.suburb,a.neighbourhood,a.quarter,a.city_district,a.borough,a.hamlet].filter(Boolean);
   const bairro=!!d.bairro&&bairros.some(v=>n(v)===n(d.bairro));
@@ -1264,9 +1281,9 @@ function empGeoValidar(r,d,nivel='rua'){
   const nome=n(r.name||String(r.display_name||'').split(',')[0]);
   if(nivel==='rua'){
     // CEP do OSM pode divergir: é apenas um critério de ordenação.
-    if(!rua|| (d.bairro&&bairros.length&&!bairro&&!cepIgual))return null;
+    if(!['residential','house'].includes(tipo)||!rua||(d.bairro&&bairros.length&&!bairro))return null;
     const numero=!!d.numero&&!!a.house_number&&n(a.house_number)===n(d.numero);
-    return {...ponto,nivel,numero,bairro,cepIgual,score:(numero?16:0)+(bairro?8:0)+(cepIgual?4:0)};
+    return {...ponto,nivel,numero,bairro,cepIgual,score:(numero?16:0)+(bairro?8:0)+(cepIgual?4:0)+(r.confianca||0)};
   }
   if(nivel==='bairro'){
     if(!d.bairro||!bairro||nome!==n(d.bairro)||!['suburb','neighbourhood','quarter','city_district','borough','hamlet','administrative'].includes(tipo))return null;
@@ -1276,61 +1293,62 @@ function empGeoValidar(r,d,nivel='rua'){
   return {...ponto,nivel,score:0};
 }
 function empGeoConfig(){
-  const local=['localhost','127.0.0.1','[::1]'].includes(window.location.hostname);
-  let cfg=window.BDR_GEOCODIFICADOR_URL;
-  if(cfg==null)try{cfg=localStorage.getItem('BDR_GEOCODIFICADOR_URL');}catch(_){}
-  if(cfg==null&&local)cfg='https://nominatim.openstreetmap.org/search';
-  if(!cfg)return null;
-  let url;try{url=new URL(cfg,window.location.origin);}catch(_){return null;}
-  if(url.protocol!=='https:')return null;
-  const publico=url.hostname==='nominatim.openstreetmap.org';
-  if(publico&&(!local||url.pathname!=='/search'))return null;
-  return {url:url.href,publico};
+  const {geoapifyKey}=empMapasConfig();
+  if(!/^[a-zA-Z0-9_-]{16,128}$/.test(geoapifyKey))return null;
+  return {apiKey:geoapifyKey};
+}
+function empGeoAdaptar(r){
+  const tipos={street:'residential',building:'house',amenity:'house',suburb:'suburb',district:'city_district',city:'city',county:'county'};
+  const tipo=tipos[r?.result_type]||'';
+  if(!tipo)return null;
+  const uf=String(r.state_code||'').toUpperCase();
+  const iso=uf.startsWith('BR-')?uf:/^[A-Z]{2}$/.test(uf)?'BR-'+uf:'';
+  const nome=tipo==='suburb'?(r.suburb||r.name):tipo==='city_district'?(r.district||r.name):tipo==='city'?(r.city||r.name):tipo==='county'?(r.county||r.name):r.street;
+  return {lat:r.lat,lon:r.lon,addresstype:tipo,name:nome,display_name:r.formatted,
+    address:{country_code:String(r.country_code||'').toLowerCase(),'ISO3166-2-lvl4':iso,state:r.state,
+      city:r.city,town:r.town,village:r.village,municipality:r.municipality,county:r.county,
+      suburb:r.suburb,neighbourhood:r.neighbourhood||r.neighborhood,quarter:r.quarter,city_district:r.district,
+      road:r.street,house_number:tipo==='house'?r.housenumber:undefined,postcode:r.postcode},
+    confianca:typeof r.rank?.confidence==='number'?Math.max(0,Math.min(1,r.rank.confidence)):0};
 }
 function empGeoLerCache(chave){
-  let item=empGeoCache.get(chave);
-  if(!item)try{item=JSON.parse(localStorage.getItem(empGeoCacheKey)||'{}')[chave];}catch(_){}
-  return item&&Date.now()-item.data<7*86400000&&Array.isArray(item.lista)?item.lista:undefined;
+  const item=empGeoCache.get(chave);
+  return item&&Date.now()-item.data<30*60000?item.lista:undefined;
 }
 function empGeoSalvarCache(chave,lista){
-  const item={data:Date.now(),lista};
   if(empGeoCache.size>=100)empGeoCache.delete(empGeoCache.keys().next().value);
-  empGeoCache.set(chave,item);
-  try{
-    const cache=JSON.parse(localStorage.getItem(empGeoCacheKey)||'{}');
-    cache[chave]=item;
-    const novos=Object.entries(cache).filter(([,v])=>Date.now()-v.data<7*86400000).sort((a,b)=>b[1].data-a[1].data).slice(0,100);
-    localStorage.setItem(empGeoCacheKey,JSON.stringify(Object.fromEntries(novos)));
-  }catch(_){}
+  empGeoCache.set(chave,{data:Date.now(),lista});
 }
 async function empGeoRequisitar(cfg,q,atual){
-  const chave=cfg.url+'|'+q;
+  const chave=q;
   const cache=empGeoLerCache(chave);if(cache!==undefined)return cache;
   const executar=async()=>{
     if(!atual())return [];
     const salvo=empGeoLerCache(chave);if(salvo!==undefined)return salvo;
-    if(cfg.publico){
-      // Web Locks e registro compartilhado entre abas do mesmo Live Server.
-      const k='bdr-geo-ultima-requisicao',ultima=Number(localStorage.getItem(k)||0);
-      await new Promise(r=>setTimeout(r,Math.max(0,1100-(Date.now()-ultima))));
-      if(!atual())return [];
-      localStorage.setItem(k,String(Date.now()));
-    }
-    const url=new URL(cfg.url);
-    for(const [k,v] of Object.entries({q,format:'jsonv2',addressdetails:'1',countrycodes:'br',limit:'5','accept-language':'pt-BR'}))url.searchParams.set(k,v);
-    const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);
+    if(Date.now()<empGeoPausaAte)throw Error('Aguarde alguns minutos antes de consultar novamente.');
+    const k='bdr-mapas-geo-ultima';
+    let ultima=empGeoUltima;
+    try{ultima=Math.max(ultima,Number(localStorage.getItem(k)||0)||0);}catch(_){}
+    await new Promise(r=>setTimeout(r,Math.max(0,500-(Date.now()-ultima))));
+    if(!atual())return [];
+    if(!empMapaConsumo('geo'))throw Error('Limite de consultas deste navegador atingido ou armazenamento indisponível.');
+    empGeoUltima=Date.now();try{localStorage.setItem(k,String(empGeoUltima));}catch(_){}
+    const url=new URL('https://api.geoapify.com/v1/geocode/search');
+    for(const [k,v] of Object.entries({text:q,filter:'countrycode:br',format:'json',limit:'5',lang:'pt',apiKey:cfg.apiKey}))url.searchParams.set(k,v);
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),6500);
     try{
       const r=await fetch(url,{signal:c.signal,credentials:'omit',cache:'no-store',referrerPolicy:'strict-origin-when-cross-origin',headers:{Accept:'application/json'}});
-      if(!r.ok)throw Error('Geocodificação indisponível');
-      const lista=await r.json();if(!Array.isArray(lista))throw Error('Resposta inválida');
+      if(r.status===429){empGeoPausaAte=Date.now()+60000;throw Error('Limite do provedor atingido. Aguarde um minuto ou selecione no mapa.');}
+      if(r.status===401||r.status===403)throw Error('Chave Geoapify inválida ou origem não autorizada.');
+      if(!r.ok)throw Error('Busca geográfica indisponível. Tente novamente ou selecione no mapa.');
+      const dados=await r.json();if(!Array.isArray(dados.results))throw Error('Resposta geográfica inválida.');
+      const lista=dados.results.map(empGeoAdaptar).filter(Boolean);
       empGeoSalvarCache(chave,lista);return lista;
     }finally{clearTimeout(t);}
   };
-  if(cfg.publico){
-    if(!navigator.locks?.request)throw Error('Controle de consultas indisponível');
-    return navigator.locks.request('bdr-geocodificador-publico',executar);
-  }
-  return executar(); // O endpoint autorizado deve controlar a taxa global.
+  if(navigator.locks?.request)return navigator.locks.request('bdr-mapas-geo',executar);
+  // Serialização no contexto atual quando Web Locks não estiver disponível.
+  const tarefa=empGeoFila.then(executar,executar);empGeoFila=tarefa.catch(()=>{});return tarefa;
 }
 async function empGeoConsultar(d,atual,cfg=empGeoConfig()){
   if(!cfg||!d.municipio||!empGeoUF[String(d.uf).toUpperCase()])return null;
@@ -1400,7 +1418,7 @@ async function obraInicializarMapa(p){
       legendaEl.removeEventListener('touchend',toqueFim);
       legendaEl.removeEventListener('touchcancel',toqueFim);
     });
-    map.attributionControl?.addAttribution('Geocodificação: &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>');
+    map.attributionControl?.addAttribution(empGeoAtribuicao);
     s.selecionando=!ponto;
     obraTrocarCamada(p,s.sateliteDesejado);
     map.on('click',e=>{
@@ -1445,45 +1463,61 @@ function obraCamadaVisual(p,satelite){
 }
 function obraTrocarCamada(p,satelite){
   const s=empMapaEstado(p),cfg=satelite?empConfigSatelite():empMapaRuas;
-  if(satelite&&(!cfg||typeof cfg.url!=='string'||!cfg.url.startsWith('https://')||!cfg.attribution||!['{z}','{x}','{y}'].every(t=>cfg.url.includes(t)))){
-    obraMensagem(p,'geo','Satélite indisponível: configure um provedor autorizado. O mapa de ruas permanece disponível.');
+  if(satelite&&(!cfg||!empMapaConsumo('satelite',false))){
+    obraMensagem(p,'geo',cfg?'Limite diário de imagens deste navegador atingido. Use o mapa de ruas.':'Satélite não configurado. Configure a chave Esri; o mapa de ruas permanece disponível.');
     if(!s.layer){s.sateliteDesejado=false;if(s.map)obraTrocarCamada(p,false);}
     return;
   }
   s.sateliteDesejado=satelite;
   if(!s.map){obraInicializarMapa(p);return;}
-  if(s.satelite===satelite&&s.layer&&s.tilesOk)return;
-  if(s.satelite===satelite&&s.layer&&s.tilesTimer!==null)return;
-  const maxNativeZoom=Number.isInteger(cfg.maxZoom)?Math.max(0,Math.min(19,cfg.maxZoom)):19;
-  // Satelite: amplia digitalmente os tiles nativos, sem solicitar niveis inexistentes.
-  const camada=L.tileLayer(cfg.url,{maxZoom:satelite?22:19,maxNativeZoom,attribution:cfg.attribution});
+  if(s.satelite===satelite&&s.layer&&(s.tilesOk||s.tilesTimer!==null))return;
+  const maxZoom=19,maxNativeZoom=satelite?cfg.maxZoom:19;
+  const camada=L.tileLayer(cfg.url,{maxZoom,maxNativeZoom,attribution:cfg.attribution,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:2,referrerPolicy:'strict-origin-when-cross-origin'});
+  if(satelite){
+    const criar=camada.createTile;
+    camada.createTile=function(coords,done){
+      if(empMapaConsumo('satelite'))return criar.call(this,coords,done);
+      // O GridLayer precisa terminar de registrar o tile antes de receber o erro.
+      const tile=document.createElement('img');
+      setTimeout(()=>done(new Error('Limite de imagens atingido'),tile),0);
+      return tile;
+    };
+  }
   const anterior=s.layer;
   clearTimeout(s.tilesTimer);s.tilesTimer=null;
   s.layer=camada;s.tilesOk=false;s.satelite=satelite;
   const ativa=()=>s.layer===camada&&!!s.map;
   const pararTimer=()=>{clearTimeout(s.tilesTimer);s.tilesTimer=null;};
+  let erros=0,ciclo=0,carregouAlgum=false;
   const falhar=()=>{
     if(!ativa()||s.tilesOk)return;
     pararTimer();
-    if(satelite){obraTrocarCamada(p,false);obraMensagem(p,'geo','Satélite indisponível. Mapa de ruas restaurado.');}
-    else obraMapaPlaceholder(p,'Não foi possível carregar as imagens do mapa. Verifique sua conexão.',true);
+    // Nunca remover a camada em um callback do GridLayer. Uma falha de
+    // imagem não pode alternar o mapa ou invalidar _map durante _tileReady.
+    const msg=satelite?(!empMapaConsumo('satelite',false)?'Limite diário de imagens atingido. Use Mapa.':'Satélite indisponível neste zoom/região. Tente novamente ou use Mapa.'):'Não foi possível carregar as imagens do mapa. Verifique sua conexão.';
+    obraMensagem(p,'geo',msg);
+    if(!carregouAlgum)obraMapaPlaceholder(p,msg,true);
   };
-  let erros=0;
-  const aguardar=()=>{if(!ativa())return;pararTimer();s.tilesOk=false;erros=0;s.tilesTimer=setTimeout(falhar,12000);};
+  const aguardar=()=>{if(!ativa())return;pararTimer();ciclo++;s.tilesOk=false;erros=0;s.tilesTimer=setTimeout(falhar,12000);};
   camada.on('loading',aguardar);
-  camada.on('tileload',()=>{if(ativa()){s.tilesOk=true;pararTimer();obraMapaPlaceholder(p,'');}});
+  camada.on('tileload',()=>{if(ativa()){carregouAlgum=true;s.tilesOk=true;pararTimer();obraMapaPlaceholder(p,'');}});
   camada.on('tileerror',()=>{if(ativa())erros++;});
-  camada.on('load',()=>{if(ativa()&&!s.tilesOk&&erros)falhar();});
+  camada.on('load',()=>{
+    if(!ativa()||s.tilesOk||!erros)return;
+    const atual=ciclo;
+    setTimeout(()=>{if(ativa()&&atual===ciclo)falhar();},0);
+  });
   obraCamadaVisual(p,satelite);
   obraMapaPlaceholder(p,satelite?'Carregando satélite...':'Carregando mapa...');
   aguardar();
   if(anterior)s.map.removeLayer(anterior);
-  s.map.setMaxZoom(satelite?22:19);
+  s.map.setMaxZoom(maxZoom);
   camada.addTo(s.map);
   s.map.invalidateSize();
 }
 function obraVerMapa(p){obraTrocarCamada(p,false);}
 function obraVerSatelite(p){obraTrocarCamada(p,true);}
+function obraTentarMapa(p){obraTrocarCamada(p,empMapaEstado(p).sateliteDesejado);}
 function obraExpandirMapa(p){
   const painel=obraCampo(p,'painel'),card=painel?.querySelector('.emp-map-card');if(!card)return;
   const aberto=card.classList.toggle('emp-map-expanded');painel.classList.toggle('emp-map-expanded-layout',aberto);
@@ -1506,7 +1540,7 @@ function obraResetarMapa(p){
   const busca=obraCampo(p,'busca_mapa');if(busca)busca.value='';
 }
 function obraAjudaMapa(){
-  empAviso('Busque o CEP para localizar a região aproximada. Use a busca pública somente para endereços públicos, não confidenciais, em avaliação local por um operador. Política: https://operations.osmfoundation.org/policies/nominatim/. Em produção, configure um geocodificador autorizado com limite global de requisições. Navegue, amplie e use Selecionar no mapa; clique ou toque no ponto exato e arraste o marcador.\n\nUse o GPS somente quando estiver na obra. O endereço postal não muda ao mover o marcador. Alterne entre Mapa e Satélite sem perder o ponto selecionado. Ambos precisam de internet. O satélite está disponível para avaliação local; em produção é necessário um provedor autorizado.');
+  empAviso('Busque o CEP para preencher o endereço e localizar uma região aproximada. Confira a sugestão de localização e clique ou arraste o marcador para confirmar a entrada da obra. O endereço postal não muda ao mover o marcador. Use o GPS somente se estiver na obra. O mapa e o satélite precisam de internet; as buscas usam Geoapify e as imagens Esri, quando configurados. Os limites preventivos deste navegador são 100 buscas e 2.000 imagens por dia UTC. Se o limite ou a conexão falhar, use o mapa de ruas ou informe as coordenadas manualmente.');
 }
 
 const obraEnderecoCampos=["cep","municipio","uf","bairro","logradouro","numero","complemento","referencia","latitude","longitude"];
@@ -1575,13 +1609,13 @@ async function obraBuscarCep(p,manual=false){
     if(!manual){obraMensagem(p,'geo','Endereço preenchido. Pressione Enter no CEP ou clique em Buscar CEP para localizar no mapa.');return;}
     if(conflitos.length&&!substituir){obraMensagem(p,'geo','Confira os dados que divergem do CEP antes de localizar no mapa.');return;}
     const cfg=empGeoConfig();
-    if(!cfg){obraMensagem(p,'geo','Busca geográfica requer um provedor autorizado. Selecione no mapa ou importe coordenadas.');return;}
+    if(!cfg){obraMensagem(p,'geo','Busca geográfica não configurada. Configure a chave Geoapify ou selecione o ponto manualmente.');return;}
     obraMensagem(p,'geo','Buscando o endereço no mapa...');
     try{
       const ponto=await empGeoConsultar(endereco,vigente,cfg);
       if(vigente())obraMapaCentralizarCep(p,ponto);
-    }catch(_){
-      if(vigente()){obraMapaCentralizarCep(p,null);obraMensagem(p,'geo','Busca geográfica indisponível. Tente novamente ou selecione o ponto manualmente.');}
+    }catch(erro){
+      if(vigente()){obraMapaCentralizarCep(p,null);const msg=erro?.message||'';obraMensagem(p,'geo',/^(Limite|Chave Geoapify|Aguarde)/.test(msg)?msg:'Busca geográfica indisponível. Tente novamente ou selecione o ponto manualmente.');}
     }
   }catch(_){if(atual())obraMensagem(p,'cep','CEP indisponível. Preencha manualmente ou tente novamente.');}
 }
