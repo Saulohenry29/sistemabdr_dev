@@ -388,6 +388,120 @@
 .empresa-conteudo .emp-empresa-codigo{display:block;font-size:10px;color:var(--emp-muted);margin-top:3px;font-weight:600;line-height:1.25}
 .empresa-conteudo .emp-empresa-nome{font-weight:650;display:block;overflow-wrap:anywhere}
 @media(max-width:580px){.empresa-conteudo .emp-vinculo{grid-template-columns:minmax(0,1fr) minmax(90px,.55fr);gap:7px;padding:8px}.empresa-conteudo .emp-vinculo-codigo{padding-left:8px}}
+/* Cadastro de empresas e obras: etapas e mapa, restritos a este módulo. */
+.empresa-conteudo .emp-modal-painel{width:min(1296px,100%);max-height:calc(100dvh - 32px);border-radius:15px}
+.empresa-conteudo .emp-modal-head{padding:12px 18px;background:linear-gradient(100deg,#fff0f0,#f8dfe2);border-bottom:1px solid #f0dce0}
+.empresa-conteudo .emp-modal-head h3{font-size:clamp(18px,1.65vw,25px);color:#a3131d}
+.empresa-conteudo .emp-modal-head .emp-icon-btn{width:35px;height:35px;color:#182a42;font-size:17px}
+.empresa-conteudo .emp-tabs{display:flex;gap:7px;flex:0 0 auto;padding:12px 16px 5px}
+.empresa-conteudo .emp-tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;min-height:42px;border:1px solid #c0cddd;border-radius:9px;background:#e8edf3;color:#182d48;font:inherit;font-size:15px;font-weight:800;cursor:pointer;padding:7px}
+.empresa-conteudo .emp-tabs button i{font-size:19px}
+.empresa-conteudo .emp-tabs button[aria-current="step"]{color:white;border-color:#ad101c;background:#ad101c}
+.empresa-conteudo .emp-tabs button:hover:not([aria-current="step"]){background:#dbe4ee}
+.empresa-conteudo .emp-form-scroll{padding:11px 16px 14px}
+.empresa-conteudo .emp-section-card,.empresa-conteudo .emp-local-card{border:1px solid #dce4ef;border-radius:12px;background:#fff;padding:14px;min-width:0}
+.empresa-conteudo .emp-section-card{margin-bottom:12px}
+.empresa-conteudo .emp-section-card:last-child{margin-bottom:0}
+.empresa-conteudo .emp-section-card h4,.empresa-conteudo .emp-local-card h4{display:flex;align-items:center;gap:8px;font-size:16px;color:#a3131d;margin:0 0 14px;font-weight:800}
+.empresa-conteudo .emp-local-card .emp-endereco-head h4{margin:0}
+.empresa-conteudo .emp-section-card h4 i,.empresa-conteudo .emp-local-card h4 i{font-size:18px}
+.empresa-conteudo .emp-identity-grid,.empresa-conteudo .emp-address-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 13px;align-items:start}
+.empresa-conteudo .emp-span-2{grid-column:span 2}.empresa-conteudo .emp-span-3{grid-column:1/-1}
+.empresa-conteudo .emp-identity-grid>div,.empresa-conteudo .emp-address-grid>div{min-width:0}
+.empresa-conteudo .emp-form label{font-size:13px;line-height:1.25;font-weight:750;margin-bottom:5px}
+.empresa-conteudo .emp-form input,.empresa-conteudo .emp-form select,.empresa-conteudo .emp-form textarea{font-size:14px;min-height:35px;border-color:#becbdd;padding:7px 10px;border-radius:8px}
+.empresa-conteudo .emp-form textarea{resize:vertical;min-height:55px}
+.empresa-conteudo .emp-form input:read-only,.empresa-conteudo .emp-form textarea:read-only{background:#f1f5f9;color:#4c5d72}
+.empresa-conteudo .emp-form input:focus,.empresa-conteudo .emp-form select:focus,.empresa-conteudo .emp-form textarea:focus{outline:2px solid #9db9e2;outline-offset:0}
+.empresa-conteudo .emp-inline{display:flex;gap:7px;align-items:center;min-width:0}
+.empresa-conteudo .emp-inline input{flex:1;min-width:0}
+.empresa-conteudo .emp-search-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:35px;border:1px solid #102039;border-radius:8px;background:#102039;color:white;font:inherit;font-weight:750;cursor:pointer;padding:7px 12px;flex:none}
+.empresa-conteudo .emp-search-btn:disabled{opacity:.45;cursor:not-allowed}
+.empresa-conteudo .emp-search-btn i{font-size:15px}
+.empresa-conteudo .emp-cep-status{font-size:11px;line-height:1.3;color:#536781;flex:1.4}
+.empresa-conteudo .emp-cep-status.emp-cep-ok{color:#137337;background:#eaf9ed;border-radius:8px;padding:7px;font-weight:700}
+.empresa-conteudo .obra-endereco-operacional{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:12px;margin:0;padding:0;border:0;align-items:stretch}
+.empresa-conteudo .emp-local-card{padding:12px;display:flex;flex-direction:column;gap:10px}
+.empresa-conteudo .emp-local-card .emp-endereco-head{margin-bottom:0;min-height:24px}
+.empresa-conteudo .emp-copy-address{display:inline-flex;align-items:center;gap:5px;cursor:pointer;border:0;background:transparent;color:#172b45;font:inherit;font-size:12px;padding:3px}
+.empresa-conteudo .emp-copy-address i{color:#667f9e;font-size:16px}
+.empresa-conteudo .emp-address-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+.empresa-conteudo .emp-address-grid>div{grid-column:span 2}.empresa-conteudo .emp-address-grid>.emp-span-2{grid-column:span 4}.empresa-conteudo .emp-address-grid>.emp-span-3{grid-column:1/-1}.empresa-conteudo .emp-address-grid>.emp-half{grid-column:span 3}
+.empresa-conteudo .emp-coord-card{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;background:#e8f0fd;border:1px solid #d7e4f7;border-radius:10px;padding:9px;margin-top:auto;min-width:0}
+.empresa-conteudo .emp-coord-info{display:flex;gap:8px;align-items:flex-start;min-width:0}
+.empresa-conteudo .emp-coord-info>i{background:#d6e7ff;color:#1958a5;padding:8px;border-radius:8px;font-size:15px}
+.empresa-conteudo .emp-coord-info strong{display:block;font-size:12px;margin-bottom:2px}
+.empresa-conteudo .emp-coord-info small{font-size:11px;line-height:1.25;color:#3d5476;display:block}
+.empresa-conteudo .emp-coord-card input{font-size:12px;font-variant-numeric:tabular-nums}
+.empresa-conteudo .emp-map-help{font-weight:600;font-size:12px;color:#38506d;text-decoration:underline;padding:0}
+.empresa-conteudo .emp-map-wrap{position:relative;border:1px solid #ccd8e4;overflow:hidden;border-radius:9px;background:#edf2f4;min-height:260px;height:clamp(260px,34vh,340px)}
+.empresa-conteudo .emp-map{width:100%;height:100%;z-index:0;background:#edf2f4}
+.empresa-conteudo .emp-map.emp-selecting,.empresa-conteudo .emp-map.emp-selecting .leaflet-interactive{cursor:crosshair}
+.empresa-conteudo .emp-map-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;background:#edf2f4;color:#536781;text-align:center;padding:20px;z-index:2}
+.empresa-conteudo .emp-map-placeholder>i{font-size:28px;color:#7891ad}
+.empresa-conteudo .emp-map-layers{position:absolute;z-index:3;top:8px;right:8px;display:flex;background:white;border:1px solid #c5d0df;border-radius:8px;box-shadow:0 2px 8px #12253a30;overflow:hidden}
+.empresa-conteudo .emp-map-layers button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:66px;padding:6px 8px;border:0;background:white;font:inherit;font-size:11px;font-weight:750;color:#152a44;cursor:pointer}
+.empresa-conteudo .emp-map-layers button i{font-size:17px}.empresa-conteudo .emp-map-layers button.emp-layer-active{background:#182e44;color:white}
+.empresa-conteudo .emp-map-full{position:absolute;right:8px;bottom:27px;z-index:3;background:white;color:#152a44;border:1px solid #c5d0df;border-radius:7px;width:32px;height:32px;cursor:pointer;font-size:16px;box-shadow:0 2px 8px #12253a30}
+.empresa-conteudo .emp-map-buttons{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.1fr) minmax(0,.87fr);gap:6px}
+.empresa-conteudo .emp-map-buttons button{white-space:normal;min-width:0;min-height:38px;font-size:12px;line-height:1.15;padding:7px 6px;font-weight:750}
+.empresa-conteudo .emp-map-buttons .emp-outline{border-color:#91a3ba;color:#182d48}
+.empresa-conteudo .emp-map-buttons .emp-clear-pin{border-color:#b31320;color:#b31320}
+.empresa-conteudo .emp-map-status{background:#e5efff;color:#1e477d;font-size:12px;border-radius:8px;padding:9px 10px;margin:0;min-height:35px;line-height:1.35;overflow-wrap:anywhere}
+.empresa-conteudo .obra-importar-local{margin:0;padding:6px 8px}
+.empresa-conteudo .obra-importar-local .emp-inline{margin-bottom:6px}
+.empresa-conteudo .obra-importar-local input{margin:0}
+.empresa-conteudo .obra-importar-local small{font-size:11px;color:#536781}
+.empresa-conteudo .emp-map-card .leaflet-control-attribution{font-size:10px;max-width:100%;background:#ffffffe8}
+.empresa-conteudo .emp-map-card .leaflet-container a{color:#284c76}
+.empresa-conteudo .emp-map-card .emp-map-pin{border:none;background:transparent;filter:drop-shadow(0 2px 2px #142b3a55)}
+.empresa-conteudo .emp-map-card .emp-map-pin svg{display:block;overflow:visible}
+.empresa-conteudo .emp-map-card .leaflet-tooltip{font:inherit;font-weight:700;font-size:12px;max-width:220px;white-space:normal;text-align:center;border-radius:7px}
+.empresa-conteudo .emp-local-card.emp-map-expanded .emp-map-wrap{height:clamp(300px,62vh,620px)}
+.empresa-conteudo .obra-endereco-operacional.emp-map-expanded-layout{grid-template-columns:minmax(0,1fr)}
+.empresa-conteudo .obra-endereco-operacional.emp-map-expanded-layout .emp-endereco-card{display:none}
+.empresa-conteudo .emp-form .form-actions.emp-etapa-acoes{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;gap:8px;background:#fafbfd}
+.empresa-conteudo .emp-acoes-direita{display:flex;gap:9px;margin-left:auto;align-items:center}
+.empresa-conteudo .emp-form .form-actions.emp-etapa-acoes button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 15px;font-size:13px;min-height:39px}
+.empresa-conteudo .emp-form .form-actions.emp-etapa-acoes .emp-outline{background:#e8edf3;color:#142b46;border:1px solid #a5b4c8}
+.empresa-conteudo .emp-form .form-actions.emp-etapa-acoes .btn-salvar{background:#00867d;color:white;border:1px solid #00867d}
+.empresa-conteudo .emp-form .form-actions.emp-etapa-acoes .emp-primary{background:#ad101c;border:1px solid #ad101c}
+.empresa-conteudo .emp-form button:disabled{opacity:.55;cursor:not-allowed}
+.empresa-conteudo .emp-form button:focus-visible{outline:2px solid #497bb9;outline-offset:2px}
+@media(max-width:1050px){.empresa-conteudo .emp-local-card{padding:10px}.empresa-conteudo .emp-coord-card{grid-template-columns:repeat(2,minmax(0,1fr))}.empresa-conteudo .emp-coord-info{grid-column:1/-1}.empresa-conteudo .emp-map-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}.empresa-conteudo .emp-clear-pin{grid-column:1/-1}}
+@media(max-width:820px){.empresa-conteudo .obra-endereco-operacional{grid-template-columns:1fr}.empresa-conteudo .emp-map-wrap{height:310px}.empresa-conteudo .emp-map-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}.empresa-conteudo .emp-clear-pin{grid-column:auto}.empresa-conteudo .emp-coord-card{grid-template-columns:minmax(0,1.4fr) 1fr 1fr}.empresa-conteudo .emp-coord-info{grid-column:auto}}
+@media(max-width:580px){.empresa-conteudo .emp-modal{padding:5px}.empresa-conteudo .emp-modal-painel{max-height:calc(100dvh - 10px)}.empresa-conteudo .emp-modal-head{padding:9px 12px}.empresa-conteudo .emp-tabs{padding:8px 8px 3px;gap:4px}.empresa-conteudo .emp-tabs button{font-size:11px;gap:4px;min-height:38px;white-space:normal;padding:5px 3px}.empresa-conteudo .emp-tabs button i{font-size:13px}.empresa-conteudo .emp-form-scroll{padding:8px}.empresa-conteudo .emp-section-card,.empresa-conteudo .emp-local-card{padding:10px}.empresa-conteudo .emp-identity-grid,.empresa-conteudo .emp-address-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.empresa-conteudo .emp-span-2,.empresa-conteudo .emp-span-3{grid-column:1/-1}.empresa-conteudo .emp-address-grid>div,.empresa-conteudo .emp-address-grid>.emp-half{grid-column:span 1}.empresa-conteudo .emp-address-grid>.emp-span-2,.empresa-conteudo .emp-address-grid>.emp-span-3{grid-column:1/-1}.empresa-conteudo .emp-form input,.empresa-conteudo .emp-form select,.empresa-conteudo .emp-form textarea{font-size:16px}.empresa-conteudo .emp-coord-card{grid-template-columns:1fr 1fr}.empresa-conteudo .emp-coord-info{grid-column:1/-1}.empresa-conteudo .emp-cep-operacional{flex-wrap:wrap}.empresa-conteudo .emp-cep-status{flex-basis:100%}.empresa-conteudo .emp-map-wrap{height:265px;min-height:265px}.empresa-conteudo .emp-map-buttons{grid-template-columns:1fr 1fr}.empresa-conteudo .emp-clear-pin{grid-column:1/-1}.empresa-conteudo .emp-form .form-actions.emp-etapa-acoes{padding:8px;gap:4px}.empresa-conteudo .emp-acoes-direita{gap:5px}.empresa-conteudo .emp-form .form-actions.emp-etapa-acoes button{font-size:11px;padding:8px;gap:4px;white-space:normal;min-height:36px}.empresa-conteudo .emp-copy-address{font-size:11px}}
+
+
+.empresa-conteudo .emp-form .form-actions.emp-etapa-acoes button[hidden]{display:none!important}
+.empresa-conteudo .emp-modal-painel{width:min(1100px,100%);max-height:calc(100dvh - 24px)}
+.empresa-conteudo .emp-modal-head{padding:8px 14px}
+.empresa-conteudo .emp-modal-head h3{font-size:20px}
+.empresa-conteudo .emp-tabs{padding:8px 12px 3px}
+.empresa-conteudo .emp-tabs button{min-height:36px;font-size:13px}
+.empresa-conteudo .emp-form-scroll{padding:8px 12px;flex:1 1 auto;min-height:0}
+.empresa-conteudo .emp-section-card,.empresa-conteudo .emp-local-card{padding:10px;gap:7px;margin-bottom:6px}
+.empresa-conteudo .emp-section-card h4,.empresa-conteudo .emp-local-card h4{font-size:14px;margin-bottom:8px}
+.empresa-conteudo .emp-identity-grid,.empresa-conteudo .emp-address-grid{gap:6px 9px}
+.empresa-conteudo .emp-form label{margin-bottom:3px;font-size:12px}
+.empresa-conteudo .emp-form input,.empresa-conteudo .emp-form select{min-height:30px;padding:5px 8px;font-size:13px}
+.empresa-conteudo .emp-map-wrap{height:clamp(200px,29vh,280px);min-height:200px}
+.empresa-conteudo .emp-map-card .leaflet-tooltip{width:max-content;min-width:120px;max-width:220px;white-space:normal;overflow-wrap:normal;word-break:normal}
+.empresa-conteudo .emp-form .form-actions.emp-etapa-acoes{padding:8px 12px;flex:none}
+@media(max-width:580px){.empresa-conteudo .emp-form input,.empresa-conteudo .emp-form select{font-size:16px}.empresa-conteudo .emp-modal-painel{max-height:calc(100dvh - 12px)}}
+
+.empresa-conteudo .emp-form[data-etapa-atual="1"] .btn-salvar,.empresa-conteudo #cardCadastroEmpresa[data-etapa-atual="2"] .btn-salvar{display:none!important}
+.empresa-conteudo .emp-coord-card{margin-top:4px}
+.empresa-conteudo .obra-endereco-operacional{align-items:start}
+.empresa-conteudo .emp-map-card .leaflet-tooltip{width: max-content!important;min-width:150px;max-width:230px;white-space:normal!important;overflow-wrap:break-word;word-break:normal}
+.empresa-conteudo .emp-form-scroll{overflow-y:auto;scroll-padding-bottom:12px}
+.empresa-conteudo .emp-form textarea{min-height:36px}
+
+/* Oculta apenas a legenda durante a interação; o marcador permanece visível. */
+.empresa-conteudo .emp-map .leaflet-tooltip-pane .leaflet-tooltip{transition:opacity 200ms ease}
+.empresa-conteudo .emp-map.emp-label-hidden .leaflet-tooltip-pane .leaflet-tooltip{opacity:0!important;pointer-events:none!important}
+@media (hover:hover) and (pointer:fine){.empresa-conteudo .emp-map-wrap:hover .leaflet-tooltip-pane .leaflet-tooltip{opacity:0!important;pointer-events:none!important}}
+@media (prefers-reduced-motion:reduce){.empresa-conteudo .emp-map .leaflet-tooltip-pane .leaflet-tooltip{transition:none}}
 </style>
 
 <script src="./JS/bdrMenuPermissoes.js"></script>
@@ -436,214 +550,156 @@
       <div class="emp-modal-head"><h3 id="empresaModalTitulo">Cadastro</h3><button type="button" class="emp-icon-btn" aria-label="Fechar" onclick="exibirFormularioEmpresa()"><i class="fa-solid fa-xmark"></i></button></div>
       <div class="emp-modal-corpo">
 
-    <section class="card emp-form" id="cardCadastroEmpresa" hidden><div class="emp-form-scroll">
-      <p class="emp-ajuda">Vincule a obra a uma empresa existente ou cadastre uma nova empresa, quando autorizado.</p>
-
-      <div class="empresa-selecao-existente">
-        <label for="empresa_existente"><b>Empresa já cadastrada</b> — selecione para adicionar somente uma nova obra</label>
-        <select id="empresa_existente" onchange="selecionarEmpresaExistente()">
-          <option value="">Nova empresa (ou obra da BDR reconhecida pelo nome)</option>
-        </select>
-        <small id="avisoEmpresaExistente">Se selecionar uma empresa, seus dados cadastrais não serão alterados neste formulário.</small>
+<section class="card emp-form" id="cardCadastroEmpresa" hidden>
+<nav class="emp-tabs" aria-label="Etapas do cadastro"><button type="button" data-etapa="1" onclick="empAbrirEtapa(1)"><i class="fa-solid fa-building"></i><span>1. Empresa</span></button><button type="button" data-etapa="2" onclick="empAbrirEtapa(2)"><i class="fa-solid fa-layer-group"></i><span>2. Obra / setor</span></button><button type="button" data-etapa="3" onclick="empAbrirEtapa(3)"><i class="fa-solid fa-location-dot"></i><span>3. Localização</span></button></nav>
+<div class="emp-form-scroll"><div class="emp-etapa" data-painel="1" hidden><div class="emp-section-card"><h4><i class="fa-solid fa-building"></i> Empresa vinculada</h4>
+<div class="empresa-selecao-existente"><label for="empresa_existente">Selecione a empresa para adicionar uma obra, ou cadastre uma nova</label>
+<select id="empresa_existente" onchange="selecionarEmpresaExistente()"><option value="">Nova empresa / cadastrar a primeira obra</option></select><small id="avisoEmpresaExistente">Os dados da empresa existente não serão alterados.</small></div>
+<div class="emp-identity-grid">
+<div class="emp-span-2"><label for="cnpj">CNPJ</label><div class="emp-inline"><input id="cnpj" placeholder="00.000.000/0000-00" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="empCnpjDigitado('')" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();if(!event.repeat)empConsultarCnpj('',true);}"><button type="button" id="cnpj_buscar" class="emp-search-btn" onclick="empConsultarCnpj('',true)"><i class="fa-solid fa-magnifying-glass"></i> Consultar CNPJ</button></div><div class="emp-cnpj-acoes"><button type="button" class="emp-outline" id="cnpj_aplicar" hidden onclick="empAplicarCnpj('')">Aplicar dados consultados</button></div><small class="emp-cnpj-status" id="cnpj_status" role="status" aria-live="polite"></small></div>
+<div class=""><label for="codigo_empresa">Código da empresa *</label><input id="codigo_empresa" placeholder="Ex.: 10013" ></div>
+<div class="emp-span-2"><label for="nome">Nome / razão social *</label><input id="nome" placeholder="Nome da empresa" oninput="aplicarPadraoBDR()"></div>
+<div class=""><label for="telefone">Telefone</label><input id="telefone" placeholder="(00) 00000-0000"  onblur="this.value=empFormatarTelefone(this.value)"></div>
+</div></div>
+<div class="emp-section-card"><h4><i class="fa-solid fa-map-location-dot"></i> Endereço fiscal da empresa</h4><div class="emp-identity-grid">
+<div><label for="cep">CEP</label><div class="emp-inline"><input id="cep" placeholder="00000-000" inputmode="numeric" maxlength="9" autocomplete="off" oninput="empCepFiscalDigitado('')" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();if(!event.repeat)empCepFiscalBuscar('',true);}"><button type="button" id="cep_buscar" class="emp-search-btn" aria-label="Consultar CEP da empresa" title="Consultar CEP" onclick="empCepFiscalBuscar('',true)"><i class="fa-solid fa-magnifying-glass"></i></button></div><small id="cep_status" class="emp-cnpj-status" role="status" aria-live="polite"></small></div>
+<div class=""><label for="cidade">Município</label><input id="cidade" placeholder="Cidade" ></div>
+<div class=""><label for="estado">UF</label><input id="estado" placeholder="MT" maxlength="2" list="empUfsLista"></div>
+<div class="emp-span-3"><label for="endereco">Endereço (rua, número e bairro)</label><input id="endereco" placeholder="Endereço fiscal" ></div>
+<div class="emp-span-3"><label for="observacao">Observação</label><textarea id="observacao" rows="2" placeholder="Observações do cadastro da empresa"></textarea></div>
+</div></div></div><div class="emp-etapa" data-painel="2" hidden><div class="emp-section-card"><h4><i class="fa-solid fa-layer-group"></i> Identificação da obra / setor</h4><div class="emp-identity-grid">
+<div class="emp-span-3"><label for="setor_obra">Nome da obra / setor *</label><input id="setor_obra" placeholder="Ex.: Centro de Distribuição" maxlength="200"></div>
+<div class=""><label for="codigo_obra">Código da obra *</label><input id="codigo_obra" placeholder="Ex.: 728" maxlength="40"></div>
+<div class=""><label for="codigo_sienge_obra">Código Sienge (opcional)</label><input id="codigo_sienge_obra" placeholder="Código no Sienge" maxlength="40"></div>
+<div><label for="tabela_insumo">Tabela de insumo *</label><select id="tabela_insumo"><option value="2" selected>Tabela 2 (Padrão atual)</option><option value="3">Tabela 3 (Nova)</option></select></div>
+</div><p class="emp-ajuda">O código da obra é independente do código da empresa e do código Sienge. A empresa vinculada não será alterada neste cadastro.</p></div></div><div class="emp-etapa" data-painel="3" hidden><div class="obra-endereco-operacional" id="novo_obra_painel">
+    <section class="emp-local-card emp-endereco-card">
+      <div class="emp-endereco-head"><h4><i class="fa-solid fa-location-dot"></i> Endereço operacional da obra</h4><button type="button" class="emp-copy-address" onclick="obraCopiarEnderecoEmpresa('novo_obra')"><i class="fa-regular fa-copy"></i> Usar endereço da empresa</button></div>
+      <div class="emp-address-grid">
+        <div class="emp-span-3"><label for="novo_obra_cep">CEP</label><div class="emp-inline emp-cep-operacional"><input id="novo_obra_cep" autocomplete="off" inputmode="numeric" maxlength="9" placeholder="00000-000" oninput="obraCepDigitado('novo_obra')" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();if(!event.repeat)obraBuscarCep('novo_obra',true);}"><button type="button" class="emp-search-btn" title="Buscar CEP" aria-label="Buscar CEP" onclick="obraBuscarCep('novo_obra',true)"><i class="fa-solid fa-magnifying-glass"></i></button><small id="novo_obra_cep_status" role="status" aria-live="polite" class="emp-cep-status">Preenchimento manual disponível.</small></div></div>
+        <div class="emp-span-2"><label for="novo_obra_municipio">Município</label><input id="novo_obra_municipio" oninput="obraEnderecoGeoDigitado('novo_obra')" placeholder="Cidade da obra" autocomplete="off" maxlength="150" list="novo_obra_municipios"></div>
+        <div><label for="novo_obra_uf">UF</label><input id="novo_obra_uf" oninput="obraEnderecoGeoDigitado('novo_obra')" autocomplete="off" maxlength="2" placeholder="MT" list="empUfsLista" onchange="empCarregarMunicipios('novo_obra')"></div>
+        <datalist id="novo_obra_municipios"></datalist>
+        <div class="emp-span-2"><label for="novo_obra_logradouro">Logradouro</label><input id="novo_obra_logradouro" oninput="obraEnderecoGeoDigitado('novo_obra')" placeholder="Rua, rodovia, estrada ou fazenda" autocomplete="off" maxlength="250"></div>
+        <div class=""><label for="novo_obra_numero">Número</label><input id="novo_obra_numero" oninput="obraEnderecoGeoDigitado('novo_obra')" placeholder="Nº ou S/N" autocomplete="off" maxlength="40"></div>
+        <div class="emp-half"><label for="novo_obra_bairro">Bairro / região</label><input id="novo_obra_bairro" oninput="obraEnderecoGeoDigitado('novo_obra')" placeholder="Bairro ou zona rural" autocomplete="off" maxlength="150"></div>
+        <div class="emp-half"><label for="novo_obra_complemento">Complemento</label><input id="novo_obra_complemento" placeholder="Galpão, sala..." autocomplete="off" maxlength="200"></div>
+        <div class="emp-span-3"><label for="novo_obra_referencia">Ponto de referência</label><input id="novo_obra_referencia" placeholder="Portaria, km da rodovia, acesso..." autocomplete="off" maxlength="250"></div>
       </div>
-      <div class="empresa-form-grid">
-        <div>
-          <label>Código da Empresa (não é o código da obra)</label>
-          <input id="codigo_empresa" placeholder="Ex: 10013">
-        </div>
-
-        <div>
-          <label>Nome da Empresa</label>
-          <input id="nome" placeholder="Digite BDR ou outra empresa" oninput="aplicarPadraoBDR()">
-        </div>
-
-        <div>
-          <label>Setor / Obra</label>
-          <input id="setor_obra" placeholder="Ex: CD CENTRO DE DISTRIBUIÇÃO">
-        </div>
-
-        <div>
-          <label>Código da obra</label>
-          <input id="codigo_obra" placeholder="Ex: 728 (não é o código da empresa)" maxlength="40">
-        </div>
-
-        <div>
-          <label>Código Sienge da Obra</label>
-          <input id="codigo_sienge_obra" placeholder="Ex: 3">
-        </div>
-
-        <div>
-          <label>Tabela de Insumo</label>
-          <select id="tabela_insumo">
-            <option value="2" selected>Tabela 2 (Padrão atual)</option>
-            <option value="3">Tabela 3 (Nova)</option>
-          </select>
-        </div>
-
-        <div class="emp-form-subtitulo"><strong>Dados jurídicos e endereço da empresa</strong><small> Não correspondem necessariamente ao endereço da obra.</small></div>
-        <div>
-          <label>CNPJ</label>
-          <input id="cnpj" placeholder="00.000.000/0000-00" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="empCnpjDigitado('')">
-          <div class="emp-cnpj-acoes"><button type="button" id="cnpj_buscar" class="btn-mini" onclick="empConsultarCnpj('',true)">Consultar CNPJ</button><button type="button" class="btn-mini" id="cnpj_aplicar" hidden onclick="empAplicarCnpj('')">Aplicar dados consultados</button></div>
-          <small class="emp-cnpj-status" id="cnpj_status" role="status" aria-live="polite"></small>
-        </div>
-
-        <div>
-          <label>Cidade</label>
-          <input id="cidade" placeholder="Ex: Itaara">
-        </div>
-
-        <div>
-          <label>Estado</label>
-          <input id="estado" placeholder="Ex: RS">
-        </div>
-
-        <div>
-          <label>Endereço</label>
-          <input id="endereco" placeholder="Rua, número, bairro">
-        </div>
-
-        <div>
-          <label>CEP</label>
-          <input id="cep" placeholder="00000-000">
-        </div>
-        <div>
-          <label>Telefone (opcional)</label>
-          <input id="telefone" placeholder="(00) 00000-0000">
-        </div>
+      <div class="emp-coord-card">
+        <div class="emp-coord-info"><i class="fa-solid fa-map-pin"></i><div><strong>Coordenadas da obra</strong><small>Selecione o ponto no mapa ou informe manualmente.</small></div></div>
+        <div class=""><label for="novo_obra_latitude">Latitude</label><input id="novo_obra_latitude" placeholder="Ex.: -13.05" autocomplete="off" inputmode="decimal" maxlength="24" oninput="obraEstado('novo_obra').geoReq++" onchange="obraCoordenadaDigitada('novo_obra')"></div>
+        <div class=""><label for="novo_obra_longitude">Longitude</label><input id="novo_obra_longitude" placeholder="Ex.: -55.90" autocomplete="off" inputmode="decimal" maxlength="24" oninput="obraEstado('novo_obra').geoReq++" onchange="obraCoordenadaDigitada('novo_obra')"></div>
       </div>
-
-      <div class="obra-endereco-operacional" id="novo_obra_painel">
-  <div class="emp-endereco-head"><h4>Endereço operacional da obra</h4><button type="button" class="emp-outline" onclick="obraCopiarEnderecoEmpresa('novo_obra')"><i class="fa-solid fa-copy"></i> Usar endereço da empresa</button></div>
-  <div class="obra-endereco-layout">
-    <div class="obra-endereco-campos">
-      <div><label for="novo_obra_cep">CEP</label><div class="obra-cep-linha"><input id="novo_obra_cep" autocomplete="off" inputmode="numeric" maxlength="9" placeholder="00000-000" oninput="obraCepDigitado('novo_obra')"><button type="button" class="btn-mini" onclick="obraBuscarCep('novo_obra',true)">Buscar CEP</button></div></div>
-      <div><label for="novo_obra_municipio">Município</label><input id="novo_obra_municipio" autocomplete="off" maxlength="150" placeholder="Cidade da obra"></div>
-      <div><label for="novo_obra_uf">UF</label><input id="novo_obra_uf" autocomplete="off" maxlength="2" placeholder="MT"></div>
-      <div><label for="novo_obra_bairro">Bairro / região</label><input id="novo_obra_bairro" autocomplete="off" maxlength="150" placeholder="Bairro ou zona rural"></div>
-      <div class="obra-logradouro"><label for="novo_obra_logradouro">Logradouro</label><input id="novo_obra_logradouro" autocomplete="off" maxlength="250" placeholder="Rua, rodovia, estrada ou fazenda"></div>
-      <div><label for="novo_obra_numero">Número</label><input id="novo_obra_numero" autocomplete="off" maxlength="40" placeholder="Nº ou S/N"></div>
-      <div><label for="novo_obra_complemento">Complemento</label><input id="novo_obra_complemento" autocomplete="off" maxlength="200" placeholder="Opcional"></div>
-    </div>
-    <aside class="obra-localizacao">
-      <h4><i class="fa-solid fa-location-dot"></i> Localização da obra</h4>
-      <button type="button" class="btn-mini obra-localizacao-botao" onclick="obraCapturarLocalizacao('novo_obra')"><i class="fa-solid fa-location-crosshairs"></i> Usar localização atual</button>
-      <small>Use na obra. GPS serve para entrega; confirme o endereço para documentos fiscais.</small>
-      <div class="obra-coordenadas"><div><label for="novo_obra_latitude">Latitude</label><input id="novo_obra_latitude" autocomplete="off" inputmode="decimal" maxlength="24" placeholder="Opcional"></div><div><label for="novo_obra_longitude">Longitude</label><input id="novo_obra_longitude" autocomplete="off" inputmode="decimal" maxlength="24" placeholder="Opcional"></div></div>
-      <div class="obra-mapa-acoes">
-        <button type="button" class="btn-mini" onclick="obraAbrirMapa('novo_obra')"><i class="fa-solid fa-map-location-dot"></i> Ver no mapa</button>
-        <button type="button" class="btn-mini" onclick="obraPesquisarMapa('novo_obra')"><i class="fa-solid fa-magnifying-glass-location"></i> Procurar obra</button>
+    </section>
+    <section class="emp-local-card emp-map-card">
+      <div class="emp-endereco-head"><h4><i class="fa-solid fa-map"></i> Localização da obra</h4><button class="emp-text-button emp-map-help" type="button" onclick="obraAjudaMapa()"><i class="fa-regular fa-circle-question"></i> Como funciona</button></div>
+      <div class="emp-map-wrap">
+        <div id="novo_obra_map" class="emp-map" aria-label="Mapa para selecionar a localização da obra"></div>
+        <div id="novo_obra_map_placeholder" class="emp-map-placeholder"><i class="fa-solid fa-map-location-dot"></i><span>Carregando mapa...</span><button type="button" class="emp-outline" onclick="obraVerMapa('novo_obra')" hidden>Tentar novamente</button></div>
+        <div class="emp-map-layers"><button type="button" class="emp-layer-active" aria-pressed="true" onclick="obraVerMapa('novo_obra')"><i class="fa-solid fa-map"></i><span>Mapa</span></button><button type="button" aria-pressed="false" onclick="obraVerSatelite('novo_obra')"><i class="fa-solid fa-layer-group"></i><span>Satélite</span></button></div>
+        <button type="button" class="emp-map-full" aria-label="Ampliar mapa" title="Ampliar mapa" onclick="obraExpandirMapa('novo_obra')"><i class="fa-solid fa-expand"></i></button>
       </div>
+      <div class="emp-map-buttons">
+        <button type="button" class="emp-outline" onclick="obraCapturarLocalizacao('novo_obra')"><i class="fa-solid fa-location-crosshairs"></i> Usar localização atual</button>
+        <button type="button" class="emp-primary" id="novo_obra_select_btn" aria-pressed="false" onclick="obraSelecionarMapa('novo_obra')"><i class="fa-solid fa-location-arrow"></i> Selecionar no mapa</button>
+        <button type="button" class="emp-outline emp-clear-pin" onclick="obraLimparPonto('novo_obra')"><i class="fa-solid fa-location-dot"></i> Limpar ponto</button>
+      </div>
+      <p class="emp-map-status" id="novo_obra_geo_status" role="status" aria-live="polite"><i class="fa-solid fa-circle-info"></i> Clique em um ponto do mapa para definir a localização.</p>
       <details class="obra-importar-local" id="novo_obra_importar_painel">
-        <summary><i class="fa-solid fa-map-pin"></i> Importar ponto do Google Maps</summary>
-        <small>Abra o mapa, clique com o botão direito na portaria da obra e copie as coordenadas. Também aceita um link completo com coordenadas explícitas.</small>
-        <label for="novo_obra_mapa_texto">Coordenadas ou link completo</label>
-        <input id="novo_obra_mapa_texto" type="text" autocomplete="off" spellcheck="false" maxlength="4096" placeholder="Latitude, longitude ou link">
-        <button type="button" class="btn-mini" onclick="obraImportarPonto('novo_obra')"><i class="fa-solid fa-location-dot"></i> Aplicar localização</button>
-        <small>Links curtos: abra no Maps e copie as coordenadas do ponto. O endereço fiscal continua separado.</small>
+        <summary><i class="fa-solid fa-magnifying-glass-location"></i> Buscar ou importar local do Google Maps</summary>
+        <div class="emp-inline"><input id="novo_obra_busca_mapa" aria-label="Buscar endereço ou local no Google Maps" placeholder="Cidade, endereço ou fazenda" maxlength="250" autocomplete="off"><button type="button" class="emp-search-btn" onclick="obraPesquisarMapa('novo_obra')"><i class="fa-solid fa-magnifying-glass"></i> Buscar</button></div>
+        <label for="novo_obra_mapa_texto">Coordenadas ou link completo do ponto</label>
+        <div class="emp-inline"><input id="novo_obra_mapa_texto" type="text" autocomplete="off" spellcheck="false" maxlength="4096" placeholder="Latitude, longitude ou link"><button type="button" class="emp-outline" onclick="obraImportarPonto('novo_obra')">Aplicar</button></div>
+        <small>Na busca externa, copie as coordenadas do ponto. Links curtos não são resolvidos automaticamente.</small>
       </details>
-      <div><label for="novo_obra_referencia">Referência para entrega</label><input id="novo_obra_referencia" autocomplete="off" maxlength="250" placeholder="Portaria, km da rodovia, acesso..."></div>
-      <small id="novo_obra_geo_status" role="status" aria-live="polite"></small>
-    </aside>
-  </div>
-  <small id="novo_obra_cep_status" role="status" aria-live="polite">CEP opcional. Todos os campos podem ser preenchidos manualmente.</small>
-</div>
-      <br>
-
-      <label>Observação</label>
-      <textarea id="observacao" placeholder="Observações da empresa, obra ou setor..."></textarea>
-
-      </div><div class="form-actions">
-        <button class="btn-salvar" data-acao-permissao="EMPRESAS_CRIAR" onclick="salvarEmpresa()">💾 Salvar cadastro</button>
-        <button class="btn-limpar" onclick="limparFormulario()">🧹 Limpar</button>
-        <button type="button" class="btn-limpar" onclick="exibirFormularioEmpresa()">Cancelar</button>
+    </section>
+</div></div></div>
+<div class="form-actions emp-etapa-acoes">
+      <button type="button" class="emp-outline emp-voltar" onclick="empEtapaPasso(-1)" hidden><i class="fa-solid fa-arrow-left"></i> Voltar</button>
+      <div class="emp-acoes-direita"><button type="button" class="emp-outline" onclick="exibirFormularioEmpresa()"><i class="fa-solid fa-xmark"></i> Cancelar</button>
+      <button type="button" class="emp-primary emp-continuar" onclick="empEtapaPasso(1)">Continuar <i class="fa-solid fa-arrow-right"></i></button>
+      <button type="button" class="btn-salvar" data-acao-permissao="EMPRESAS_CRIAR" onclick="salvarEmpresa()" hidden><i class="fa-solid fa-floppy-disk"></i> Salvar cadastro</button></div>
+      </div>
+</section>
+<section class="card emp-form" id="cardEdicaoEmpresa" hidden>
+<input type="hidden" id="edit_id">
+<nav class="emp-tabs" aria-label="Etapas do cadastro"><button type="button" data-etapa="1" onclick="empAbrirEtapa(1)"><i class="fa-solid fa-layer-group"></i><span>1. Obra / setor</span></button><button type="button" data-etapa="2" onclick="empAbrirEtapa(2)"><i class="fa-solid fa-location-dot"></i><span>2. Localização</span></button></nav>
+<div class="emp-form-scroll"><div class="emp-etapa" data-painel="1" hidden><div class="emp-vinculo" aria-label="Empresa vinculada — somente leitura"><div class="emp-vinculo-titulo"><i class="fa-solid fa-building"></i> Empresa vinculada</div><div><span class="emp-vinculo-label">Empresa</span><strong id="edit_vinculo_nome" class="emp-vinculo-valor">—</strong></div><div class="emp-vinculo-codigo"><span class="emp-vinculo-label">Código da empresa</span><strong class="emp-vinculo-valor"><span id="edit_vinculo_codigo">—</span><i class="fa-solid fa-lock" title="Somente leitura"></i></strong></div></div>
+<div class="edicao-aviso">Editando somente a obra: <b id="editandoEmpresaTitulo">-</b><br>Os dados da empresa e das demais obras não serão alterados.</div>
+<div class="emp-section-card"><h4><i class="fa-solid fa-layer-group"></i> Identificação da obra / setor</h4><div class="emp-identity-grid">
+<div class="emp-span-3"><label for="edit_nome_obra">Nome da obra / setor *</label><input id="edit_nome_obra" placeholder="" maxlength="200" required></div>
+<div class=""><label for="edit_codigo_obra">Código da obra *</label><input id="edit_codigo_obra" placeholder="" maxlength="40" required></div>
+<div class=""><label for="edit_codigo_sienge_obra">Código Sienge (opcional)</label><input id="edit_codigo_sienge_obra" placeholder="Código no Sienge" maxlength="40"></div>
+<div><label for="edit_tabela_insumo">Tabela de insumo *</label><select id="edit_tabela_insumo"><option value="2">Tabela 2</option><option value="3">Tabela 3</option></select></div></div></div></div><div class="emp-etapa" data-painel="2" hidden><div class="obra-endereco-operacional" id="edit_obra_painel">
+    <section class="emp-local-card emp-endereco-card">
+      <div class="emp-endereco-head"><h4><i class="fa-solid fa-location-dot"></i> Endereço operacional da obra</h4><button type="button" class="emp-copy-address" onclick="obraCopiarEnderecoEmpresa('edit_obra')"><i class="fa-regular fa-copy"></i> Usar endereço da empresa</button></div>
+      <div class="emp-address-grid">
+        <div class="emp-span-3"><label for="edit_obra_cep">CEP</label><div class="emp-inline emp-cep-operacional"><input id="edit_obra_cep" autocomplete="off" inputmode="numeric" maxlength="9" placeholder="00000-000" oninput="obraCepDigitado('edit_obra')" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();if(!event.repeat)obraBuscarCep('edit_obra',true);}"><button type="button" class="emp-search-btn" title="Buscar CEP" aria-label="Buscar CEP" onclick="obraBuscarCep('edit_obra',true)"><i class="fa-solid fa-magnifying-glass"></i></button><small id="edit_obra_cep_status" role="status" aria-live="polite" class="emp-cep-status">Preenchimento manual disponível.</small></div></div>
+        <div class="emp-span-2"><label for="edit_obra_municipio">Município</label><input id="edit_obra_municipio" oninput="obraEnderecoGeoDigitado('edit_obra')" placeholder="Cidade da obra" autocomplete="off" maxlength="150" list="edit_obra_municipios"></div>
+        <div><label for="edit_obra_uf">UF</label><input id="edit_obra_uf" oninput="obraEnderecoGeoDigitado('edit_obra')" autocomplete="off" maxlength="2" placeholder="MT" list="empUfsLista" onchange="empCarregarMunicipios('edit_obra')"></div>
+        <datalist id="edit_obra_municipios"></datalist>
+        <div class="emp-span-2"><label for="edit_obra_logradouro">Logradouro</label><input id="edit_obra_logradouro" oninput="obraEnderecoGeoDigitado('edit_obra')" placeholder="Rua, rodovia, estrada ou fazenda" autocomplete="off" maxlength="250"></div>
+        <div class=""><label for="edit_obra_numero">Número</label><input id="edit_obra_numero" oninput="obraEnderecoGeoDigitado('edit_obra')" placeholder="Nº ou S/N" autocomplete="off" maxlength="40"></div>
+        <div class="emp-half"><label for="edit_obra_bairro">Bairro / região</label><input id="edit_obra_bairro" oninput="obraEnderecoGeoDigitado('edit_obra')" placeholder="Bairro ou zona rural" autocomplete="off" maxlength="150"></div>
+        <div class="emp-half"><label for="edit_obra_complemento">Complemento</label><input id="edit_obra_complemento" placeholder="Galpão, sala..." autocomplete="off" maxlength="200"></div>
+        <div class="emp-span-3"><label for="edit_obra_referencia">Ponto de referência</label><input id="edit_obra_referencia" placeholder="Portaria, km da rodovia, acesso..." autocomplete="off" maxlength="250"></div>
+      </div>
+      <div class="emp-coord-card">
+        <div class="emp-coord-info"><i class="fa-solid fa-map-pin"></i><div><strong>Coordenadas da obra</strong><small>Selecione o ponto no mapa ou informe manualmente.</small></div></div>
+        <div class=""><label for="edit_obra_latitude">Latitude</label><input id="edit_obra_latitude" placeholder="Ex.: -13.05" autocomplete="off" inputmode="decimal" maxlength="24" oninput="obraEstado('edit_obra').geoReq++" onchange="obraCoordenadaDigitada('edit_obra')"></div>
+        <div class=""><label for="edit_obra_longitude">Longitude</label><input id="edit_obra_longitude" placeholder="Ex.: -55.90" autocomplete="off" inputmode="decimal" maxlength="24" oninput="obraEstado('edit_obra').geoReq++" onchange="obraCoordenadaDigitada('edit_obra')"></div>
       </div>
     </section>
-
-    <section class="card emp-form" id="cardEdicaoEmpresa" hidden><div class="emp-form-scroll">
-      
-      <div class="emp-vinculo" aria-label="Empresa vinculada — somente leitura">
-        <div class="emp-vinculo-titulo"><i class="fa-solid fa-building" aria-hidden="true"></i> Empresa vinculada</div>
-        <div><span class="emp-vinculo-label">Empresa</span><strong id="edit_vinculo_nome" class="emp-vinculo-valor">—</strong></div>
-        <div class="emp-vinculo-codigo"><span class="emp-vinculo-label">Código da empresa</span><strong class="emp-vinculo-valor"><span id="edit_vinculo_codigo">—</span><i class="fa-solid fa-lock" title="Somente leitura" aria-label="Somente leitura"></i></strong></div>
+    <section class="emp-local-card emp-map-card">
+      <div class="emp-endereco-head"><h4><i class="fa-solid fa-map"></i> Localização da obra</h4><button class="emp-text-button emp-map-help" type="button" onclick="obraAjudaMapa()"><i class="fa-regular fa-circle-question"></i> Como funciona</button></div>
+      <div class="emp-map-wrap">
+        <div id="edit_obra_map" class="emp-map" aria-label="Mapa para selecionar a localização da obra"></div>
+        <div id="edit_obra_map_placeholder" class="emp-map-placeholder"><i class="fa-solid fa-map-location-dot"></i><span>Carregando mapa...</span><button type="button" class="emp-outline" onclick="obraVerMapa('edit_obra')" hidden>Tentar novamente</button></div>
+        <div class="emp-map-layers"><button type="button" class="emp-layer-active" aria-pressed="true" onclick="obraVerMapa('edit_obra')"><i class="fa-solid fa-map"></i><span>Mapa</span></button><button type="button" aria-pressed="false" onclick="obraVerSatelite('edit_obra')"><i class="fa-solid fa-layer-group"></i><span>Satélite</span></button></div>
+        <button type="button" class="emp-map-full" aria-label="Ampliar mapa" title="Ampliar mapa" onclick="obraExpandirMapa('edit_obra')"><i class="fa-solid fa-expand"></i></button>
       </div>
-      <div class="edicao-aviso">Editando somente a obra: <b id="editandoEmpresaTitulo">-</b><br>
-        Os dados da empresa e das demais obras não serão alterados.
+      <div class="emp-map-buttons">
+        <button type="button" class="emp-outline" onclick="obraCapturarLocalizacao('edit_obra')"><i class="fa-solid fa-location-crosshairs"></i> Usar localização atual</button>
+        <button type="button" class="emp-primary" id="edit_obra_select_btn" aria-pressed="false" onclick="obraSelecionarMapa('edit_obra')"><i class="fa-solid fa-location-arrow"></i> Selecionar no mapa</button>
+        <button type="button" class="emp-outline emp-clear-pin" onclick="obraLimparPonto('edit_obra')"><i class="fa-solid fa-location-dot"></i> Limpar ponto</button>
       </div>
-      <input type="hidden" id="edit_id">
-      <div class="empresa-form-grid">
-        <div><label>Código da obra</label><input id="edit_codigo_obra" maxlength="40" required></div>
-        <div><label>Nome da obra / setor</label><input id="edit_nome_obra" maxlength="200" required></div>
-        <div><label>Código Sienge</label><input id="edit_codigo_sienge_obra" maxlength="40"></div>
-        <div><label>Tabela de insumo</label><select id="edit_tabela_insumo"><option value="2">Tabela 2</option><option value="3">Tabela 3</option></select></div>
-      </div>
-      <div class="obra-endereco-operacional" id="edit_obra_painel">
-  <div class="emp-endereco-head"><h4>Endereço operacional da obra</h4><button type="button" class="emp-outline" onclick="obraCopiarEnderecoEmpresa('edit_obra')"><i class="fa-solid fa-copy"></i> Usar endereço da empresa</button></div>
-  <div class="obra-endereco-layout">
-    <div class="obra-endereco-campos">
-      <div><label for="edit_obra_cep">CEP</label><div class="obra-cep-linha"><input id="edit_obra_cep" autocomplete="off" inputmode="numeric" maxlength="9" placeholder="00000-000" oninput="obraCepDigitado('edit_obra')"><button type="button" class="btn-mini" onclick="obraBuscarCep('edit_obra',true)">Buscar CEP</button></div></div>
-      <div><label for="edit_obra_municipio">Município</label><input id="edit_obra_municipio" autocomplete="off" maxlength="150" placeholder="Cidade da obra"></div>
-      <div><label for="edit_obra_uf">UF</label><input id="edit_obra_uf" autocomplete="off" maxlength="2" placeholder="MT"></div>
-      <div><label for="edit_obra_bairro">Bairro / região</label><input id="edit_obra_bairro" autocomplete="off" maxlength="150" placeholder="Bairro ou zona rural"></div>
-      <div class="obra-logradouro"><label for="edit_obra_logradouro">Logradouro</label><input id="edit_obra_logradouro" autocomplete="off" maxlength="250" placeholder="Rua, rodovia, estrada ou fazenda"></div>
-      <div><label for="edit_obra_numero">Número</label><input id="edit_obra_numero" autocomplete="off" maxlength="40" placeholder="Nº ou S/N"></div>
-      <div><label for="edit_obra_complemento">Complemento</label><input id="edit_obra_complemento" autocomplete="off" maxlength="200" placeholder="Opcional"></div>
-    </div>
-    <aside class="obra-localizacao">
-      <h4><i class="fa-solid fa-location-dot"></i> Localização da obra</h4>
-      <button type="button" class="btn-mini obra-localizacao-botao" onclick="obraCapturarLocalizacao('edit_obra')"><i class="fa-solid fa-location-crosshairs"></i> Usar localização atual</button>
-      <small>Use na obra. GPS serve para entrega; confirme o endereço para documentos fiscais.</small>
-      <div class="obra-coordenadas"><div><label for="edit_obra_latitude">Latitude</label><input id="edit_obra_latitude" autocomplete="off" inputmode="decimal" maxlength="24" placeholder="Opcional"></div><div><label for="edit_obra_longitude">Longitude</label><input id="edit_obra_longitude" autocomplete="off" inputmode="decimal" maxlength="24" placeholder="Opcional"></div></div>
-      <div class="obra-mapa-acoes">
-        <button type="button" class="btn-mini" onclick="obraAbrirMapa('edit_obra')"><i class="fa-solid fa-map-location-dot"></i> Ver no mapa</button>
-        <button type="button" class="btn-mini" onclick="obraPesquisarMapa('edit_obra')"><i class="fa-solid fa-magnifying-glass-location"></i> Procurar obra</button>
-      </div>
+      <p class="emp-map-status" id="edit_obra_geo_status" role="status" aria-live="polite"><i class="fa-solid fa-circle-info"></i> Clique em um ponto do mapa para definir a localização.</p>
       <details class="obra-importar-local" id="edit_obra_importar_painel">
-        <summary><i class="fa-solid fa-map-pin"></i> Importar ponto do Google Maps</summary>
-        <small>Abra o mapa, clique com o botão direito na portaria da obra e copie as coordenadas. Também aceita um link completo com coordenadas explícitas.</small>
-        <label for="edit_obra_mapa_texto">Coordenadas ou link completo</label>
-        <input id="edit_obra_mapa_texto" type="text" autocomplete="off" spellcheck="false" maxlength="4096" placeholder="Latitude, longitude ou link">
-        <button type="button" class="btn-mini" onclick="obraImportarPonto('edit_obra')"><i class="fa-solid fa-location-dot"></i> Aplicar localização</button>
-        <small>Links curtos: abra no Maps e copie as coordenadas do ponto. O endereço fiscal continua separado.</small>
+        <summary><i class="fa-solid fa-magnifying-glass-location"></i> Buscar ou importar local do Google Maps</summary>
+        <div class="emp-inline"><input id="edit_obra_busca_mapa" aria-label="Buscar endereço ou local no Google Maps" placeholder="Cidade, endereço ou fazenda" maxlength="250" autocomplete="off"><button type="button" class="emp-search-btn" onclick="obraPesquisarMapa('edit_obra')"><i class="fa-solid fa-magnifying-glass"></i> Buscar</button></div>
+        <label for="edit_obra_mapa_texto">Coordenadas ou link completo do ponto</label>
+        <div class="emp-inline"><input id="edit_obra_mapa_texto" type="text" autocomplete="off" spellcheck="false" maxlength="4096" placeholder="Latitude, longitude ou link"><button type="button" class="emp-outline" onclick="obraImportarPonto('edit_obra')">Aplicar</button></div>
+        <small>Na busca externa, copie as coordenadas do ponto. Links curtos não são resolvidos automaticamente.</small>
       </details>
-      <div><label for="edit_obra_referencia">Referência para entrega</label><input id="edit_obra_referencia" autocomplete="off" maxlength="250" placeholder="Portaria, km da rodovia, acesso..."></div>
-      <small id="edit_obra_geo_status" role="status" aria-live="polite"></small>
-    </aside>
-  </div>
-  <small id="edit_obra_cep_status" role="status" aria-live="polite">CEP opcional. Todos os campos podem ser preenchidos manualmente.</small>
-</div>
-      </div><div class="form-actions">
-        <button class="btn-salvar" type="button" data-acao-permissao="EMPRESAS_EDITAR" onclick="salvarEdicaoObra()">💾 Salvar obra</button>
-        <button class="btn-limpar" type="button" onclick="cancelarEdicaoEmpresa()">Cancelar</button>
-      </div>
     </section>
-
-    <section class="card emp-form" id="cardEdicaoCadastroEmpresa" hidden><div class="emp-form-scroll">
-      
-      <div class="edicao-aviso">Alterar o cadastro da empresa modifica os dados exibidos em todas as obras vinculadas a ela.
-      As obras, patrimônios, valores e assinaturas não serão alterados.</div>
-      <input type="hidden" id="edit_empresa_id">
-      <div class="empresa-form-grid">
-        <div><label>Código da empresa</label><input id="edit_empresa_codigo"></div>
-        <div><label>Nome da empresa</label><input id="edit_empresa_nome"></div>
-        <div><label>CNPJ</label><input id="edit_empresa_cnpj" placeholder="00.000.000/0000-00" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="empCnpjDigitado('edit_empresa_')">
-          <div class="emp-cnpj-acoes"><button type="button" id="edit_empresa_cnpj_buscar" class="btn-mini" onclick="empConsultarCnpj('edit_empresa_',true)">Consultar CNPJ</button><button type="button" class="btn-mini" id="edit_empresa_cnpj_aplicar" hidden onclick="empAplicarCnpj('edit_empresa_')">Aplicar dados consultados</button></div>
-          <small class="emp-cnpj-status" id="edit_empresa_cnpj_status" role="status" aria-live="polite"></small></div>
-        <div><label>Setor/descrição no cadastro da empresa</label><input id="edit_empresa_setor"></div>
-        <div><label>Endereço</label><input id="edit_empresa_endereco"></div>
-        <div><label>Cidade</label><input id="edit_empresa_cidade"></div>
-        <div><label>Estado / UF</label><input id="edit_empresa_estado"></div>
-        <div><label>CEP</label><input id="edit_empresa_cep"></div>
-        <div><label>Telefone</label><input id="edit_empresa_telefone"></div>
-        <div style="grid-column:span 3"><label>Observação</label><input id="edit_empresa_observacao"></div>
+</div></div></div>
+<div class="form-actions emp-etapa-acoes">
+      <button type="button" class="emp-outline emp-voltar" onclick="empEtapaPasso(-1)" hidden><i class="fa-solid fa-arrow-left"></i> Voltar</button>
+      <div class="emp-acoes-direita"><button type="button" class="emp-outline" onclick="exibirFormularioEmpresa()"><i class="fa-solid fa-xmark"></i> Cancelar</button>
+      <button type="button" class="emp-primary emp-continuar" onclick="empEtapaPasso(1)">Continuar <i class="fa-solid fa-arrow-right"></i></button>
+      <button type="button" class="btn-salvar" data-acao-permissao="EMPRESAS_EDITAR" onclick="salvarEdicaoObra()" hidden><i class="fa-solid fa-floppy-disk"></i> Salvar obra</button></div>
       </div>
-      </div><div class="form-actions">
-        <button type="button" class="btn-salvar" onclick="salvarEdicaoCadastroEmpresa()">💾 Salvar cadastro da empresa</button>
-        <button type="button" class="btn-limpar" onclick="cancelarEdicaoCadastroEmpresa()">Cancelar</button>
-      </div>
-    </section>
-
-      <section class="card emp-form" id="cardDetalheObra" hidden><div class="emp-form-scroll"><div id="empresaDetalheConteudo"></div></div><div class="form-actions"><button type="button" class="btn-limpar" onclick="exibirFormularioEmpresa()">Fechar</button></div></section>
+</section>
+<section class="card emp-form" id="cardEdicaoCadastroEmpresa" hidden><div class="emp-form-scroll">
+<div class="edicao-aviso">Alterar o cadastro da empresa modifica os dados exibidos em todas as obras vinculadas a ela. As obras, patrimônios, valores e assinaturas não serão alterados.</div>
+<input type="hidden" id="edit_empresa_id">
+<div class="emp-section-card"><h4><i class="fa-solid fa-building"></i> Dados jurídicos da empresa</h4><div class="emp-identity-grid">
+<div class="emp-span-2"><label for="edit_empresa_cnpj">CNPJ</label><div class="emp-inline"><input id="edit_empresa_cnpj" placeholder="00.000.000/0000-00" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="empCnpjDigitado('edit_empresa_')" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();if(!event.repeat)empConsultarCnpj('edit_empresa_',true);}"><button type="button" id="edit_empresa_cnpj_buscar" class="emp-search-btn" onclick="empConsultarCnpj('edit_empresa_',true)"><i class="fa-solid fa-magnifying-glass"></i> Consultar CNPJ</button></div><div class="emp-cnpj-acoes"><button type="button" class="emp-outline" id="edit_empresa_cnpj_aplicar" hidden onclick="empAplicarCnpj('edit_empresa_')">Aplicar dados consultados</button></div><small class="emp-cnpj-status" id="edit_empresa_cnpj_status" role="status" aria-live="polite"></small></div>
+<div class=""><label for="edit_empresa_codigo">Código da empresa *</label><input id="edit_empresa_codigo" placeholder="" ></div>
+<div class="emp-span-2"><label for="edit_empresa_nome">Nome / razão social *</label><input id="edit_empresa_nome" placeholder="" ></div>
+<div class=""><label for="edit_empresa_telefone">Telefone</label><input id="edit_empresa_telefone" placeholder=""  onblur="this.value=empFormatarTelefone(this.value)"></div>
+<div class="emp-span-3"><label for="edit_empresa_setor">Setor / descrição</label><input id="edit_empresa_setor" placeholder="" ></div>
+</div></div>
+<div class="emp-section-card"><h4><i class="fa-solid fa-map-location-dot"></i> Endereço fiscal</h4><div class="emp-identity-grid">
+<div><label for="edit_empresa_cep">CEP</label><div class="emp-inline"><input id="edit_empresa_cep" placeholder="00000-000" inputmode="numeric" maxlength="9" autocomplete="off" oninput="empCepFiscalDigitado('edit_empresa_')" onkeydown="if(event.key==='Enter'){event.preventDefault();event.stopPropagation();if(!event.repeat)empCepFiscalBuscar('edit_empresa_',true);}"><button type="button" id="edit_empresa_cep_buscar" class="emp-search-btn" aria-label="Consultar CEP da empresa" title="Consultar CEP" onclick="empCepFiscalBuscar('edit_empresa_',true)"><i class="fa-solid fa-magnifying-glass"></i></button></div><small id="edit_empresa_cep_status" class="emp-cnpj-status" role="status" aria-live="polite"></small></div>
+<div class=""><label for="edit_empresa_cidade">Município</label><input id="edit_empresa_cidade" placeholder="" ></div>
+<div class=""><label for="edit_empresa_estado">UF</label><input id="edit_empresa_estado" placeholder="" maxlength="2" list="empUfsLista"></div>
+<div class="emp-span-3"><label for="edit_empresa_endereco">Endereço (rua, número e bairro)</label><input id="edit_empresa_endereco" placeholder="" ></div>
+<div class="emp-span-3"><label for="edit_empresa_observacao">Observação</label><input id="edit_empresa_observacao" placeholder="" ></div>
+</div></div></div><div class="form-actions emp-etapa-acoes"><div class="emp-acoes-direita"><button type="button" class="emp-outline" onclick="cancelarEdicaoCadastroEmpresa()">Cancelar</button><button type="button" class="btn-salvar" onclick="salvarEdicaoCadastroEmpresa()"><i class="fa-solid fa-floppy-disk"></i> Salvar cadastro da empresa</button></div></div></section>
+<datalist id="empUfsLista"></datalist>
+      <section class="card emp-form" id="cardDetalheObra" hidden><div class="emp-form-scroll"><div id="empresaDetalheConteudo"></div></div></section>
       </div>
     </div>
   </div>
@@ -824,11 +880,12 @@ function empCnpjDigitado(p){
   if(c.length!==14){ctx.aviso.textContent=c?'Informe o CNPJ completo.':'';return;}
   ctx.campo.value=api.formatarCnpj(c);
   if(!api.cnpjValido(c)){ctx.aviso.textContent='Confira o CNPJ informado.';return;}
-  e.timer=setTimeout(()=>empConsultarCnpj(p,false),350);
+  ctx.aviso.textContent='Pressione Enter ou clique em Consultar CNPJ.';
 }
+function empFormatarTelefone(v){const n=String(v||'').replace(/\D/g,'');if(n.length===10||n.length===11)return '('+n.slice(0,2)+') '+n.slice(2,-4)+'-'+n.slice(-4);return String(v||'');}
 function empCnpjValores(d){
   return {nome:d.razao_social,cidade:d.municipio,estado:d.uf,
-    endereco:[d.logradouro,d.numero,d.complemento,d.bairro].filter(Boolean).join(', '),cep:d.cep,telefone:d.telefone};
+    endereco:[d.logradouro,d.numero,d.complemento,d.bairro].filter(Boolean).join(', '),cep:d.cep,telefone:empFormatarTelefone(d.telefone)};
 }
 async function empConsultarCnpj(p,manual=false){
   const ctx=empCnpjCtx(p);if(!ctx||!empCnpjAtivo(ctx))return;
@@ -853,7 +910,7 @@ async function empConsultarCnpj(p,manual=false){
     }
     ctx.aviso.textContent='CNPJ já cadastrado. Selecione a empresa existente acima.';return;
   }
-  ctx.aviso.textContent='Consultando BrasilAPI…';
+  ctx.aviso.textContent='Consultando CNPJ…';
   try{
     const d=await api.consultarCnpj(c);
     if(!atual())return;
@@ -867,7 +924,7 @@ async function empConsultarCnpj(p,manual=false){
     }
     e.dados={cnpj:c,valores};
     ctx.aplicar.hidden=!conflito;
-    ctx.aviso.textContent='BrasilAPI: '+d.razao_social+(d.situacao?' • '+d.situacao:'')+
+    ctx.aviso.textContent='Cadastro localizado'+(d.situacao?' · '+d.situacao:'')+
       (conflito?'. Campos já preenchidos foram mantidos. Use Aplicar dados consultados se desejar substituir.':'. Confira antes de salvar.');
   }catch(err){
     if(atual())ctx.aviso.textContent=err?.status===404?'CNPJ não encontrado. Confira ou preencha manualmente.':'Consulta indisponível. Tente novamente ou preencha manualmente.';
@@ -895,6 +952,7 @@ function preencherFormularioEmpresa(e){
 }
 function selecionarEmpresaExistente(){
   empCnpjResetar("");
+  empFiscalResetar("");
   const id=Number(campo("empresa_existente"));
   const e=empresas.find(x=>Number(x.id)===id);
   const campos=["nome","codigo_empresa","cnpj","cidade","estado","endereco","cep","telefone","observacao"];
@@ -904,6 +962,7 @@ function selecionarEmpresaExistente(){
     if(el) el.readOnly=!!e;
   });
   document.getElementById("cnpj_buscar").disabled=!!e;
+  document.getElementById("cep_buscar").disabled=!!e;
   document.getElementById("avisoEmpresaExistente").textContent=e
     ? `Vinculando nova obra a ${e.nome} (ID ${e.id}). Para corrigir CNPJ/endereço use "Editar cadastro da empresa" nos Detalhes.`
     : "Nova empresa: preencha os dados cadastrais e a primeira obra. Se a empresa já existir, selecione-a acima.";
@@ -962,7 +1021,8 @@ function aplicarAcoesEmpresaPorPermissao(){
     const p = el.getAttribute("data-acao-permissao");
     const pode = usuarioTemPermissaoEmpresaBDR(p);
     el.style.display = pode ? "" : "none";
-    el.hidden = !pode;
+    const ultimo=el.classList.contains("btn-salvar")?Array.from(el.closest(".emp-form")?.querySelectorAll("[data-painel]")||[]).pop():null;
+    el.hidden = !pode || !!ultimo?.hidden;
   });
 }
 
@@ -979,17 +1039,488 @@ function campo(id){
 }
 
 
+// Etapas de cadastro: os campos permanecem no mesmo formulário e conservam seus IDs.
+let empEtapaAtual=1;
+function empFormAtivo(){return document.querySelector('#empresaModal .emp-form:not([hidden])');}
+function empEtapaOcupada(){return !!empFormAtivo()?.querySelector('.btn-salvar:disabled');}
+function empAbrirEtapa(n){
+  const form=empFormAtivo();if(!form||empEtapaOcupada())return;
+  const paineis=[...form.querySelectorAll('[data-painel]')];
+  if(!paineis.length||!paineis.some(el=>Number(el.dataset.painel)===n))return;
+  empEtapaAtual=n;
+  paineis.forEach(el=>el.hidden=Number(el.dataset.painel)!==n);
+  form.querySelectorAll('[data-etapa]').forEach(el=>{
+    if(Number(el.dataset.etapa)===n)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
+  });
+  form.querySelector('.emp-voltar').hidden=n===1;
+  form.querySelector('.emp-continuar').hidden=n===paineis.length;
+  form.dataset.etapaAtual=String(n);
+  const salvar=form.querySelector('.btn-salvar');salvar.hidden=n!==paineis.length||!usuarioTemPermissaoEmpresaBDR(salvar.dataset.acaoPermissao);
+  form.querySelector('.emp-form-scroll').scrollTop=0;
+  const p=empModalTipo==='cadastro'?'novo_obra':'edit_obra';
+  if(n===paineis.length){obraInicializarMapa(p);empCarregarMunicipios(p);const cep=campo(p+'_cep').replace(/\D/g,'');const st=obraEstado(p);if(!obraPontoAtual(p)&&/^\d{8}$/.test(cep)&&st.cepMapa!==cep)obraBuscarCep(p,false);}
+  else obraRecolherMapa(p);
+}
+function empEtapaPasso(delta){
+  if(!empEtapaOcupada())empAbrirEtapa(empEtapaAtual+delta);
+}
+function empEtapaErro(n,msg){empAbrirEtapa(n);empAviso(msg);}
+function empEnderecoAtivo(p){return p==='novo_obra'?empModalTipo==='cadastro':empModalTipo==='obra';}
+function empEtapaLocal(p){return empEnderecoAtivo(p)&&!obraCampo(p,'painel')?.closest('[data-painel]')?.hidden;}
+
+// CEP fornece somente dados postais; geocodificação é independente.
+// Nenhuma coordenada é gravada até o usuário selecionar/confirmar um ponto.
+const empCepCache=new Map(),empCepPendentes=new Map();
+async function empJsonPublico(url,timeout=8000){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),timeout);
+  try{
+    const r=await fetch(url,{signal:c.signal,credentials:'omit',referrerPolicy:'no-referrer',headers:{Accept:'application/json'}});
+    if(!r.ok)throw new Error('Consulta indisponível');
+    return await r.json();
+  }finally{clearTimeout(t);}
+}
+function empPontoValido(lat,lng){
+  if(lat==null||lng==null||String(lat).trim()===''||String(lng).trim()==='')return null;
+  const a=Number(String(lat).replace(',','.')),b=Number(String(lng).replace(',','.'));
+  return Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180?{lat:a,lng:b}:null;
+}
+async function empConsultarCep(cep){
+  if(!/^\d{8}$/.test(cep))throw new Error('CEP inválido.');
+  if(empCepCache.has(cep))return empCepCache.get(cep);
+  if(empCepPendentes.has(cep))return empCepPendentes.get(cep);
+  const tarefa=(async()=>{
+    let dados;
+    try{
+      const d=await empJsonPublico('https://brasilapi.com.br/api/cep/v2/'+cep);
+      if(String(d?.cep??'').replace(/\D/g,'')!==cep||!d?.city||!d?.state)throw new Error('CEP inválido.');
+      dados={municipio:d.city,uf:d.state,bairro:d.neighborhood||'',logradouro:d.street||''};
+    }catch(_){
+      const d=await empJsonPublico('https://viacep.com.br/ws/'+cep+'/json/');
+      if(d.erro||String(d?.cep??'').replace(/\D/g,'')!==cep||!d.localidade||!d.uf)throw new Error('CEP não encontrado.');
+      dados={municipio:d.localidade,uf:d.uf,bairro:d.bairro||'',logradouro:d.logradouro||''};
+    }
+    if(empCepCache.size>=100)empCepCache.delete(empCepCache.keys().next().value);
+    empCepCache.set(cep,dados);return dados;
+  })();
+  empCepPendentes.set(cep,tarefa);
+  try{return await tarefa;}finally{empCepPendentes.delete(cep);}
+}
+const empCepFiscalEstados=new Map();
+function empFiscalEstado(p){if(!empCepFiscalEstados.has(p))empCepFiscalEstados.set(p,{req:0,timer:null,auto:{}});return empCepFiscalEstados.get(p);}
+function empFiscalResetar(p){
+  const s=empFiscalEstado(p);clearTimeout(s.timer);s.req++;s.auto={};
+  const msg=document.getElementById(p+'cep_status');if(msg)msg.textContent='';
+}
+function empFiscalAtivo(p){
+  const el=document.getElementById(p+'cep');
+  return el&&!el.readOnly&&(p?empModalTipo==='empresa':empModalTipo==='cadastro');
+}
+function empCepFiscalDigitado(p){
+  if(!empFiscalAtivo(p))return;
+  const s=empFiscalEstado(p),el=document.getElementById(p+'cep'),msg=document.getElementById(p+'cep_status');
+  const v=el.value.replace(/\D/g,'').slice(0,8);
+  el.value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v;clearTimeout(s.timer);s.req++;
+  msg.textContent='';
+  if(v.length===8)msg.textContent='Pressione Enter ou clique em Consultar CEP.';
+}
+async function empCepFiscalBuscar(p,manual=false){
+  if(!empFiscalAtivo(p))return;
+  const s=empFiscalEstado(p),cep=campo(p+'cep').replace(/\D/g,''),msg=document.getElementById(p+'cep_status');
+  clearTimeout(s.timer);
+  if(!/^\d{8}$/.test(cep)){msg.textContent='Informe 8 números.';return;}
+  const req=++s.req,atual=()=>empFiscalAtivo(p)&&s.req===req&&campo(p+'cep').replace(/\D/g,'')===cep;
+  msg.textContent='Consultando CEP...';
+  try{
+    const d=await empConsultarCep(cep);if(!atual())return;
+    const dados={cidade:d.municipio,estado:d.uf,endereco:[d.logradouro,d.bairro].filter(Boolean).join(', ')};
+    const conflitos=Object.entries(dados).filter(([k,v])=>v&&campo(p+k)&&campo(p+k)!==v&&campo(p+k)!==s.auto[k]);
+    const substituir=manual&&conflitos.length&&await empConfirmar('Substituir cidade, UF e/ou endereço fiscal pelos dados do CEP? Confira o número, bairro e complemento do endereço.');
+    if(!atual())return;
+    for(const [k,v] of Object.entries(dados)){
+      const el=document.getElementById(p+k);
+      if(v&&el&&(!el.value.trim()||el.value===s.auto[k]||substituir)){el.value=v;s.auto[k]=v;}
+    }
+    msg.textContent=conflitos.length&&!substituir?'CEP localizado. Campos preenchidos foram preservados.':'CEP localizado. Confira e complete número e complemento.';
+  }catch(_){if(atual())msg.textContent='CEP indisponível. Preencha manualmente.';}
+}
+const empMunicipiosCache=new Map();
+async function empCarregarMunicipios(p){
+  const uf=campo(p+'_uf').toUpperCase(),lista=obraCampo(p,'municipios');
+  if(!lista||!empUFs.includes(uf)||!empEnderecoAtivo(p)){lista?.replaceChildren();return;}
+  if(lista.dataset.uf===uf)return;
+  lista.replaceChildren();lista.dataset.uf='';
+  try{
+    if(!empMunicipiosCache.has(uf)){
+      const d=await empJsonPublico('https://brasilapi.com.br/api/ibge/municipios/v1/'+uf);
+      if(!Array.isArray(d))return;
+      empMunicipiosCache.set(uf,d.map(x=>String(x.nome||'')).filter(Boolean).sort((a,b)=>a.localeCompare(b,'pt-BR')));
+    }
+    if(!empEnderecoAtivo(p)||campo(p+'_uf').toUpperCase()!==uf)return;
+    lista.replaceChildren(...empMunicipiosCache.get(uf).map(nome=>new Option(nome,nome)));
+    lista.dataset.uf=uf;
+  }catch(_){/* Município permanece digitável se o serviço estiver indisponível. */}
+}
+
+// Mapa é carregado sob demanda; o formulário funciona mesmo sem internet.
+// Provedor de ruas: somente área visível, sem pré-cache/offline de mapas.
+// World Imagery: configuração de avaliação local, não habilitada em produção.
+// Antes de publicar, configure um serviço autorizado (ArcGIS Location Platform
+// ou outro provedor licenciado) em window.BDR_MAPA_SATELITE no próprio módulo.
+// https://developers.arcgis.com/rest/basemap-styles/service-data/
+// https://www.esri.com/en-us/legal/terms/web-site-service
+const empSateliteLocal=Object.freeze({
+  url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+  attribution:'Powered by Esri | Esri, Maxar, Earthstar Geographics, GIS User Community',
+  maxZoom:19
+});
+const empMapaRuas=Object.freeze({
+  url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>',
+  maxZoom:19
+});
+function empConfigSatelite(){
+  if(window.BDR_MAPA_SATELITE!=null)return window.BDR_MAPA_SATELITE;
+  return ['localhost','127.0.0.1','[::1]'].includes(window.location.hostname)?empSateliteLocal:null;
+}
+const empMapas=new Map();
+let empLeafletPendente=null;
+function empMapaEstado(p){if(!empMapas.has(p))empMapas.set(p,{map:null,marker:null,centro:null,selecionando:true,tilesOk:false,satelite:false,sateliteDesejado:false,tilesTimer:null});return empMapas.get(p);}
+function empCarregarLeaflet(){
+  if(window.L?.map&&document.querySelector('#empLeafletCss')?.sheet)return Promise.resolve(window.L);
+  if(empLeafletPendente)return empLeafletPendente;
+  empLeafletPendente=new Promise((resolve,reject)=>{
+    const antigaCss=document.getElementById('empLeafletCss'),antigoJs=document.getElementById('empLeafletJs');
+    antigaCss?.remove();antigoJs?.remove();
+    const css=document.createElement('link'),js=document.createElement('script');
+    css.id='empLeafletCss';css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    css.integrity='sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';css.crossOrigin='anonymous';
+    js.id='empLeafletJs';js.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    js.integrity='sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';js.crossOrigin='anonymous';
+    let cssOk=false,jsOk=false,done=false;
+    const finalizar=()=>{if(!done&&cssOk&&jsOk&&window.L?.map){done=true;clearTimeout(timer);resolve(window.L);}};
+    const falhar=()=>{if(done)return;done=true;clearTimeout(timer);css.remove();js.remove();reject(new Error('Mapa indisponível.'));};
+    const timer=setTimeout(falhar,10000);
+    css.onload=()=>{cssOk=true;finalizar();};js.onload=()=>{jsOk=true;finalizar();};css.onerror=js.onerror=falhar;
+    document.head.append(css,js);
+  }).finally(()=>{empLeafletPendente=null;});
+  return empLeafletPendente;
+}
+function obraMapaPlaceholder(p,msg,tentar=false){
+  const el=obraCampo(p,'map_placeholder');if(!el)return;
+  el.hidden=!msg;el.querySelector('span').textContent=msg||'';
+  el.querySelector('button').hidden=!tentar;
+}
+function obraPontoAtual(p){return empPontoValido(campo(p+'_latitude'),campo(p+'_longitude'));}
+function obraMapaSelecaoVisual(p){
+  const s=empMapaEstado(p),btn=obraCampo(p,'select_btn'),map=obraCampo(p,'map');
+  btn?.setAttribute('aria-pressed',String(s.selecionando));
+  map?.classList.toggle('emp-selecting',s.selecionando);
+}
+function obraMarcadorSincronizar(p,centralizar=false){
+  const s=empMapaEstado(p),ponto=obraPontoAtual(p)||s.sugestao;if(!s.map)return;
+  if(!ponto){s.marker?.remove();s.marker=null;return;}
+  const pos=[ponto.lat,ponto.lng],nome=campo(p==='novo_obra'?'setor_obra':'edit_nome_obra')||'Local da obra';
+  const local=[campo(p+'_municipio'),campo(p+'_uf')].filter(Boolean).join(' / ');
+  const label=document.createElement('span');label.textContent=(obraPontoAtual(p)?'':'Sugestão · ')+nome+(local?' · '+local:'');
+  if(!s.marker){
+    const icon=L.divIcon({className:'emp-map-pin',iconSize:[30,40],iconAnchor:[15,38],tooltipAnchor:[0,-35],html:'<svg viewBox="0 0 32 42" width="30" height="40" aria-hidden="true"><path d="M16 40C12 32 1 23 1 15a15 15 0 1 1 30 0c0 8-11 17-15 25Z" fill="#b31320" stroke="white" stroke-width="1.5"/><circle cx="16" cy="15" r="6" fill="white"/></svg>'});
+    s.marker=L.marker(pos,{icon,draggable:true,title:'Ponto da obra',alt:'Ponto da obra'}).addTo(s.map);
+    s.marker.bindTooltip(label,{direction:'top',permanent:true,offset:[0,-2]});
+    s.marker.on('click',()=>{if(s.sugestao&&!obraPontoAtual(p)){const q=s.marker.getLatLng();obraDefinirPonto(p,q.lat,q.lng,'Localização confirmada.');}});
+    s.marker.on('dragend',()=>{if(empEnderecoAtivo(p)){const q=s.marker.getLatLng();obraDefinirPonto(p,q.lat,q.lng,'Ponto ajustado no mapa. Confira se corresponde à entrada da obra.');}});
+  }else{s.marker.setLatLng(pos);s.marker.setTooltipContent(label);}
+  if(centralizar)s.map.setView(pos,Math.max(s.map.getZoom(),16));
+}
+function obraDefinirPonto(p,lat,lng,msg,centralizar=false){
+  if(!empEnderecoAtivo(p)||empEtapaOcupada())return;
+  const ponto=empPontoValido(lat,lng);if(!ponto)return;
+  obraEstado(p).geoReq++;empMapaEstado(p).sugestao=null;
+  obraCampo(p,'latitude').value=ponto.lat.toFixed(6);obraCampo(p,'longitude').value=ponto.lng.toFixed(6);
+  obraMarcadorSincronizar(p,centralizar);obraMensagem(p,'geo',msg);
+}
+// Geocodificação deliberada, somente por ação do usuário; sem autocomplete.
+// Política: https://operations.osmfoundation.org/policies/nominatim/
+// Nominatim público: apenas avaliação local, um operador e endereços públicos.
+// Produção: configurar um endpoint HTTPS autorizado (compatível JSONv2) com
+// identificação, cache e limite global por aplicação; não usar dados confidenciais.
+// Configuração em tempo de execução: window.BDR_GEOCODIFICADOR_URL ou
+// localStorage.setItem('BDR_GEOCODIFICADOR_URL', 'https://.../search').
+const empGeoCache=new Map(),empGeoCacheKey='bdr-geo-cache-20261214';
+const empGeoNormalizar=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const empGeoUF={AC:'Acre',AL:'Alagoas',AP:'Amapá',AM:'Amazonas',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MT:'Mato Grosso',MS:'Mato Grosso do Sul',MG:'Minas Gerais',PA:'Pará',PB:'Paraíba',PR:'Paraná',PE:'Pernambuco',PI:'Piauí',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RS:'Rio Grande do Sul',RO:'Rondônia',RR:'Roraima',SC:'Santa Catarina',SP:'São Paulo',SE:'Sergipe',TO:'Tocantins'};
+function empGeoRua(v){return empGeoNormalizar(v).replace(/^(r|av|rod|trav) /,m=>({'r ':'rua ','av ':'avenida ','rod ':'rodovia ','trav ':'travessa '}[m]));}
+function empGeoValidar(r,d,nivel='rua'){
+  const a=r?.address||{},n=empGeoNormalizar,uf=String(d.uf||'').toUpperCase();
+  if(a.country_code!=='br'||!empGeoUF[uf])return null;
+  const iso=String(a['ISO3166-2-lvl4']||'').toUpperCase();
+  if(iso?iso!=='BR-'+uf:![empGeoUF[uf],uf].some(v=>n(v)===n(a.state)))return null;
+  if(![a.city,a.town,a.village,a.municipality,a.county].some(v=>v&&n(v)===n(d.municipio)))return null;
+  const ponto=empPontoValido(r.lat,r.lon);if(!ponto)return null;
+  const bairros=[a.suburb,a.neighbourhood,a.quarter,a.city_district,a.borough,a.hamlet].filter(Boolean);
+  const bairro=!!d.bairro&&bairros.some(v=>n(v)===n(d.bairro));
+  const cep=String(a.postcode||'').replace(/\D/g,''),cepIgual=cep.length===8&&cep===d.cep;
+  const rua=!!d.logradouro&&[a.road,a.pedestrian,a.residential,a.highway,a.street,a.footway,a.path].some(v=>v&&empGeoRua(v)===empGeoRua(d.logradouro));
+  const tipo=String(r.addresstype||r.type||'');
+  const nome=n(r.name||String(r.display_name||'').split(',')[0]);
+  if(nivel==='rua'){
+    // CEP do OSM pode divergir: é apenas um critério de ordenação.
+    if(!rua|| (d.bairro&&bairros.length&&!bairro&&!cepIgual))return null;
+    const numero=!!d.numero&&!!a.house_number&&n(a.house_number)===n(d.numero);
+    return {...ponto,nivel,numero,bairro,cepIgual,score:(numero?16:0)+(bairro?8:0)+(cepIgual?4:0)};
+  }
+  if(nivel==='bairro'){
+    if(!d.bairro||!bairro||nome!==n(d.bairro)||!['suburb','neighbourhood','quarter','city_district','borough','hamlet','administrative'].includes(tipo))return null;
+  }else if(nivel==='municipio'){
+    if(nome!==n(d.municipio)||!['city','town','village','municipality','county','administrative'].includes(tipo))return null;
+  }else return null;
+  return {...ponto,nivel,score:0};
+}
+function empGeoConfig(){
+  const local=['localhost','127.0.0.1','[::1]'].includes(window.location.hostname);
+  let cfg=window.BDR_GEOCODIFICADOR_URL;
+  if(cfg==null)try{cfg=localStorage.getItem('BDR_GEOCODIFICADOR_URL');}catch(_){}
+  if(cfg==null&&local)cfg='https://nominatim.openstreetmap.org/search';
+  if(!cfg)return null;
+  let url;try{url=new URL(cfg,window.location.origin);}catch(_){return null;}
+  if(url.protocol!=='https:')return null;
+  const publico=url.hostname==='nominatim.openstreetmap.org';
+  if(publico&&(!local||url.pathname!=='/search'))return null;
+  return {url:url.href,publico};
+}
+function empGeoLerCache(chave){
+  let item=empGeoCache.get(chave);
+  if(!item)try{item=JSON.parse(localStorage.getItem(empGeoCacheKey)||'{}')[chave];}catch(_){}
+  return item&&Date.now()-item.data<7*86400000&&Array.isArray(item.lista)?item.lista:undefined;
+}
+function empGeoSalvarCache(chave,lista){
+  const item={data:Date.now(),lista};
+  if(empGeoCache.size>=100)empGeoCache.delete(empGeoCache.keys().next().value);
+  empGeoCache.set(chave,item);
+  try{
+    const cache=JSON.parse(localStorage.getItem(empGeoCacheKey)||'{}');
+    cache[chave]=item;
+    const novos=Object.entries(cache).filter(([,v])=>Date.now()-v.data<7*86400000).sort((a,b)=>b[1].data-a[1].data).slice(0,100);
+    localStorage.setItem(empGeoCacheKey,JSON.stringify(Object.fromEntries(novos)));
+  }catch(_){}
+}
+async function empGeoRequisitar(cfg,q,atual){
+  const chave=cfg.url+'|'+q;
+  const cache=empGeoLerCache(chave);if(cache!==undefined)return cache;
+  const executar=async()=>{
+    if(!atual())return [];
+    const salvo=empGeoLerCache(chave);if(salvo!==undefined)return salvo;
+    if(cfg.publico){
+      // Web Locks e registro compartilhado entre abas do mesmo Live Server.
+      const k='bdr-geo-ultima-requisicao',ultima=Number(localStorage.getItem(k)||0);
+      await new Promise(r=>setTimeout(r,Math.max(0,1100-(Date.now()-ultima))));
+      if(!atual())return [];
+      localStorage.setItem(k,String(Date.now()));
+    }
+    const url=new URL(cfg.url);
+    for(const [k,v] of Object.entries({q,format:'jsonv2',addressdetails:'1',countrycodes:'br',limit:'5','accept-language':'pt-BR'}))url.searchParams.set(k,v);
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);
+    try{
+      const r=await fetch(url,{signal:c.signal,credentials:'omit',cache:'no-store',referrerPolicy:'strict-origin-when-cross-origin',headers:{Accept:'application/json'}});
+      if(!r.ok)throw Error('Geocodificação indisponível');
+      const lista=await r.json();if(!Array.isArray(lista))throw Error('Resposta inválida');
+      empGeoSalvarCache(chave,lista);return lista;
+    }finally{clearTimeout(t);}
+  };
+  if(cfg.publico){
+    if(!navigator.locks?.request)throw Error('Controle de consultas indisponível');
+    return navigator.locks.request('bdr-geocodificador-publico',executar);
+  }
+  return executar(); // O endpoint autorizado deve controlar a taxa global.
+}
+async function empGeoConsultar(d,atual,cfg=empGeoConfig()){
+  if(!cfg||!d.municipio||!empGeoUF[String(d.uf).toUpperCase()])return null;
+  const final=[d.municipio,empGeoUF[String(d.uf).toUpperCase()],'Brasil'];
+  const numero=/^\d+[a-zA-Z]?$/.test(d.numero)?d.numero:'';
+  const etapas=[];
+  if(d.logradouro){
+    if(numero)etapas.push(['rua',[d.logradouro,numero,d.bairro,...final]]);
+    // A consulta sem bairro reproduz a busca que funcionou no console;
+    // bairro continua sendo validado na resposta.
+    etapas.push(['rua',[d.logradouro,...final]]);
+    if(d.bairro)etapas.push(['rua',[d.logradouro,d.bairro,...final]]);
+  }
+  if(d.bairro)etapas.push(['bairro',[d.bairro,...final]]);
+  etapas.push(['municipio',final]);
+  for(const [nivel,partes] of etapas){
+    if(!atual())return null;
+    const lista=await empGeoRequisitar(cfg,partes.filter(Boolean).join(', '),atual);
+    if(!atual())return null;
+    const pontos=lista.map(x=>empGeoValidar(x,d,nivel)).filter(Boolean).sort((a,b)=>b.score-a.score);
+    if(pontos.length)return {...pontos[0],alternativas:pontos.length};
+  }
+  return null;
+}
+function empGeoZoom(ponto){return ponto.nivel==='rua'?(ponto.numero?18:16):ponto.nivel==='bairro'?14:12;}
+function obraMapaCentralizarCep(p,centro){
+  const s=empMapaEstado(p);if(obraPontoAtual(p))return;
+  s.centro=centro;s.sugestao=centro?.nivel==='rua'?centro:null;
+  if(s.map){if(centro)s.map.setView([centro.lat,centro.lng],empGeoZoom(centro));else s.map.setView([-15.6,-55.8],5);obraMarcadorSincronizar(p);}
+  let msg='Não encontramos uma localização confiável. Selecione o ponto no mapa ou importe as coordenadas.';
+  if(centro?.nivel==='rua')msg=(centro.numero?'Número localizado (aproximado).':'Rua localizada (aproximada).')+(centro.bairro?'': ' Bairro não confirmado.')+(centro.alternativas>1?' Há mais de um trecho.':'')+' Ajuste e confirme o marcador.';
+  else if(centro?.nivel==='bairro')msg='Somente o bairro foi localizado. Selecione o ponto exato da obra no mapa.';
+  else if(centro?.nivel==='municipio')msg='Somente o município foi localizado. Nenhum ponto da obra foi sugerido.';
+  obraMensagem(p,'geo',msg);
+}
+async function obraInicializarMapa(p){
+  if(!empEtapaLocal(p))return;
+  const s=empMapaEstado(p);
+  if(s.map){
+    requestAnimationFrame(()=>{if(empEtapaLocal(p)&&s.map){s.map.invalidateSize();obraMarcadorSincronizar(p);}});
+    return;
+  }
+  if(s.carregando)return;
+  s.carregando=true;obraMapaPlaceholder(p,'Carregando mapa...');
+  const versao=obraEstado(p).versao;
+  try{
+    const L=await empCarregarLeaflet();
+    if(!empEtapaLocal(p)||versao!==obraEstado(p).versao)return;
+    const ponto=obraPontoAtual(p),centro=ponto||s.centro;
+    const map=s.map=L.map(obraCampo(p,'map'),{zoomControl:true,minZoom:3,maxZoom:19,worldCopyJump:true,scrollWheelZoom:true})
+      .setView(centro?[centro.lat,centro.lng]:[-15.6,-55.8],ponto?16:centro?empGeoZoom(centro):5);
+    // Em dispositivos de toque, a legenda volta após 1,5 s sem interação.
+    const legendaEl=map.getContainer();
+    let legendaTimer=null;
+    const ocultarLegenda=()=>{clearTimeout(legendaTimer);legendaEl.classList.add('emp-label-hidden');};
+    const restaurarLegenda=()=>{clearTimeout(legendaTimer);legendaTimer=setTimeout(()=>legendaEl.classList.remove('emp-label-hidden'),1500);};
+    const toqueInicio=()=>ocultarLegenda();
+    const toqueFim=()=>restaurarLegenda();
+    legendaEl.addEventListener('touchstart',toqueInicio,{passive:true});
+    legendaEl.addEventListener('touchmove',toqueInicio,{passive:true});
+    legendaEl.addEventListener('touchend',toqueFim,{passive:true});
+    legendaEl.addEventListener('touchcancel',toqueFim,{passive:true});
+    map.on('unload',()=>{
+      clearTimeout(legendaTimer);legendaEl.classList.remove('emp-label-hidden');
+      legendaEl.removeEventListener('touchstart',toqueInicio);
+      legendaEl.removeEventListener('touchmove',toqueInicio);
+      legendaEl.removeEventListener('touchend',toqueFim);
+      legendaEl.removeEventListener('touchcancel',toqueFim);
+    });
+    map.attributionControl?.addAttribution('Geocodificação: &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>');
+    s.selecionando=!ponto;
+    obraTrocarCamada(p,s.sateliteDesejado);
+    map.on('click',e=>{
+      if(!empEtapaLocal(p)||!s.tilesOk)return;
+      if(!s.selecionando){obraMensagem(p,'geo','Clique em Selecionar no mapa para alterar o ponto ou arraste o marcador.');return;}
+      const q=e.latlng.wrap();obraDefinirPonto(p,q.lat,q.lng,'Ponto selecionado. Arraste o marcador até a entrada exata, se necessário.');
+    });
+    obraMarcadorSincronizar(p);
+    obraMapaSelecaoVisual(p);
+    if(!campo(p+'_latitude')&&!s.centro)obraMensagem(p,'geo','Navegue pelo mapa e clique no local desejado. Nenhum ponto foi definido.');
+    requestAnimationFrame(()=>map.invalidateSize());
+  }catch(_){if(empEtapaLocal(p)){clearTimeout(s.tilesTimer);s.tilesTimer=null;s.layer=null;if(s.map){s.map.remove();s.map=null;s.marker=null;}obraMapaPlaceholder(p,'Mapa indisponível. Você ainda pode informar as coordenadas manualmente.',true);}}
+  finally{
+    s.carregando=false;
+    if(empEtapaLocal(p)&&versao!==obraEstado(p).versao&&!s.map)obraInicializarMapa(p);
+  }
+}
+function obraSelecionarMapa(p){
+  const s=empMapaEstado(p);
+  if(!s.map||!s.tilesOk){obraMensagem(p,'geo','Aguarde o mapa carregar ou informe as coordenadas manualmente.');if(!s.map)obraInicializarMapa(p);return;}
+  s.selecionando=true;obraMapaSelecaoVisual(p);
+  obraMensagem(p,'geo','Clique em qualquer ponto do mapa para definir a localização da obra.');
+}
+function obraLimparPonto(p){
+  if(empEtapaOcupada())return;
+  obraEstado(p).geoReq++;empMapaEstado(p).sugestao=null;
+  obraCampo(p,'latitude').value='';obraCampo(p,'longitude').value='';
+  const s=empMapaEstado(p);s.sugestao=null;s.selecionando=true;
+  obraMarcadorSincronizar(p);obraMapaSelecaoVisual(p);obraMensagem(p,'geo','Ponto removido. Defina outro no mapa ou deixe sem coordenadas.');
+}
+function obraCoordenadaDigitada(p){
+  obraEstado(p).geoReq++;
+  const ponto=obraPontoAtual(p);empMapaEstado(p).sugestao=null;
+  obraMarcadorSincronizar(p,!!ponto);
+  obraMensagem(p,'geo',ponto?'Coordenadas informadas manualmente. Confira o ponto no mapa.':'Informe latitude e longitude válidas juntas, ou deixe ambas vazias.');
+}
+function obraCamadaVisual(p,satelite){
+  obraCampo(p,'painel')?.querySelectorAll('.emp-map-layers button').forEach((b,i)=>{
+    const ativo=i===Number(satelite);
+    b.classList.toggle('emp-layer-active',ativo);b.setAttribute('aria-pressed',String(ativo));
+  });
+}
+function obraTrocarCamada(p,satelite){
+  const s=empMapaEstado(p),cfg=satelite?empConfigSatelite():empMapaRuas;
+  if(satelite&&(!cfg||typeof cfg.url!=='string'||!cfg.url.startsWith('https://')||!cfg.attribution||!['{z}','{x}','{y}'].every(t=>cfg.url.includes(t)))){
+    obraMensagem(p,'geo','Satélite indisponível: configure um provedor autorizado. O mapa de ruas permanece disponível.');
+    if(!s.layer){s.sateliteDesejado=false;if(s.map)obraTrocarCamada(p,false);}
+    return;
+  }
+  s.sateliteDesejado=satelite;
+  if(!s.map){obraInicializarMapa(p);return;}
+  if(s.satelite===satelite&&s.layer&&s.tilesOk)return;
+  if(s.satelite===satelite&&s.layer&&s.tilesTimer!==null)return;
+  const maxNativeZoom=Number.isInteger(cfg.maxZoom)?Math.max(0,Math.min(19,cfg.maxZoom)):19;
+  // Satelite: amplia digitalmente os tiles nativos, sem solicitar niveis inexistentes.
+  const camada=L.tileLayer(cfg.url,{maxZoom:satelite?22:19,maxNativeZoom,attribution:cfg.attribution});
+  const anterior=s.layer;
+  clearTimeout(s.tilesTimer);s.tilesTimer=null;
+  s.layer=camada;s.tilesOk=false;s.satelite=satelite;
+  const ativa=()=>s.layer===camada&&!!s.map;
+  const pararTimer=()=>{clearTimeout(s.tilesTimer);s.tilesTimer=null;};
+  const falhar=()=>{
+    if(!ativa()||s.tilesOk)return;
+    pararTimer();
+    if(satelite){obraTrocarCamada(p,false);obraMensagem(p,'geo','Satélite indisponível. Mapa de ruas restaurado.');}
+    else obraMapaPlaceholder(p,'Não foi possível carregar as imagens do mapa. Verifique sua conexão.',true);
+  };
+  let erros=0;
+  const aguardar=()=>{if(!ativa())return;pararTimer();s.tilesOk=false;erros=0;s.tilesTimer=setTimeout(falhar,12000);};
+  camada.on('loading',aguardar);
+  camada.on('tileload',()=>{if(ativa()){s.tilesOk=true;pararTimer();obraMapaPlaceholder(p,'');}});
+  camada.on('tileerror',()=>{if(ativa())erros++;});
+  camada.on('load',()=>{if(ativa()&&!s.tilesOk&&erros)falhar();});
+  obraCamadaVisual(p,satelite);
+  obraMapaPlaceholder(p,satelite?'Carregando satélite...':'Carregando mapa...');
+  aguardar();
+  if(anterior)s.map.removeLayer(anterior);
+  s.map.setMaxZoom(satelite?22:19);
+  camada.addTo(s.map);
+  s.map.invalidateSize();
+}
+function obraVerMapa(p){obraTrocarCamada(p,false);}
+function obraVerSatelite(p){obraTrocarCamada(p,true);}
+function obraExpandirMapa(p){
+  const painel=obraCampo(p,'painel'),card=painel?.querySelector('.emp-map-card');if(!card)return;
+  const aberto=card.classList.toggle('emp-map-expanded');painel.classList.toggle('emp-map-expanded-layout',aberto);
+  const botao=card.querySelector('.emp-map-full');botao.title=aberto?'Reduzir mapa':'Ampliar mapa';botao.setAttribute('aria-label',botao.title);botao.querySelector('i').className='fa-solid '+(aberto?'fa-compress':'fa-expand');
+  requestAnimationFrame(()=>empMapaEstado(p).map?.invalidateSize());
+}
+function obraRecolherMapa(p){
+  const painel=obraCampo(p,'painel');
+  if(painel?.classList.contains('emp-map-expanded-layout'))obraExpandirMapa(p);
+}
+function obraResetarMapa(p){
+  const s=empMapaEstado(p);
+  clearTimeout(s.tilesTimer);s.tilesTimer=null;
+  if(s.map){s.map.remove();s.map=null;s.marker=null;}
+  s.sateliteDesejado=false;
+  s.centro=null;s.sugestao=null;s.layer=null;s.satelite=false;s.tilesOk=false;s.selecionando=true;
+  obraCamadaVisual(p,false);
+  obraRecolherMapa(p);obraMapaSelecaoVisual(p);
+  obraMapaPlaceholder(p,'Carregando mapa...');
+  const busca=obraCampo(p,'busca_mapa');if(busca)busca.value='';
+}
+function obraAjudaMapa(){
+  empAviso('Busque o CEP para localizar a região aproximada. Use a busca pública somente para endereços públicos, não confidenciais, em avaliação local por um operador. Política: https://operations.osmfoundation.org/policies/nominatim/. Em produção, configure um geocodificador autorizado com limite global de requisições. Navegue, amplie e use Selecionar no mapa; clique ou toque no ponto exato e arraste o marcador.\n\nUse o GPS somente quando estiver na obra. O endereço postal não muda ao mover o marcador. Alterne entre Mapa e Satélite sem perder o ponto selecionado. Ambos precisam de internet. O satélite está disponível para avaliação local; em produção é necessário um provedor autorizado.');
+}
+
 const obraEnderecoCampos=["cep","municipio","uf","bairro","logradouro","numero","complemento","referencia","latitude","longitude"];
 const obraEnderecoEstado=new Map();
 function obraEstado(p){if(!obraEnderecoEstado.has(p))obraEnderecoEstado.set(p,{versao:0,cepReq:0,geoReq:0,auto:{},timer:null});return obraEnderecoEstado.get(p);}
+function obraCancelarConsultas(p){const s=obraEstado(p);clearTimeout(s.timer);s.versao++;s.cepReq++;s.geoReq++;}
 function obraCampo(p,k){return document.getElementById(p+'_'+k);}
-function obraMensagem(p,k,msg){const el=obraCampo(p,k+'_status');if(el)el.textContent=msg;}
+function obraMensagem(p,k,msg){const el=obraCampo(p,k+'_status');if(el){el.textContent=msg;if(k==='cep')el.classList.toggle('emp-cep-ok',msg.startsWith('CEP localizado'));}}
 function obraPreencherEndereco(p,dados={}){
-  const s=obraEstado(p);clearTimeout(s.timer);s.versao++;s.cepReq++;s.geoReq++;s.auto={};
+  const s=obraEstado(p);clearTimeout(s.timer);s.versao++;s.cepReq++;s.geoReq++;s.auto={};s.cepMapa=null;obraResetarMapa(p);
   for(const k of obraEnderecoCampos){const el=obraCampo(p,k);if(el)el.value=String(dados?.[k]??'');}
   const cep=obraCampo(p,'cep');if(/^\d{8}$/.test(cep.value))cep.value=cep.value.replace(/^(\d{5})(\d{3})$/,'$1-$2');
-  obraMensagem(p,'cep','CEP opcional. Todos os campos podem ser preenchidos manualmente.');
-  obraMensagem(p,'geo','');
+  obraMensagem(p,'cep','CEP opcional. Preenchimento manual disponível.');
+  obraMensagem(p,'geo','Clique no mapa para definir a localização da obra.');
   const link=obraCampo(p,'mapa_texto'),painel=obraCampo(p,'importar_painel');if(link)link.value='';if(painel)painel.open=false;
 }
 function obraLerEndereco(p){
@@ -1001,31 +1532,58 @@ function obraLerEndereco(p){
   if(d.latitude!==undefined){const lat=Number(d.latitude.replace(',','.')),lng=Number(d.longitude.replace(',','.'));if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)throw Error('Coordenadas inválidas.');d.latitude=lat;d.longitude=lng;}
   return d;
 }
+function obraEnderecoGeoDigitado(p){
+  const s=obraEstado(p);s.geoReq++;
+  if(!obraPontoAtual(p)){
+    const m=empMapaEstado(p);m.centro=null;m.sugestao=null;obraMarcadorSincronizar(p);
+    obraMensagem(p,'geo','Endereço alterado. Consulte o CEP novamente para localizar no mapa.');
+  }else obraMensagem(p,'geo','Endereço alterado. Confira o ponto confirmado; nenhuma coordenada foi alterada.');
+}
 function obraCepDigitado(p){
   const s=obraEstado(p),el=obraCampo(p,'cep'),v=el.value.replace(/\D/g,'').slice(0,8);
-  el.value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v;clearTimeout(s.timer);s.cepReq++;
-  if(v.length===8)s.timer=setTimeout(()=>obraBuscarCep(p,false),350);
+  el.value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v;clearTimeout(s.timer);s.cepReq++;s.geoReq++;
+  if(!obraPontoAtual(p)){const m=empMapaEstado(p);m.sugestao=null;m.centro=null;obraMarcadorSincronizar(p);obraMensagem(p,'geo','Consulte o novo CEP para localizar o endereço.');}
+  if(v.length===8)obraMensagem(p,'cep','Pressione Enter ou clique em Buscar CEP.');
   else obraMensagem(p,'cep','Informe 8 números para buscar ou preencha manualmente.');
 }
 async function obraBuscarCep(p,manual=false){
+  if(!empEnderecoAtivo(p)||empEtapaOcupada())return;
   const s=obraEstado(p);clearTimeout(s.timer);const cep=campo(p+'_cep').replace(/\D/g,'');
   if(!/^\d{8}$/.test(cep)){obraMensagem(p,'cep','Informe um CEP com 8 números.');return;}
-  const req=++s.cepReq,versao=s.versao;const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000);
+  const req=++s.cepReq,versao=s.versao,geoReq=++s.geoReq;
+  if(!obraPontoAtual(p)){const m=empMapaEstado(p);m.sugestao=null;m.centro=null;obraMarcadorSincronizar(p);}
+  const atual=()=>empEnderecoAtivo(p)&&req===s.cepReq&&versao===s.versao&&campo(p+'_cep').replace(/\D/g,'')===cep;
   obraMensagem(p,'cep','Consultando CEP...');
   try{
-    const resp=await fetch('https://viacep.com.br/ws/'+cep+'/json/',{signal:ctrl.signal});
-    if(!resp.ok)throw Error('Consulta indisponível');
-    const d=await resp.json();
-    if(req!==s.cepReq||versao!==s.versao||campo(p+'_cep').replace(/\D/g,'')!==cep)return;
-    if(d.erro){obraMensagem(p,'cep','CEP não encontrado. Preencha o endereço manualmente.');return;}
-    const dados={municipio:d.localidade,uf:d.uf,bairro:d.bairro,logradouro:d.logradouro};
+    const d=await empConsultarCep(cep);if(!atual())return;
+    const dados={municipio:d.municipio,uf:d.uf,bairro:d.bairro,logradouro:d.logradouro};
     const conflitos=Object.entries(dados).filter(([k,v])=>v&&campo(p+'_'+k)&&campo(p+'_'+k)!==v&&campo(p+'_'+k)!==s.auto[k]);
     const substituir=manual&&conflitos.length&&await empConfirmar('Substituir os campos de endereço já preenchidos pelos dados do CEP? Número, complemento e coordenadas serão mantidos.');
-    if(req!==s.cepReq||versao!==s.versao||campo(p+'_cep').replace(/\D/g,'')!==cep)return;
-    for(const [k,v] of Object.entries(dados)){if(!v)continue;const el=obraCampo(p,k);if(!el.value||el.value===s.auto[k]||substituir){el.value=v;s.auto[k]=v;}}
-    obraMensagem(p,'cep',conflitos.length&&!substituir?'CEP encontrado. Campos manuais preservados; confira se pertencem ao novo CEP.':(!d.logradouro?'CEP encontrado, sem logradouro específico. Informe rua, bairro e número reais da obra.':'CEP encontrado. Confira os dados e complete número e referência.'));
-  }catch(e){if(req===s.cepReq&&versao===s.versao)obraMensagem(p,'cep','Consulta indisponível. Preencha manualmente ou tente novamente.');}
-  finally{clearTimeout(timer);}
+    if(!atual())return;
+    for(const [k,v] of Object.entries(dados)){
+      const el=obraCampo(p,k);
+      if(!v){if(el.value===s.auto[k]){el.value='';delete s.auto[k];}continue;}
+      if(!el.value.trim()||el.value===s.auto[k]||substituir){el.value=v;s.auto[k]=v;}
+    }
+    obraMensagem(p,'cep',conflitos.length&&!substituir?'CEP localizado. Campos manuais preservados. Confira o endereço.':d.logradouro?'CEP localizado. Confira os dados.':'CEP localizado. Informe o logradouro.');
+    empCarregarMunicipios(p);
+    s.cepMapa=cep;
+    if(obraPontoAtual(p)){obraMensagem(p,'geo','Ponto confirmado mantido. Confira se corresponde ao endereço atualizado.');return;}
+    const endereco={cep,...Object.fromEntries(['logradouro','numero','bairro','municipio','uf'].map(k=>[k,campo(p+'_'+k)]))};
+    const vigente=()=>atual()&&s.geoReq===geoReq&&!obraPontoAtual(p)&&Object.entries(endereco).every(([k,v])=>k==='cep'||campo(p+'_'+k)===v);
+    if(!vigente())return;
+    if(!manual){obraMensagem(p,'geo','Endereço preenchido. Pressione Enter no CEP ou clique em Buscar CEP para localizar no mapa.');return;}
+    if(conflitos.length&&!substituir){obraMensagem(p,'geo','Confira os dados que divergem do CEP antes de localizar no mapa.');return;}
+    const cfg=empGeoConfig();
+    if(!cfg){obraMensagem(p,'geo','Busca geográfica requer um provedor autorizado. Selecione no mapa ou importe coordenadas.');return;}
+    obraMensagem(p,'geo','Buscando o endereço no mapa...');
+    try{
+      const ponto=await empGeoConsultar(endereco,vigente,cfg);
+      if(vigente())obraMapaCentralizarCep(p,ponto);
+    }catch(_){
+      if(vigente()){obraMapaCentralizarCep(p,null);obraMensagem(p,'geo','Busca geográfica indisponível. Tente novamente ou selecione o ponto manualmente.');}
+    }
+  }catch(_){if(atual())obraMensagem(p,'cep','CEP indisponível. Preencha manualmente ou tente novamente.');}
 }
 async function obraCapturarLocalizacao(p){
   if(!navigator.geolocation){obraMensagem(p,'geo','Localização indisponível neste navegador. Informe coordenadas manualmente.');return;}
@@ -1035,9 +1593,7 @@ async function obraCapturarLocalizacao(p){
   obraMensagem(p,'geo','Aguardando autorização de localização...');
   navigator.geolocation.getCurrentPosition(pos=>{
     if(req!==s.geoReq||versao!==s.versao)return;
-    obraCampo(p,'latitude').value=String(pos.coords.latitude.toFixed(6));
-    obraCampo(p,'longitude').value=String(pos.coords.longitude.toFixed(6));
-    obraMensagem(p,'geo','Localização capturada. Precisão aproximada: '+Math.round(pos.coords.accuracy)+' m. Confira no mapa e confirme que corresponde ao endereço informado; o GPS não preenche dados fiscais.');
+    obraDefinirPonto(p,pos.coords.latitude,pos.coords.longitude,'Localização capturada. Precisão aproximada: '+Math.round(pos.coords.accuracy)+' m. Confira a entrada da obra.',true);
   },()=>{if(req===s.geoReq&&versao===s.versao)obraMensagem(p,'geo','Não foi possível obter a localização. Confira a permissão ou informe manualmente.');},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
 }
 function obraAbrirMapa(p){
@@ -1081,15 +1637,15 @@ async function obraImportarPonto(p){
   let ponto;try{ponto=obraInterpretarPonto(texto);}catch(e){obraMensagem(p,'geo',e.message);return;}
   if(!await empConfirmar('Aplicar o ponto selecionado ('+ponto.lat.toFixed(6)+', '+ponto.lng.toFixed(6)+')? Confira se é a localização real da obra. O endereço postal não será alterado.'))return;
   if(versao!==s.versao||entrada.value!==texto)return;
-  s.geoReq++;obraCampo(p,'latitude').value=ponto.lat.toFixed(6);obraCampo(p,'longitude').value=ponto.lng.toFixed(6);
+  obraDefinirPonto(p,ponto.lat,ponto.lng,'Ponto importado. Confira no mapa se corresponde à portaria da obra.',true);
   entrada.value='';obraCampo(p,'importar_painel').open=false;
-  obraMensagem(p,'geo','Ponto importado. Confira no mapa se corresponde à portaria e ao município cadastrado antes de salvar.');
 }
 function obraPesquisarMapa(p){
   const nome=campo(p==='edit_obra'?'edit_nome_obra':'setor_obra');
   const dados=['logradouro','numero','bairro','municipio','uf','cep'].map(k=>campo(p+'_'+k)).filter(Boolean);
-  const q=[...(dados.length?dados:[nome]),'Brasil'].filter(Boolean).join(', ');
-  if(!dados.length&&!nome){empAviso('Informe a obra ou o município para pesquisar.');return;}
+  const busca=campo(p+'_busca_mapa');
+  const q=[...(busca?[busca]:dados.length?dados:[nome]),'Brasil'].filter(Boolean).join(', ');
+  if(!busca&&!dados.length&&!nome){empAviso('Informe a obra ou o município para pesquisar.');return;}
   window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q),'_blank','noopener,noreferrer');
   const painel=obraCampo(p,'importar_painel');if(painel)painel.open=true;
   obraMensagem(p,'geo','Escolha o ponto da obra no Maps e copie as coordenadas para importar. A busca do mapa não altera o cadastro.');
@@ -1107,13 +1663,14 @@ function usuarioAtual(){
 }
 
 async function salvarEmpresa(){
+  if(empEtapaOcupada()||empEtapaAtual!==3)return;
   if(!exigirPermissaoEmpresaBDR("EMPRESAS_CRIAR", "Você não tem permissão para cadastrar empresa/obra.")) return;
   let empresaId=Number(campo("empresa_existente"))||null;
   if(!empresaId && empEhBDR(campo("nome"),campo("cnpj"))) empresaId=EMPRESA_PADRAO_BDR.id;
   if(!empresaId&&campo("cnpj")){
     const api=window.AtlasConsultasPublicas;
     if(api&&empresas.some(e=>api.normalizarCnpj(e.cnpj)===api.normalizarCnpj(campo("cnpj")))){
-      return empAviso("Esse CNPJ já pertence a uma empresa cadastrada. Selecione-a acima.");
+      return empEtapaErro(1,"Esse CNPJ já pertence a uma empresa cadastrada. Selecione-a acima.");
     }
   }
   // O código da obra é independente do código da empresa e do código Sienge.
@@ -1122,10 +1679,10 @@ async function salvarEmpresa(){
   const nomeObra=campo("setor_obra");
   const tabela=Number(campo("tabela_insumo"));
   if(!nomeObra || !codigoObra || ![2,3].includes(tabela)){
-    empAviso("Informe nome da obra, código próprio da obra e tabela de insumo válida.");return;
+    return empEtapaErro(2,"Informe nome da obra, código próprio da obra e tabela de insumo válida.");
   }
   if(!empresaId && (!campo("nome") || !campo("codigo_empresa"))){
-    empAviso("Para uma empresa nova informe o nome e o código da empresa.");return;
+    return empEtapaErro(1,"Para uma empresa nova informe o nome e o código da empresa.");
   }
   let enderecoOperacional;try{enderecoOperacional=obraLerEndereco("novo_obra");}catch(e){return empAviso(e.message);}
   const payload={
@@ -1134,7 +1691,7 @@ async function salvarEmpresa(){
     cnpj:campo("cnpj"),cidade:campo("cidade"),estado:campo("estado"),
     endereco:campo("endereco"),cep:campo("cep"),telefone:campo("telefone"),observacao:campo("observacao")
   };
-  empCnpjResetar("");
+  empCnpjResetar("");empFiscalResetar("");obraCancelarConsultas('novo_obra');
   const botao=document.querySelector('button[onclick="salvarEmpresa()"]');
   if(botao)botao.disabled=true;
   try{
@@ -1156,6 +1713,7 @@ let timerBuscaEmpresas = null;
 
 let empPaginadores=[];
 const empUFs=['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
+document.getElementById('empUfsLista').replaceChildren(...empUFs.map(uf=>new Option(uf,uf)));
 const empCamposEndereco=['municipio','uf','logradouro'];
 function empEnderecoCompleto(d){return empCamposEndereco.every(k=>String(d?.[k]??'').trim()!=='');}
 function empFiltrarEndereco(q,tipo){
@@ -1370,10 +1928,10 @@ function exibirFormularioEmpresa(tipo=null){
   if(tipo&&!empModalTipo)empFocoAnterior=document.activeElement;
   for(const [k,id] of Object.entries(mapas)){const el=document.getElementById(id);if(el)el.hidden=k!==tipo;}
   if(tipo!=='obra'){document.getElementById('edit_id').value='';obraPreencherEndereco('edit_obra');}
-  if(tipo!=='empresa'){empCnpjResetar('edit_empresa_');const id=document.getElementById('edit_empresa_id');if(id)id.value='';}
-  if(tipo!=='cadastro'){empCnpjResetar('');const st=obraEstado('novo_obra');clearTimeout(st.timer);st.versao++;st.cepReq++;st.geoReq++;}
+  if(tipo!=='empresa'){empCnpjResetar('edit_empresa_');empFiscalResetar('edit_empresa_');const id=document.getElementById('edit_empresa_id');if(id)id.value='';}
+  if(tipo!=='cadastro'){empCnpjResetar('');empFiscalResetar('');obraCancelarConsultas('novo_obra');obraResetarMapa('novo_obra');}
   empModalTipo=tipo;modal.hidden=!tipo;principal.inert=!!tipo;
-  if(tipo){document.getElementById('empresaModalTitulo').textContent={cadastro:'Nova obra / setor',obra:'Editar obra / setor',empresa:'Editar cadastro da empresa',detalhe:'Detalhes da obra'}[tipo];const rolagem=modal.querySelector('.emp-form:not([hidden]) .emp-form-scroll');if(rolagem)rolagem.scrollTop=0;modal.querySelector('.emp-modal-head button').focus();}
+  if(tipo){if(tipo==='cadastro'||tipo==='obra')empAbrirEtapa(1);document.getElementById('empresaModalTitulo').textContent={cadastro:'Nova empresa / obra',obra:'Editar obra / setor',empresa:'Editar cadastro da empresa',detalhe:'Detalhes da obra'}[tipo];const rolagem=modal.querySelector('.emp-form:not([hidden]) .emp-form-scroll');if(rolagem)rolagem.scrollTop=0;modal.querySelector('.emp-modal-head button').focus();}
   else if(empFocoAnterior?.isConnected){empFocoAnterior.focus();empFocoAnterior=null;}
 }
 function abrirCadastroEmpresa(){if(!exigirPermissaoEmpresaBDR('EMPRESAS_CRIAR','Sem permissão para cadastrar obras.'))return;limparFormulario();exibirFormularioEmpresa('cadastro');}
@@ -1387,7 +1945,8 @@ async function obraCopiarEnderecoEmpresa(p){
   if(versao!==obraEstado(p).versao)return;
   const cep=String(e.cep||'').replace(/\D/g,''),uf=String(e.estado||'').trim().toUpperCase(),rua=String(e.endereco||'').trim();
   obraPreencherEndereco(p,{cep:/^\d{8}$/.test(cep)?cep:'',municipio:String(e.cidade||'').trim(),uf:empUFs.includes(uf)?uf:'',logradouro:rua});
-  obraMensagem(p,'cep','Endereço da empresa copiado para conferência. Separe número e bairro se necessário. Confira antes de salvar.');
+  obraMensagem(p,'cep','Endereço da empresa copiado. Confira número e bairro.');
+  if(empEtapaLocal(p)){obraInicializarMapa(p);if(/^\d{8}$/.test(cep))obraBuscarCep(p);}
 }
 
 // Edição individual: nenhuma gravação é feita na tabela empresas.
@@ -1412,14 +1971,20 @@ function cancelarEdicaoEmpresa(){
   exibirFormularioEmpresa();
 }
 async function salvarEdicaoObra(){
+  if(empEtapaOcupada()||empDialogOcupado||empEtapaAtual!==2)return;
   if(!exigirPermissaoEmpresaBDR("EMPRESAS_EDITAR","Sem permissão para editar obras.")) return;
   const id=Number(campo("edit_id"));
   const obra=obrasEmpresas.find(o=>Number(o.id)===id);
   if(!obra)return empAviso("Obra não localizada. Atualize a lista antes de editar.");
   const codigo_obra=campo("edit_codigo_obra"), nome_obra=campo("edit_nome_obra"),
     codigo_sienge=campo("edit_codigo_sienge_obra"), tabela_insumo=Number(campo("edit_tabela_insumo"));
-  if(!codigo_obra||!nome_obra||![2,3].includes(tabela_insumo))return empAviso("Informe código, nome e tabela de insumo válida.");
+  if(!codigo_obra||!nome_obra||![2,3].includes(tabela_insumo))return empEtapaErro(1,"Informe código, nome e tabela de insumo válida.");
   let enderecoOperacional;try{enderecoOperacional=obraLerEndereco("edit_obra");}catch(e){return empAviso(e.message);}
+  const enderecoOriginal=obra.endereco_operacional||{};
+  if(typeof enderecoOriginal==='object'&&!Array.isArray(enderecoOriginal)){
+    const extras={...enderecoOriginal};for(const k of obraEnderecoCampos)delete extras[k];
+    enderecoOperacional={...extras,...enderecoOperacional};
+  }
   const modificacoes=[];
   if(!obraEnderecoIgual(obra.endereco_operacional||{},enderecoOperacional))modificacoes.push("Endereço operacional atualizado");
   for(const [rotulo,antigo,novo] of [
@@ -1431,6 +1996,7 @@ async function salvarEdicaoObra(){
     return empAviso("Nenhuma alteração realizada.");
   }
   if(!await empConfirmar(`Salvar alterações SOMENTE na obra ${obra.codigo_obra} (ID ${obra.id})?\n\n${modificacoes.join('\n')||'Sincronizar tabela Sienge'}\n\nA empresa e as demais obras não serão alteradas.`))return;
+  obraCancelarConsultas("edit_obra");
   const botao=document.querySelector('#cardEdicaoEmpresa .btn-salvar');
   if(botao)botao.disabled=true;
   try{
@@ -1446,7 +2012,7 @@ async function salvarEdicaoObra(){
 }
 
 function editarCadastroEmpresa(id){
-  empCnpjResetar("edit_empresa_");
+  empCnpjResetar("edit_empresa_");empFiscalResetar("edit_empresa_");
   if(!usuarioOwnerEmpresaBDR())return empAviso("Somente o proprietário pode editar os dados da empresa.");
   const empresa=empresas.find(e=>Number(e.id)===Number(id));
   if(!empresa)return empAviso("Empresa não localizada no cadastro atual.");
@@ -1465,6 +2031,7 @@ function cancelarEdicaoCadastroEmpresa(){
   exibirFormularioEmpresa();
 }
 async function salvarEdicaoCadastroEmpresa(){
+  if(empEtapaOcupada()||empDialogOcupado)return;
   if(!usuarioOwnerEmpresaBDR())return empAviso("Somente o proprietário pode alterar os dados da empresa.");
   const empresa_id=Number(campo("edit_empresa_id"));
   const empresa=empresas.find(e=>Number(e.id)===empresa_id);
@@ -1477,7 +2044,7 @@ async function salvarEdicaoCadastroEmpresa(){
     telefone:campo("edit_empresa_telefone"),observacao:campo("edit_empresa_observacao")};
   if(!dados.codigo_empresa||!dados.nome_empresa)return empAviso("Nome e código da empresa são obrigatórios.");
   if(!await empConfirmar(`Atualizar os dados da empresa ${empresa.nome} (ID ${empresa.id})?\n\nOs dados serão refletidos em TODAS as obras vinculadas a essa empresa.`))return;
-  empCnpjResetar("edit_empresa_");
+  empCnpjResetar("edit_empresa_");empFiscalResetar("edit_empresa_");
   const botao=document.querySelector('#cardEdicaoCadastroEmpresa .btn-salvar');
   if(botao)botao.disabled=true;
   try{

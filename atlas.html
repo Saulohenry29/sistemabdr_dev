@@ -19,6 +19,15 @@
   #atlasMain{min-width:0;flex:1;height:100vh!important;min-height:100vh!important;max-height:none!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding-bottom:0!important}
   #atlasHeader{flex:0 0 auto;background:#f6f7fb;position:relative;z-index:30;overflow:hidden;margin:0!important;padding-bottom:0!important}
   #atlasFrameWrap{flex:1 1 0!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:hidden!important;background:#f6f7fb;position:relative}
+  .atlas-conta-overlay{position:fixed;inset:0;z-index:200000;background:rgba(15,23,42,.48);display:flex;align-items:center;justify-content:center;padding:18px}
+  .atlas-conta-modal{width:min(790px,100%);height:min(var(--conta-modal-height,390px),calc(100dvh - 36px));max-height:100%;background:#fff;border-radius:13px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 16px 50px #0003;box-sizing:border-box}
+  .atlas-conta-modal>header{display:flex;align-items:center;justify-content:space-between;padding:8px 14px 8px 17px;border-bottom:1px solid #e2e8f0;flex:none;min-height:48px}
+  .atlas-conta-modal h2{font-size:16px;margin:0;color:#17243a}
+  .atlas-conta-modal>header button{border:0;background:transparent;color:#b91c1c;font-size:24px;line-height:1;width:32px;height:32px;border-radius:7px;cursor:pointer}
+  .atlas-conta-modal>header button:hover{background:#fff1f2}
+  .atlas-conta-modal>header button:focus-visible{outline:2px solid #b91c1c;outline-offset:2px}
+  .atlas-conta-modal>iframe{border:0;width:100%;flex:1 1 0;min-height:0;display:block;background:#f5f7fa}
+  @media(max-width:600px){.atlas-conta-overlay{padding:8px}.atlas-conta-modal{width:100%;height:min(var(--conta-modal-height,390px),calc(100dvh - 16px));border-radius:11px}}
   .atlas-module-frame{position:absolute;inset:0;width:100%;height:100%!important;min-height:0!important;max-height:none!important;border:0;display:none;background:#f6f7fb}.atlas-module-frame.atlas-active{display:block}
   @media(max-width:768px){
     body{padding-bottom:0}
@@ -347,7 +356,83 @@
       return frame;
     }
 
+    let contaModal=null;
+    function abrirContaModal(){
+      if(contaModal)return;
+      fecharOverlaysShell();
+      const foco=document.activeElement;
+      const fundo=document.createElement('div');
+      fundo.className='atlas-conta-overlay';
+      fundo.innerHTML='<section class="atlas-conta-modal" role="dialog" aria-modal="true" aria-labelledby="atlasContaTitulo"><header><h2 id="atlasContaTitulo">Minha conta</h2><button type="button" aria-label="Fechar Minha conta" title="Fechar">×</button></header><iframe title="Configurações da minha conta" allow="bluetooth" src="MinhaConta/minha-conta.html?atlas=1&amp;modal=1&amp;v=compacto-20261214"></iframe></section>';
+      const frame=fundo.querySelector('iframe'), fechar=fundo.querySelector('button');
+      const app=document.querySelector('.bdr-app');
+      const inertAnterior=app?.inert;
+      contaModal=fundo;
+      document.body.appendChild(fundo);
+      if(app)app.inert=true;
+      const modal=fundo.querySelector('.atlas-conta-modal'), cabecalho=modal.querySelector('header');
+      let resizeConta=null, mutationConta=null, rafConta=0;
+      function medirConta(){
+        rafConta=0;
+        if(!fundo.isConnected)return;
+        try{
+          const d=frame.contentDocument, pagina=d?.querySelector('.account-page');
+          if(!pagina)return;
+          let altura=pagina.getBoundingClientRect().height;
+          const editor=d.getElementById('avatarEditor');
+          if(editor&&!editor.hidden){
+            const cartao=editor.querySelector('.avatar-editor-card');
+            altura=Math.max(altura,(cartao?.scrollHeight||0)+36,430);
+          }
+          // Altura natural do conteúdo; a CSS limita à área visível do navegador.
+          const tamanho=Math.ceil(altura+cabecalho.getBoundingClientRect().height+2);
+          modal.style.setProperty('--conta-modal-height',tamanho+'px');
+        }catch(_){}
+      }
+      function agendarMedida(){
+        if(!rafConta)rafConta=requestAnimationFrame(medirConta);
+      }
+      frame.addEventListener('load',()=>{
+        integrarFrame(frame);
+        resizeConta?.disconnect();mutationConta?.disconnect();
+        try{
+          const d=frame.contentDocument, pagina=d.querySelector('.account-page');
+          if(pagina&&window.ResizeObserver){
+            resizeConta=new ResizeObserver(agendarMedida);
+            resizeConta.observe(pagina);
+          }
+          const editor=d.getElementById('avatarEditor');
+          if(editor&&window.MutationObserver){
+            mutationConta=new MutationObserver(agendarMedida);
+            mutationConta.observe(editor,{attributes:true,attributeFilter:['hidden']});
+          }
+        }catch(_){}
+        agendarMedida();
+      });
+      window.addEventListener('resize',agendarMedida);
+      let fechando=false;
+      fechar.onclick=async()=>{
+        if(fechando)return;
+        fechando=true;
+        try{
+          const api=frame.contentWindow?.AtlasMinhaConta;
+          if(api && !await api.podeFechar())return;
+          resizeConta?.disconnect();mutationConta?.disconnect();
+          window.removeEventListener('resize',agendarMedida);
+          if(rafConta)cancelAnimationFrame(rafConta);
+          fundo.remove();contaModal=null;
+          if(app)app.inert=inertAnterior;
+          if(foco?.isConnected)foco.focus();
+        }catch(_){window.bdrAvisoAtlas?.('Não foi possível fechar Minha conta. Tente novamente.');}
+        finally{fechando=false;}
+      };
+      fechar.focus();
+    }
     function abrir(modulo, push=true, parametros=''){
+      if(modulo==='minha-conta'){
+        if(!moduloAtivo){abrir('dashboard',false);history.replaceState({modulo:'dashboard'},'','atlas.html#m=dashboard');}
+        abrirContaModal();return;
+      }
       if(modulo==='sentinela' && Number(usuarioAtualShell()?.id)!==1) modulo='dashboard';
       if(!paginas[modulo]) modulo='dashboard';
       fecharOverlaysShell();

@@ -39,3 +39,114 @@
 .audio-switch input:checked+span{background:var(--red)}.audio-switch input:checked+span::after{transform:translateX(12px)}
 .audio-switch input:focus-visible+span,.audio-preview:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 @media(max-width:380px){.audio-option{gap:5px;padding:6px}.audio-option-icon{width:21px}.audio-preview{padding:6px}.audio-preview span{display:none}}
+
+/* Minha conta — fichário de altura natural, com rolagem única se necessário. */
+[hidden]{display:none!important}
+html.account-in-modal,html.account-in-modal body{min-height:0;background:#f5f7fa}
+html.account-in-modal{overflow-y:auto;scrollbar-gutter:stable both-edges}
+.account-page{max-width:980px;padding:14px 16px 16px;margin:0 auto;height:auto;min-height:0;overflow:visible;display:block}
+.account-in-modal .account-page{max-width:none;padding:12px 14px 14px}
+.account-profile{display:flex;align-items:center;flex-wrap:nowrap;gap:12px;border-radius:10px;padding:12px 14px;margin:0 0 14px;box-shadow:none}
+.profile-photo{width:56px;height:56px}
+.photo-action{display:none}
+.profile-main h1{font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+.profile-title-row{flex-wrap:wrap;gap:6px}
+.profile-main>p{margin:2px 0 5px;font-size:11px;overflow-wrap:anywhere}
+.profile-meta{font-size:12px;line-height:1.4}
+.profile-meta b{font-weight:600;overflow-wrap:anywhere}
+.profile-actions{width:auto;flex:none}
+.btn{font-size:12px;line-height:1.3;min-height:34px;padding:8px 11px;justify-content:center}
+.btn:focus-visible,.account-nav button:focus-visible,.account-subnav button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.btn.primary:hover:not(:disabled){background:#a90f13}
+.btn.dark:hover:not(:disabled){background:#203952}
+.btn.secondary:hover:not(:disabled){background:#f3f6fa}
+.account-layout{display:block;min-width:0}
+.account-nav{position:sticky;top:0;z-index:5;display:flex;align-items:stretch;gap:4px;padding:0 2px;background:#f5f7fa;overflow-x:auto;scrollbar-width:thin}
+.account-nav button{flex:1 0 auto;min-width:0;display:flex;justify-content:center;align-items:center;gap:7px;padding:11px 10px;white-space:nowrap;cursor:pointer;background:#e8edf2;color:#27374b;border:1px solid #dce3ea;border-bottom:0;border-radius:9px 9px 0 0;font:inherit;line-height:1.25}
+.account-nav button i{font-size:14px;color:var(--red)}
+.account-nav button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+.account-nav button[aria-pressed=true] i{color:#fff}
+.account-nav button:hover:not([aria-pressed=true]){background:#f2e4e5}
+.account-grid{display:block;min-width:0;padding:0;background:#fff;border:1px solid var(--border);border-top:2px solid var(--red);border-radius:0 0 10px 10px;overflow:visible}
+.account-grid>.account-card{padding:0;border:none;border-radius:0 0 10px 10px;box-shadow:none;min-width:0}
+.account-card .account-panel-head{display:block;margin:0;padding:0;border-bottom:1px solid #edf1f5}
+.account-panel-head h2{width:100%;margin:0}
+.account-panel-toggle{display:flex;align-items:center;gap:10px;width:100%;padding:12px 15px;min-width:0;text-align:left}
+.account-panel-label{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.account-panel-name{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800;line-height:1.3}
+.account-panel-description{font-size:11px;font-weight:400;color:var(--muted);line-height:1.4}
+.account-panel-body{padding:13px 15px 15px}
+.field-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.field-grid>div{padding:9px 11px;min-width:0;background:#f8fafc;border:1px solid #e5ebf1}
+.field-grid small{font-size:11px;margin-bottom:4px;color:#64748b}
+.field-grid strong{font-size:13px;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+.field-grid .wide{grid-column:1/-1}
+#fieldCargo.is-missing{color:#a15b13}
+.account-note{display:flex;align-items:flex-start;gap:7px;margin:11px 0 0;padding:9px 11px;line-height:1.45;color:#526276;background:#f4f6f8;border-radius:7px;font-size:11px}
+.account-note i{margin-top:2px;color:#64748b}
+.signature-summary{display:grid;grid-template-columns:minmax(0,1fr) 175px;align-items:center;gap:12px}
+.signature-preview-area{min-width:0;min-height:136px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;background:#f8fafc;border:1px solid var(--border);border-radius:8px}
+#personalSignStatus{margin:0;color:var(--muted);font-size:12px;line-height:1.35;text-align:center}
+#personalSignStatus[data-state="saved"]{color:#168447;font-weight:700}
+#personalSignPreview:not([hidden]){display:block;width:100%;height:110px;object-fit:contain;background:#fff;border:1px solid #e5ebf1;border-radius:6px}
+.signature-controls{display:grid;gap:8px}
+.remove-signature{background:white;border:1px solid #e5bcbc;color:#a4191c}
+.remove-signature:hover:not(:disabled){background:#fff3f3}
+.signature-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:10px}
+#personalSignEditor{margin-top:12px}
+#personalSignPad{height:155px!important;width:100%!important}
+.security-option{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border:1px solid #dce5ee;border-radius:9px;padding:12px}
+.security-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:9px;background:#f0f3f7;color:var(--navy);font-size:16px}
+.security-option>div{flex:1;min-width:140px}
+.security-option strong,.security-option small{display:block;line-height:1.45}
+.security-option strong{font-size:13px}.security-option small{font-size:11px;color:var(--muted);margin-top:3px}
+.account-subnav{display:flex;align-items:center;gap:5px;padding:10px 15px 0;background:#fff}
+.account-subnav button{border:1px solid #dce5ee;border-radius:7px;padding:7px 11px;background:white;color:#475569;cursor:pointer;font:700 12px Arial;display:inline-flex;align-items:center;gap:6px}
+.account-subnav button[aria-pressed=true]{border-color:#edc1c3;background:#fff1f2;color:#a81518}
+.notification-modes{gap:7px;margin-bottom:10px}
+.notification-modes span{font-size:11px;min-height:36px;padding:8px}
+.notification-modes input:focus-visible+span{outline:2px solid var(--red);outline-offset:2px}
+.notification-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.notif-option{padding:8px 9px;min-height:46px}
+.notif-option strong{font-size:12px;line-height:1.25}
+.notif-option small{font-size:10px;line-height:1.3}
+.card-footer{margin-top:12px;padding-top:10px;flex-wrap:wrap}
+.card-footer>span{font-size:11px;line-height:1.4;flex:1}
+.audio-group-title{font-size:10px;margin-top:11px}
+.audio-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.audio-option{padding:7px;min-height:49px}
+.audio-copy strong{font-size:11px;line-height:1.3}
+.audio-copy small{font-size:10px;line-height:1.25}
+.audio-preview{padding:6px;gap:4px}
+.audio-mode-info{font-size:11px}
+.printer-settings{padding:0;gap:10px}
+.printer-status{font-size:10px}
+.avatar-editor{backdrop-filter:none;overflow:auto;place-items:safe center}
+.avatar-editor-card{max-height:calc(100dvh - 24px);overflow:auto}
+@media(max-width:660px){
+  .account-page,.account-in-modal .account-page{padding:9px 10px 11px}
+  .account-profile{padding:10px;gap:9px;margin-bottom:10px}
+  .profile-photo{width:48px;height:48px}
+  .profile-main h1{font-size:15px}
+  .profile-actions .btn{font-size:11px;padding:7px 9px}
+  .account-nav button{padding:10px 9px;gap:5px;flex:1 0 auto}
+  .account-panel-toggle{padding:11px 12px}
+  .account-panel-body{padding:11px 12px 13px}
+  .account-subnav{padding:9px 12px 0}
+  .audio-list{grid-template-columns:1fr}
+  .printer-choice{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .profile-photo{width:44px;height:44px}
+  .photo-action{display:grid;place-items:center}
+  .profile-actions{display:none}
+  .field-grid{grid-template-columns:minmax(0,1fr);gap:6px}
+  .notification-modes,.notification-list{grid-template-columns:1fr}
+  .signature-summary{grid-template-columns:1fr}
+  .signature-controls{display:flex;flex-wrap:wrap}
+  .signature-controls .btn{flex:1 1 auto}
+  .signature-actions{justify-content:flex-start}
+  .printer-status{white-space:normal;text-align:right}
+  .security-option .btn{width:100%}
+}
+.status-pill.inactive{background:#fee2e2;color:#a4191c}

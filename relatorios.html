@@ -24,7 +24,7 @@
 
 
 
-<link rel="stylesheet" href="./CSS/relatorios/relatorios.css?v=20261211-termo-integrado">
+<link rel="stylesheet" href="./CSS/relatorios/relatorios.css?v=20261214-termo-visualizacao">
 <link rel="stylesheet" href="./CSS/componentes/atlasPaginacao.css?v=20261109-fix02">
 </head>
 
@@ -556,68 +556,66 @@ Importar Excel/CSV</h3>
       <div class="atlas-conf-identidade">
         <span class="atlas-conf-icone" aria-hidden="true"><i class="fa-solid fa-file-signature"></i></span>
         <div>
-          <span class="atlas-conf-eyebrow">BDR GESTÃO <span aria-hidden="true">/</span> RELATÓRIOS PATRIMONIAIS</span>
           <h2 id="confTitulo">Termo de entrega e responsabilidade</h2>
-          <p id="confSubtitulo">Confira os bens, identifique o responsável e registre a assinatura.</p>
+          <p id="confSubtitulo">Confira os bens e registre a entrega ao responsável.</p>
         </div>
       </div>
       <button type="button" class="atlas-conf-fechar" onclick="fecharConferenciaPatrimonial()" aria-label="Fechar termo" title="Fechar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
-
     <div class="atlas-conf-conteudo">
-      <main class="atlas-conf-principal">
-        <section class="atlas-conf-secao" aria-labelledby="confSecaoEscopo">
-          <div class="atlas-conf-secao-titulo"><span class="atlas-conf-numero">01</span><div><h3 id="confSecaoEscopo">Conferência dos patrimônios</h3><p>Verifique a obra e a relação que ficará registrada no termo.</p></div></div>
-          <div class="atlas-conf-resumo">
-            <div><span><i class="fa-regular fa-building" aria-hidden="true"></i> Obra / setor</span><strong id="confObraNome">-</strong></div>
-            <div><span><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i> Patrimônios vinculados</span><strong id="confQuantidade">0</strong></div>
+      <section class="atlas-conf-escopo-topo" aria-label="Bens que compõem o termo">
+        <div class="atlas-conf-resumo">
+          <div><span><i class="fa-regular fa-building" aria-hidden="true"></i> Obra / setor</span><strong id="confObraNome">-</strong></div>
+          <div><span><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i> Patrimônios</span><strong id="confQuantidade">0</strong></div>
+        </div>
+        <p id="confEscopo" class="atlas-conf-escopo"></p>
+        <details id="confRevisarLista" class="atlas-conf-revisao">
+          <summary><i class="fa-solid fa-list-check" aria-hidden="true"></i> Conferir relação dos bens <i class="fa-solid fa-chevron-down atlas-conf-chevron" aria-hidden="true"></i></summary>
+          <div class="atlas-conf-lista-scroll" tabindex="0" aria-label="Relação dos bens"><table><thead><tr><th>Nº</th><th>Identificação</th><th>Patrimônio</th><th>Status</th><th>Marca / modelo / série</th></tr></thead><tbody id="confListaPatrimonios"></tbody></table></div>
+        </details>
+      </section>
+      <div class="atlas-conf-principal">
+        <section class="atlas-conf-secao" aria-labelledby="confSecaoResponsavel">
+          <div class="atlas-conf-secao-titulo"><div><h3 id="confSecaoResponsavel"><i class="fa-solid fa-user-check" aria-hidden="true"></i> Quem recebe</h3></div></div>
+          <div class="atlas-conf-form">
+            <label class="atlas-conf-wide">Nome completo <span aria-hidden="true">*</span>
+              <input id="confResponsavelNome" type="text" autocomplete="off" placeholder="Nome de quem está recebendo" required>
+            </label>
+            <label class="atlas-conf-wide">Cargo <span aria-hidden="true">*</span>
+              <input id="confResponsavelCargo" type="text" placeholder="Ex.: Almoxarife" required>
+            </label>
           </div>
-          <p id="confEscopo" class="atlas-conf-escopo"></p>
-          <details id="confRevisarLista" class="atlas-conf-revisao">
-            <summary><i class="fa-solid fa-list-check" aria-hidden="true"></i> Ver relação dos bens que serão assinados <i class="fa-solid fa-chevron-down atlas-conf-chevron" aria-hidden="true"></i></summary>
-            <div class="atlas-conf-lista-scroll"><table><thead><tr><th>Nº</th><th>Identificação</th><th>Patrimônio</th><th>Status</th><th>Marca / modelo / série</th></tr></thead><tbody id="confListaPatrimonios"></tbody></table></div>
+          <details class="atlas-conf-observacao-toggle" id="confObservacaoDetalhes">
+            <summary><i class="fa-solid fa-plus" aria-hidden="true"></i> Adicionar observação <small>(opcional)</small></summary>
+            <div class="atlas-conf-form"><label class="atlas-conf-wide"><span class="atlas-conf-sr">Observações</span><textarea id="confObservacao" rows="2" placeholder="Informe somente se houver algo relevante à entrega."></textarea></label></div>
           </details>
         </section>
-
-        <section class="atlas-conf-secao" aria-labelledby="confSecaoResponsavel">
-          <div class="atlas-conf-secao-titulo"><span class="atlas-conf-numero">02</span><div><h3 id="confSecaoResponsavel">Dados de quem recebe</h3><p>Essas informações serão exibidas no documento assinado.</p></div></div>
-          <div class="atlas-conf-form">
-            <label>Nome completo do responsável <span aria-hidden="true">*</span>
-              <input id="confResponsavelNome" type="text" autocomplete="name" placeholder="Nome de quem está recebendo">
-            </label>
-            <label>Cargo <span aria-hidden="true">*</span>
-              <input id="confResponsavelCargo" type="text" placeholder="Ex.: Almoxarife">
-            </label>
-            <label class="atlas-conf-wide">Função / responsabilidade <span aria-hidden="true">*</span>
-              <input id="confResponsavelFuncao" type="text" placeholder="Ex.: Responsável pela guarda e controle patrimonial">
-            </label>
-            <label class="atlas-conf-wide">Observações <small>opcional</small>
-              <textarea id="confObservacao" rows="2" placeholder="Detalhes importantes sobre a entrega e o recebimento"></textarea>
-            </label>
-          </div>
+        <section class="atlas-conf-entregador" aria-label="Quem entrega">
+          <h3><i class="fa-solid fa-user-shield" aria-hidden="true"></i> Quem entrega</h3>
+          <strong id="confEntregadorNome">-</strong>
+          <small id="confEntregadorCargoTexto" hidden></small>
+          <div id="confEntregadorStatus" role="status" aria-live="polite" data-state="loading"><i class="fa-regular fa-clock" aria-hidden="true"></i> Consultando assinatura pessoal...</div>
+          <button type="button" id="confReconsultarAssinatura" hidden onclick="consultarAssinaturaEntregador()">Consultar novamente</button>
         </section>
-      </main>
-
-      <aside class="atlas-conf-lateral" aria-labelledby="confSecaoAssinatura">
+      </div>
+      <div class="atlas-conf-lateral" aria-labelledby="confSecaoAssinatura">
         <section class="atlas-conf-secao atlas-conf-secao-assinar">
-          <div class="atlas-conf-secao-titulo"><span class="atlas-conf-numero">03</span><div><h3 id="confSecaoAssinatura">Assinatura do responsável</h3><p>Assine com mouse, dedo ou caneta digital.</p></div></div>
+          <div class="atlas-conf-secao-titulo"><div><h3 id="confSecaoAssinatura"><i class="fa-solid fa-pen-nib" aria-hidden="true"></i> Assinatura de quem recebe</h3></div></div>
           <div class="atlas-conf-assinatura-box">
-            <div class="atlas-conf-assinatura-head"><strong>Assinatura manuscrita</strong><button type="button" onclick="limparAssinaturaConferencia()"><i class="fa-solid fa-eraser" aria-hidden="true"></i> Limpar</button></div>
-            <canvas id="canvasAssinaturaConferencia" aria-label="Área para desenhar a assinatura"></canvas>
-            <div id="confAssinaturaAjuda"><i class="fa-solid fa-pen" aria-hidden="true"></i> Assine dentro do quadro.</div>
+            <div class="atlas-conf-assinatura-head"><strong>Assine no quadro abaixo</strong><button type="button" onclick="limparAssinaturaConferencia()"><i class="fa-solid fa-eraser" aria-hidden="true"></i> Limpar</button></div>
+            <canvas id="canvasAssinaturaConferencia" aria-label="Área para desenhar a assinatura de quem recebe"></canvas>
+            <div id="confAssinaturaAjuda">Use o dedo, mouse ou caneta digital.</div>
           </div>
           <div class="atlas-conf-texto">
             <label class="atlas-conf-aceite"><input type="checkbox" id="confAceiteResponsabilidade"><span id="confDeclaracao"></span></label>
           </div>
-          <p class="atlas-conf-alerta"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> A relação dos bens e a assinatura ficarão vinculadas ao registro da conferência patrimonial.</p>
         </section>
-      </aside>
+      </div>
     </div>
-
+    <p id="confErro" class="atlas-conf-erro" role="alert" hidden></p>
     <footer class="atlas-conf-acoes">
-      <span><i class="fa-solid fa-lock" aria-hidden="true"></i> Registro de conferência patrimonial</span>
-      <div><button type="button" class="atlas-conf-cancelar" onclick="fecharConferenciaPatrimonial()">Cancelar</button>
-      <button type="button" id="btnSalvarConferencia" class="atlas-conf-salvar" onclick="salvarConferenciaPatrimonial()"><i class="fa-solid fa-check" aria-hidden="true"></i> Confirmar assinatura</button></div>
+      <span id="confConsentimentoEntrega"><i class="fa-solid fa-lock" aria-hidden="true"></i> Quem entrega: ao confirmar, você autoriza o uso da sua assinatura pessoal neste termo.</span>
+      <div><button type="button" id="btnSalvarConferencia" class="atlas-conf-salvar" onclick="salvarConferenciaPatrimonial()" aria-describedby="confConsentimentoEntrega"><i class="fa-solid fa-check" aria-hidden="true"></i> Confirmar entrega e registrar</button></div>
     </footer>
   </section>
 </div>
@@ -639,7 +637,7 @@ Importar Excel/CSV</h3>
 
 <script src="./JS/componentes/atlasPaginacao.js?v=20261109-fix02"></script>
 <script src="./JS/componentes/atlasGaleria.js?v=20261130-galeria"></script>
-<script src="./JS/relatorios/relatorios.js?v=20261211-termo-integrado"></script>
+<script src="./JS/relatorios/relatorios.js?v=20261214-termo-visualizacao"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script src="./JS/sienge-insumos-fallback.js"></script>

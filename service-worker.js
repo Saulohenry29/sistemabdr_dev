@@ -1,5 +1,5 @@
 /* BDR ERP - Service Worker V4 SAFE OFFLINE */
-const BDR_CACHE_VERSION = "bdr-erp-v4.0.62-ncm-coluna";
+const BDR_CACHE_VERSION = "bdr-erp-v4.0.66-cadastro-empresas-satelite";
 
 const BDR_ASSETS = [
   "./",
@@ -143,7 +143,10 @@ self.addEventListener("fetch", event => {
   if(req.method !== "GET") return;
 
   const url = new URL(req.url);
-  if(url.hostname.includes("supabase.co") || url.hostname === "brasilapi.com.br") return;
+  if(url.hostname.includes("supabase.co") || url.hostname === "brasilapi.com.br" ||
+     url.hostname === "viacep.com.br" || url.hostname === "tile.openstreetmap.org" ||
+     url.hostname === "server.arcgisonline.com" || url.hostname.endsWith(".arcgis.com") ||
+     url.hostname.endsWith(".arcgisonline.com")) return; // Imagens Esri sem cache offline do PWA.
 
   if(url.hostname.includes("cdn.jsdelivr.net") || url.hostname.includes("cdnjs.cloudflare.com")){
     event.respondWith(

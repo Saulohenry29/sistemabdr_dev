@@ -6,7 +6,7 @@
   ];
   const MODOS=["NOTIF_MODO_SOM","NOTIF_MODO_VISUAL","NOTIF_MODO_SILENCIOSO"];
   let usuario=null,permissoesOriginais=new Set(),obras=[],alterado=false;
-  let avatarEdicao=null;
+  let avatarEdicao=null, assinaturaOcupada=()=>false;
   const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)], db=()=>global.supabaseClient||global.client||null;
   function usuarioLocal(){try{const raw=localStorage.getItem("usuario_logado")||localStorage.getItem("usuarioLogado");return raw?JSON.parse(raw):null}catch(_){return null}}
   function setUsuarioLocal(d){localStorage.setItem("usuario_logado",JSON.stringify(d));localStorage.setItem("usuarioLogado",JSON.stringify(d));localStorage.setItem("perfil_usuario",d?.perfil||"");try{parent.dispatchEvent(new CustomEvent("atlas:usuario-atualizado"))}catch(_){}}
@@ -16,11 +16,24 @@
   function avatarUrl(path){const p=String(path||"").trim();if(!p)return"";return /^https?:\/\//i.test(p)?p:`${FILES_BASE}/files/${p.replace(/^\/+/,"")}`}
   function obraIds(u){const ids=[],p=Number(u?.obra_id);if(Number.isFinite(p)&&p>0)ids.push(p);let a=u?.obras_liberadas;if(typeof a==="string")a=a.split(/[,;|]/);if(!Array.isArray(a))a=a?[a]:[];a.map(x=>Number(String(x??"").trim())).filter(x=>Number.isFinite(x)&&x>0).forEach(x=>ids.push(x));return[...new Set(ids)]}
   function nomeObra(id){const o=obras.find(x=>String(x.id)===String(id));return o?`${o.codigo_obra||""}${o.codigo_obra?" - ":""}${o.nome||"Obra"}`:`Obra ${id}`}
-  function mensagem(t,erro=false){const el=$("#accountMessage");if(!el)return;el.textContent=t;el.classList.toggle("error",erro);el.hidden=false;clearTimeout(mensagem.timer);mensagem.timer=setTimeout(()=>el.hidden=true,3200)}
-  async function carregarUsuarioAtual(){const local=usuarioLocal();if(!local?.id){parent.location.replace("../login.html");return false}usuario=local;if(db()&&navigator.onLine){const {data,error}=await db().from("usuarios_sistema").select("id,nome,usuario,email,perfil,perfil_rapido,empresa_id,obra_id,obras_liberadas,permissoes,ativo,foto_url").eq("id",local.id).maybeSingle();if(!error&&data){usuario={...local,...data};setUsuarioLocal(usuario)}}permissoesOriginais=new Set(listaPermissoes(usuario.permissoes));return true}
+  function hostDialogoConta(){
+    try{if(global.parent!==global&&typeof global.parent.bdrConfirmarAtlas==="function")return global.parent;}catch(_){}
+    return global;
+  }
+  function mensagem(t,erro=false){
+    const host=hostDialogoConta(), feedback=host.AtlasFeedback;
+    if(typeof feedback?.[erro?"erro":"sucesso"]==="function"){void feedback[erro?"erro":"sucesso"](String(t),3000);return;}
+    const el=$("#accountMessage");if(!el)return;el.textContent=t;el.classList.toggle("error",erro);el.hidden=false;clearTimeout(mensagem.timer);mensagem.timer=setTimeout(()=>el.hidden=true,3000);
+  }
+  async function confirmarConta(texto,titulo,acao){
+    const host=hostDialogoConta();
+    if(typeof host.bdrConfirmarAtlas!=="function"){mensagem("Não foi possível abrir a confirmação do BDR Gestão. Atualize a página.",true);return false;}
+    return (await host.bdrConfirmarAtlas(texto,titulo,acao))===true;
+  }
+  async function carregarUsuarioAtual(){const local=usuarioLocal();if(!local?.id){parent.location.replace("../login.html");return false}usuario=local;if(db()&&navigator.onLine){const campos="id,nome,usuario,email,perfil,perfil_rapido,empresa_id,obra_id,obras_liberadas,permissoes,ativo,foto_url";let {data,error}=await db().from("usuarios_sistema").select(campos+",cargo").eq("id",local.id).maybeSingle();if(error&&["42703","PGRST204"].includes(error.code)){({data,error}=await db().from("usuarios_sistema").select(campos).eq("id",local.id).maybeSingle());}if(!error&&data){usuario={...local,...data};setUsuarioLocal(usuario)}}permissoesOriginais=new Set(listaPermissoes(usuario.permissoes));return true}
   async function carregarObras(){if(!db()||!navigator.onLine)return;const {data,error}=await db().from("obras").select("id,codigo_obra,nome").order("codigo_obra",{ascending:true});if(!error)obras=data||[]}
   function renderAvatar(){const box=$("#accountAvatar"),url=avatarUrl(usuario?.foto_url);box.innerHTML="";if(url){const img=document.createElement("img");img.src=url;img.alt="Foto do perfil";img.referrerPolicy="no-referrer";img.onerror=()=>{box.innerHTML=`<span>${esc(iniciais(usuario?.nome))}</span>`};box.appendChild(img)}else box.innerHTML=`<span>${esc(iniciais(usuario?.nome))}</span>`}
-  function renderDados(){const nome=usuario?.nome||usuario?.usuario||"Usuário";$("#accountName").textContent=nome;$("#accountLogin").textContent=usuario?.usuario?`@${usuario.usuario}`:"Conta Atlas";$("#accountStatus").textContent=usuario?.ativo===false?"INATIVO":"ATIVO";$("#profileEmail").textContent=usuario?.email||"-";$("#profileRole").textContent=usuario?.perfil||"-";$("#fieldNome").textContent=nome;$("#fieldUsuario").textContent=usuario?.usuario||"-";$("#fieldEmail").textContent=usuario?.email||"-";$("#fieldPerfil").textContent=usuario?.perfil||"-";$("#fieldObra").textContent=usuario?.obra_id?nomeObra(usuario.obra_id):"Nenhuma obra principal";renderAvatar()}
+  function renderDados(){const nome=usuario?.nome||usuario?.usuario||"Usuário";$("#accountName").textContent=nome;$("#accountLogin").textContent=usuario?.usuario?`@${usuario.usuario}`:"BDR Gestão";$("#accountStatus").textContent=usuario?.ativo===false?"INATIVO":"ATIVO";$("#profileCargo").textContent=usuario?.cargo||"Cargo não cadastrado";$("#accountStatus").classList.toggle("inactive",usuario?.ativo===false);$("#fieldNome").textContent=nome;$("#fieldUsuario").textContent=usuario?.usuario||"-";$("#fieldEmail").textContent=usuario?.email||"-";$("#fieldPerfil").textContent=usuario?.perfil||"-";$("#fieldCargo").textContent=usuario?.cargo||"Não cadastrado";$("#fieldCargo").classList.toggle("is-missing",!usuario?.cargo);renderAvatar()}
   function renderNotificacoes(){const box=$("#notifOptions");box.innerHTML=NOTIFICACOES_EDITAVEIS.map(([p,t,d])=>`<label class="notif-option"><span><strong>${esc(t)}</strong><small>${esc(d)}</small></span><input type="checkbox" data-notif="${p}" ${permissoesOriginais.has(p)?"checked":""}></label>`).join("");const modo=MODOS.find(x=>permissoesOriginais.has(x))||"NOTIF_MODO_SOM";const r=$(`input[name="notifMode"][value="${modo}"]`);if(r)r.checked=true;$$('[data-notif],input[name="notifMode"]').forEach(el=>el.addEventListener("change",()=>{alterado=true;$("#saveInfo").textContent="Alterações ainda não salvas."}))}
 
   // Usar a mesma central do shell quando presente, inclusive para liberar áudio
@@ -30,7 +43,7 @@
     const modo=motorAudio()?.modoAvisos?.()||"SOM",info=$("#audioModeInfo");
     info.textContent=modo==="SOM"
       ?"Modo Som e aviso ativo. Os controles abaixo definem quais sons tocam."
-      :"O modo "+(modo==="SILENCIOSO"?"Silencioso":"Apenas aviso")+" bloqueia os sons de avisos recebidos. Para ouvi-los automaticamente, salve Som e aviso acima. A prévia continua disponível.";
+      :"O modo "+(modo==="SILENCIOSO"?"Silencioso":"Apenas aviso")+" bloqueia os sons de avisos recebidos. Para ouvi-los automaticamente, salve Som e aviso em Notificações. A prévia continua disponível.";
     info.classList.toggle("audio-mode-muted",modo!=="SOM");
   }
   function renderAudio(){
@@ -304,7 +317,35 @@
   }
   async function enviarAvatar(arquivo){if(!arquivo)return;const btn=$("#btnSalvarAvatar"),btnTexto=$("#btnAlterarFotoTexto");if(btn)btn.disabled=true;if(btnTexto)btnTexto.disabled=true;try{const {data:{session},error}=await db().auth.getSession();if(error||!session)throw new Error("Sua sessão segura expirou. Entre novamente.");const form=new FormData();form.append("avatar",arquivo);const resp=await fetch(`${FILES_BASE}/api/avatars`,{method:"POST",headers:{Authorization:`Bearer ${session.access_token}`},body:form});const result=await resp.json();if(!resp.ok||!result?.user?.foto_url)throw new Error(result?.error||"Não foi possível atualizar a foto.");usuario={...usuario,foto_url:result.user.foto_url};setUsuarioLocal(usuario);renderAvatar();fecharEditorAvatar();mensagem("Foto do perfil atualizada.")}catch(e){mensagem(e?.message||"Não foi possível atualizar a foto.",true)}finally{if(btn)btn.disabled=false;if(btnTexto)btnTexto.disabled=false}}
   async function salvarPreferencias(){if(!usuario?.id||!db()){mensagem("Não foi possível acessar o banco de dados.",true);return}const btn=$("#btnSalvarPreferencias");btn.disabled=true;try{const editaveis=new Set([...NOTIFICACOES_EDITAVEIS.map(x=>x[0]),...MODOS]),novas=new Set([...permissoesOriginais].filter(x=>!editaveis.has(x)));$$('[data-notif]').forEach(el=>{if(el.checked)novas.add(el.dataset.notif)});const modo=$("input[name='notifMode']:checked")?.value||"NOTIF_MODO_SOM";MODOS.forEach(x=>novas.delete(x));novas.add(modo);novas.add("RECEBER_NOTIFICACOES");const permissoes=[...novas].join(",");const {data,error}=await db().rpc("atualizar_minhas_preferencias",{p_permissoes:permissoes});if(error)throw error;const retorno=Array.isArray(data)?data[0]:data;usuario={...usuario,permissoes:retorno?.permissoes||permissoes};permissoesOriginais=new Set(listaPermissoes(usuario.permissoes));setUsuarioLocal(usuario);atualizarModoAudio();void motorAudio()?.liberar?.();alterado=false;$("#saveInfo").textContent="Preferências salvas.";mensagem("Preferências de notificação salvas.")}catch(e){mensagem(e?.message||"Não foi possível salvar as preferências.",true)}finally{btn.disabled=false}}
+  function organizarConta(){
+    const grid=$(".account-grid"), tabs=$$("[data-account-tab]"), panels=$$("[data-account-panel]");
+    const subnav=$(".account-subnav"), preferencias=$$("[data-account-pref]");
+    let preferencia="notifications";
+    function open(key,sub=preferencia){
+      if(!tabs.some(b=>b.dataset.accountTab===key))return;
+      if(key==="notifications")preferencia=sub==="audio"?"audio":"notifications";
+      grid.dataset.view=key;
+      tabs.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.accountTab===key)));
+      subnav.hidden=key!=="notifications";
+      preferencias.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.accountPref===preferencia)));
+      const visivel=key==="notifications"?preferencia:key;
+      panels.forEach(p=>{
+        const ativo=p.dataset.accountPanel===visivel;
+        p.hidden=!ativo;
+        p.classList.toggle("expanded",ativo);
+        $(".account-panel-body",p).hidden=!ativo;
+      });
+      global.scrollTo(0,0);
+    }
+    tabs.forEach(b=>b.addEventListener("click",()=>open(b.dataset.accountTab)));
+    preferencias.forEach(b=>b.addEventListener("click",()=>open("notifications",b.dataset.accountPref)));
+    $("#accountSecurityPassword").addEventListener("click",async()=>{
+      if(await podeFechar()) parent.location.href="../alterar-senha.html";
+    });
+    open("profile");
+  }
   function eventos(){
+    organizarConta();
     const abrir=()=>$("#avatarInput")?.click();
     $("#btnAlterarFoto")?.addEventListener("click",abrir);$("#btnAlterarFotoTexto")?.addEventListener("click",abrir);
     $("#avatarInput")?.addEventListener("change",e=>abrirEditorAvatar(e.target.files?.[0]));
@@ -323,8 +364,53 @@
     $("#btnSalvarAudio")?.addEventListener("click",salvarAudio);
     $$("[data-audio-test]").forEach(el=>el.addEventListener("click",ouvirAudio));
     $$('[data-audio-pref]').forEach(el=>el.addEventListener("change",()=>{$("#audioSaveInfo").textContent="Preferências ainda não salvas.";}));
-    $("#btnTrocarSenha")?.addEventListener("click",()=>parent.location.href="../alterar-senha.html");$("#btnSalvarPreferencias")?.addEventListener("click",salvarPreferencias);$$(`input[name="accountPrinter"]`).forEach(r=>r.addEventListener("change",()=>{$("#printerSaveInfo").textContent="Preferência ainda não salva.";atualizarDetalhesImpressora()}));$("#btnConnectPrinter")?.addEventListener("click",conectarImpressora);$("#btnConnectPrinterAlternative")?.addEventListener("click",conectarImpressoraAlternativa);$("#btnDisconnectPrinter")?.addEventListener("click",desconectarImpressora);$("#btnSavePrinter")?.addEventListener("click",salvarImpressora);$("#btnToggleWorks")?.addEventListener("click",()=>{const c=$("#worksContent"),b=$("#btnToggleWorks");c.hidden=!c.hidden;b.classList.toggle("open",!c.hidden)});$("#worksSearch")?.addEventListener("input",e=>renderObras(e.target.value));global.addEventListener("beforeunload",e=>{if(alterado){e.preventDefault();e.returnValue=""}})
+    $("#btnSalvarPreferencias")?.addEventListener("click",salvarPreferencias);$$(`input[name="accountPrinter"]`).forEach(r=>r.addEventListener("change",()=>{$("#printerSaveInfo").textContent="Preferência ainda não salva.";atualizarDetalhesImpressora()}));$("#btnConnectPrinter")?.addEventListener("click",conectarImpressora);$("#btnConnectPrinterAlternative")?.addEventListener("click",conectarImpressoraAlternativa);$("#btnDisconnectPrinter")?.addEventListener("click",desconectarImpressora);$("#btnSavePrinter")?.addEventListener("click",salvarImpressora);$("#worksSearch")?.addEventListener("input",e=>renderObras(e.target.value));global.addEventListener("beforeunload",e=>{if(alterado){e.preventDefault();e.returnValue=""}})
   }
-  async function iniciar(){if(!await carregarUsuarioAtual())return;await carregarObras();renderDados();renderNotificacoes();renderAudio();renderImpressora();renderObras();eventos()}
-  global.AtlasMinhaConta={iniciar,salvarPreferencias};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar);else iniciar();
+  async function iniciarAssinaturaPessoal(){
+    const pad=$("#personalSignPad"), preview=$("#personalSignPreview"), status=$("#personalSignStatus"), save=$("#personalSignSave"), remove=$("#personalSignRemove"), clear=$("#personalSignClear");
+    if(!pad)return;
+    pad.width=760;pad.height=260;
+    const ctx=pad.getContext("2d");ctx.lineWidth=3;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#111827";
+    let pointer=null,rect=null,last=null,dirty=false,busy=false,ready=false,exists=false;
+    assinaturaOcupada=()=>busy;
+    const editor=$("#personalSignEditor"), edit=$("#personalSignEdit"), imp=$("#personalSignImport"), file=$("#personalSignFile");
+    const buttons=()=>{save.disabled=busy||!ready||!dirty;remove.disabled=busy||!ready||!exists;edit.disabled=imp.disabled=busy||!ready;clear.disabled=$("#personalSignCancel").disabled=busy;};
+    const point=e=>({x:(e.clientX-rect.left)*pad.width/rect.width,y:(e.clientY-rect.top)*pad.height/rect.height});
+    const reset=()=>{ctx.clearRect(0,0,pad.width,pad.height);dirty=false;buttons();};
+    pad.addEventListener("pointerdown",e=>{if(busy||pointer!==null||e.button!==0)return;e.preventDefault();rect=pad.getBoundingClientRect();pointer=e.pointerId;pad.setPointerCapture(pointer);last=point(e);});
+    pad.addEventListener("pointermove",e=>{if(busy||e.pointerId!==pointer)return;e.preventDefault();for(const ev of (e.getCoalescedEvents?.()||[]).length?e.getCoalescedEvents():[e]){const p=point(ev);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;dirty=true;}buttons();});
+    for(const event of ["pointerup","pointercancel","lostpointercapture"])pad.addEventListener(event,e=>{if(e.pointerId===pointer){pointer=null;last=null;}});
+    clear.onclick=()=>{if(!busy)reset();};
+    edit.onclick=()=>{if(!busy&&editor.hidden){reset();editor.hidden=false;}};
+    $("#personalSignCancel").onclick=()=>{if(!busy){reset();editor.hidden=true;}};
+    imp.onclick=()=>file.click();
+    file.onchange=async()=>{const f=file.files?.[0];file.value="";if(!f||busy||!ready)return;busy=true;buttons();let url;try{if(f.type!=="image/png"||f.size>5000000)throw Error("Selecione um PNG de até 5 MB.");url=URL.createObjectURL(f);const img=new Image();img.src=url;await img.decode();if(!img.width||!img.height||img.width*img.height>20000000)throw Error("Dimensões inválidas.");const c=document.createElement("canvas");c.width=760;c.height=260;const x=c.getContext("2d"),scale=Math.min(740/img.width,240/img.height);x.drawImage(img,(760-img.width*scale)/2,(260-img.height*scale)/2,img.width*scale,img.height*scale);const png=c.toDataURL("image/png");if(png.length>180000)throw Error("Imagem muito detalhada. Use uma assinatura simples.");if(await confirmarConta("Importar esta imagem como sua assinatura pessoal?","Importar assinatura","Importar"))await change(png);}catch(e){mensagem(e.message,true);}finally{if(url)URL.revokeObjectURL(url);busy=false;buttons();}};
+    async function load(){const {data,error}=await db().rpc("atlas_romaneio_assinatura_pessoal");if(error)throw error;exists=typeof data==="string"&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(data);preview.hidden=!exists;if(exists)preview.src=data;else preview.removeAttribute("src");status.textContent=exists?"Assinatura cadastrada.":"Nenhuma assinatura cadastrada.";status.dataset.state=exists?"saved":"empty";ready=true;buttons();}
+    async function change(png){
+      const {error}=await db().rpc("atlas_assinatura_pessoal_gerenciar",{p_png:png});if(error)throw error;
+      reset();editor.hidden=true;
+      // The saved PNG is already known; refresh only the visual state without another RPC.
+      exists=!!png;preview.hidden=!exists;if(exists)preview.src=png;else preview.removeAttribute("src");
+      status.textContent=exists?"Assinatura cadastrada.":"Nenhuma assinatura cadastrada.";status.dataset.state=exists?"saved":"empty";
+      mensagem(png?"Assinatura salva.":"Assinatura removida.");
+    }
+    async function confirmarAlteracao(png,texto,titulo,acao){
+      if(busy||!ready)return;
+      busy=true;buttons();
+      try{if(await confirmarConta(texto,titulo,acao))await change(png);}
+      catch(e){mensagem(e.message||"Não foi possível alterar a assinatura.",true);}
+      finally{busy=false;buttons();}
+    }
+    save.onclick=()=>{if(dirty&&!busy&&ready)void confirmarAlteracao(pad.toDataURL("image/png"),"Salvar este desenho como sua assinatura pessoal?","Salvar assinatura","Salvar");};
+    remove.onclick=()=>{if(!busy&&ready&&exists)void confirmarAlteracao(null,"Remover sua assinatura pessoal? Documentos anteriores serão preservados.","Remover assinatura","Remover");};
+    try{await load();}catch(e){status.textContent="Não foi possível consultar a assinatura: "+e.message;}
+  }
+  async function iniciar(){if(!await carregarUsuarioAtual())return;renderDados();renderNotificacoes();renderAudio();renderImpressora();eventos();void iniciarAssinaturaPessoal()}
+  async function podeFechar(){
+    if (assinaturaOcupada()||conectandoImpressora||["btnSalvarAvatar","btnSalvarPreferencias"].some(id=>$("#"+id)?.disabled && (id!=="btnSalvarAvatar" || !$("#avatarEditor")?.hidden))) {mensagem("Aguarde a operação em andamento.",true);return false;}
+    const pendente=alterado || ["audioSaveInfo","printerSaveInfo"].some(id=>/não salva/i.test($("#"+id)?.textContent||"")) || !$("#personalSignEditor")?.hidden || !$("#avatarEditor")?.hidden;
+    if(pendente && !await confirmarConta("Existem alterações não salvas. Deseja descartá-las e fechar Minha conta?","Fechar Minha conta","Descartar e fechar"))return false;
+    alterado=false;liberarConexaoAlternativa();return true;
+  }
+  global.AtlasMinhaConta={iniciar,salvarPreferencias,podeFechar};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",iniciar);else iniciar();
 })(window);

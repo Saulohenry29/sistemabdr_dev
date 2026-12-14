@@ -716,6 +716,8 @@ button{padding:9px;border:none;border-radius:5px;cursor:pointer;background:#a416
 /* Termo patrimonial: um único fluxo visual integrado ao padrão BDR Gestão. */
 .atlas-conf-modal-bg{position:fixed;inset:0;z-index:2147483600;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(15,23,42,.72);backdrop-filter:blur(3px)}
 .atlas-conf-modal-bg.ativo{display:flex}
+/* Evita recompor o desfoque da tela inteira a cada movimento da assinatura. */
+#modalConferenciaPatrimonial{backdrop-filter:none;-webkit-backdrop-filter:none}
 .atlas-conf-modal{width:min(1120px,100%);max-height:min(92vh,940px);display:flex;flex-direction:column;overflow:hidden;background:#fff;border:1px solid #e2e8f0;border-radius:17px;box-shadow:0 32px 90px rgba(15,23,42,.38);font-family:inherit}
 .atlas-conf-modal-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:23px 28px;border-bottom:1px solid #e2e8f0;background:#fff}
 .atlas-conf-identidade{display:flex;gap:15px;align-items:center;min-width:0}
@@ -762,7 +764,8 @@ button{padding:9px;border:none;border-radius:5px;cursor:pointer;background:#a416
 .atlas-conf-assinatura-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .atlas-conf-assinatura-head strong{color:#334155;font-size:12px;font-weight:800}
 .atlas-conf-assinatura-head button{border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;background:#fff;color:#991b1b;font-size:11px;font-weight:750;cursor:pointer}
-#canvasAssinaturaConferencia{display:block;width:100%;height:200px;box-sizing:border-box;border:1px dashed #94a3b8;border-radius:9px;background:#fff;touch-action:none;cursor:crosshair}
+/* O layout global usa height:100%!important para gráficos. O quadro de assinatura precisa de altura independente. */
+#canvasAssinaturaConferencia{display:block;width:100%!important;height:200px!important;box-sizing:border-box;border:1px dashed #94a3b8;border-radius:9px;background:#fff;touch-action:none;cursor:crosshair;contain:paint;user-select:none;-webkit-user-select:none}
 #confAssinaturaAjuda{margin-top:9px;color:#64748b;font-size:11px;text-align:center}
 .atlas-conf-texto{margin:17px 0 0;padding:14px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;color:#334155;font-size:12px;line-height:1.6}
 .atlas-conf-aceite{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:12px}
@@ -849,7 +852,7 @@ button{padding:9px;border:none;border-radius:5px;cursor:pointer;background:#a416
   .atlas-conf-principal,.atlas-conf-lateral{padding:19px 17px 24px}
   .atlas-conf-resumo,.atlas-conf-form{grid-template-columns:1fr}
   .atlas-conf-wide{grid-column:1}
-  #canvasAssinaturaConferencia{height:190px}
+  #canvasAssinaturaConferencia{height:190px!important}
   .atlas-conf-acoes{padding:12px 17px}
   .atlas-conf-acoes>span{display:none}
   .atlas-conf-acoes>div{width:100%}
@@ -2377,4 +2380,126 @@ body.atlas-termo-aberto{overflow:hidden}
   body.atlas-termo-imprimindo .atlas-termo-secao{margin:17px 0 9px!important}
   body.atlas-termo-imprimindo .atlas-termo-assinatura-area{margin-top:20px!important}
   body.atlas-termo-imprimindo .atlas-termo-rodape{margin-top:20px!important}
+}
+
+.atlas-termo-assinatura-imagem{min-width:0;justify-self:stretch}.atlas-termo-assinatura-imagem p{margin:4px 0;color:#334155}.atlas-termo-assinatura-imagem strong{display:block;color:#172033;font-size:13px}.atlas-termo-assinatura-area:has(> :only-child){grid-template-columns:1fr;max-width:360px;margin-inline:auto}.atlas-conf-assinatura-box input[type=text]{width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px}.atlas-conf-assinatura-box canvas{overscroll-behavior:contain}
+@media print{body.atlas-termo-imprimindo .atlas-termo-assinatura-area:has(> :nth-child(2)){grid-template-columns:1fr 1fr!important;gap:24px!important}}
+
+/* Termo de entrega: formulário compacto, sem alterar o histórico nem outros relatórios. */
+html:has(#modalConferenciaPatrimonial.ativo),body:has(#modalConferenciaPatrimonial.ativo){overflow:hidden!important}
+#modalConferenciaPatrimonial{padding:14px;background:rgba(15,23,42,.54)}
+#modalConferenciaPatrimonial .atlas-conf-modal{width:min(930px,100%);max-height:calc(100dvh - 28px);border-radius:13px;box-shadow:0 14px 42px #0f172a40}
+#modalConferenciaPatrimonial .atlas-conf-modal-head{padding:11px 18px;gap:12px}
+#modalConferenciaPatrimonial .atlas-conf-identidade{gap:10px}
+#modalConferenciaPatrimonial .atlas-conf-icone{flex-basis:37px;width:37px;height:37px;font-size:17px;border-radius:9px}
+#modalConferenciaPatrimonial h2{font-size:18px;line-height:1.25}
+#modalConferenciaPatrimonial .atlas-conf-modal-head p{font-size:11px;line-height:1.3;margin:3px 0 0}
+#modalConferenciaPatrimonial .atlas-conf-fechar{flex-basis:32px;width:32px;height:32px;color:#b91c1c}
+#modalConferenciaPatrimonial .atlas-conf-conteudo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;align-content:start;gap:12px 14px;padding:12px 18px 14px;align-items:stretch;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+#modalConferenciaPatrimonial .atlas-conf-escopo-topo{grid-column:1/-1;min-width:0}
+#modalConferenciaPatrimonial .atlas-conf-resumo{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}
+#modalConferenciaPatrimonial .atlas-conf-resumo>div{padding:9px 11px;background:#f8fafc;border-radius:8px}
+#modalConferenciaPatrimonial .atlas-conf-resumo span{font-size:10px}
+#modalConferenciaPatrimonial .atlas-conf-resumo strong{margin-top:4px;font-size:13px;overflow-wrap:anywhere}
+#modalConferenciaPatrimonial .atlas-conf-escopo{margin:6px 0;font-size:11px;line-height:1.4}
+#modalConferenciaPatrimonial .atlas-conf-revisao{border-radius:7px}
+#modalConferenciaPatrimonial .atlas-conf-revisao summary{padding:8px 11px;font-size:11px;min-height:32px}
+#modalConferenciaPatrimonial .atlas-conf-lista-scroll{max-height:180px}
+#modalConferenciaPatrimonial .atlas-conf-lista-scroll td,#modalConferenciaPatrimonial .atlas-conf-lista-scroll th{padding:6px 8px}
+#modalConferenciaPatrimonial .atlas-conf-principal,#modalConferenciaPatrimonial .atlas-conf-lateral{min-width:0;min-height:0;height:auto;padding:0;border:0;background:#fff;display:flex;flex-direction:column;gap:8px}
+#modalConferenciaPatrimonial .atlas-conf-secao-titulo{margin:0 0 8px}
+#modalConferenciaPatrimonial .atlas-conf-secao-titulo h3,#modalConferenciaPatrimonial .atlas-conf-entregador h3{font-size:13px;line-height:1.3;margin:0;color:#172033}
+#modalConferenciaPatrimonial h3 i{color:#a4161a;margin-right:4px}
+#modalConferenciaPatrimonial .atlas-conf-form{gap:8px}
+#modalConferenciaPatrimonial .atlas-conf-form label{font-size:11px}
+#modalConferenciaPatrimonial .atlas-conf-form input,#modalConferenciaPatrimonial .atlas-conf-form textarea{margin-top:4px;font-size:12px;padding:8px 10px;border-radius:7px}
+#modalConferenciaPatrimonial .atlas-conf-form input{min-height:34px}
+#modalConferenciaPatrimonial .atlas-conf-observacao-toggle{margin:9px 0 0}
+#modalConferenciaPatrimonial .atlas-conf-observacao-toggle summary{display:flex;align-items:center;gap:5px;cursor:pointer;color:#a4161a;font-weight:700;font-size:11px;min-height:28px;list-style:none}
+#modalConferenciaPatrimonial .atlas-conf-observacao-toggle summary::-webkit-details-marker{display:none}
+#modalConferenciaPatrimonial .atlas-conf-observacao-toggle[open] summary i{transform:rotate(45deg)}
+#modalConferenciaPatrimonial #confObservacao{resize:vertical;min-height:47px;max-height:100px}
+#modalConferenciaPatrimonial .atlas-conf-observacao-toggle summary small{color:#64748b;font-weight:400}
+#modalConferenciaPatrimonial .atlas-conf-secao-assinar{display:flex;flex-direction:column;flex:1;gap:8px}
+#modalConferenciaPatrimonial .atlas-conf-secao-assinar .atlas-conf-secao-titulo{margin-bottom:0}
+#modalConferenciaPatrimonial .atlas-conf-entregador{padding:10px 11px;margin-top:auto;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px}
+#modalConferenciaPatrimonial .atlas-conf-entregador>strong{display:block;font-size:13px;margin-top:7px;overflow-wrap:anywhere}
+#modalConferenciaPatrimonial .atlas-conf-entregador>small{display:block;margin-top:3px;font-size:11px;color:#64748b}
+#modalConferenciaPatrimonial [hidden]{display:none!important}
+#modalConferenciaPatrimonial #confEntregadorStatus{margin-top:7px;font-size:11px;color:#64748b;line-height:1.35}
+#modalConferenciaPatrimonial #confEntregadorStatus[data-state="ready"]{color:#168447;font-weight:700}
+#modalConferenciaPatrimonial #confEntregadorStatus[data-state="missing"]{color:#a15b13}
+#modalConferenciaPatrimonial #confReconsultarAssinatura{padding:4px 0;border:0;background:transparent;color:#a4161a;text-decoration:underline;font-size:11px;cursor:pointer}
+#modalConferenciaPatrimonial .atlas-conf-assinatura-box{padding:9px 10px;border-radius:8px;box-shadow:none}
+#modalConferenciaPatrimonial .atlas-conf-assinatura-head{margin-bottom:7px}
+#modalConferenciaPatrimonial .atlas-conf-assinatura-head strong{font-size:11px}
+#modalConferenciaPatrimonial .atlas-conf-assinatura-head button{min-height:27px;padding:4px 8px;line-height:1.25}
+#modalConferenciaPatrimonial #canvasAssinaturaConferencia{height:155px!important;width:100%!important;touch-action:none;overscroll-behavior:contain;border-radius:6px}
+#modalConferenciaPatrimonial #confAssinaturaAjuda{margin-top:5px;font-size:10px}
+#modalConferenciaPatrimonial .atlas-conf-texto{margin:auto 0 0;padding:9px 10px;border-radius:8px;background:#f8fafc}
+#modalConferenciaPatrimonial .atlas-conf-aceite{font-size:11px;line-height:1.45;gap:8px}
+#modalConferenciaPatrimonial .atlas-conf-acoes{padding:10px 18px;gap:10px}
+#modalConferenciaPatrimonial .atlas-conf-acoes>span{line-height:1.35;max-width:65%;flex:1}
+#modalConferenciaPatrimonial .atlas-conf-acoes button{min-height:36px;padding:8px 13px;white-space:normal;font-size:12px}
+#modalConferenciaPatrimonial .atlas-conf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@media(max-width:640px){
+ #modalConferenciaPatrimonial{padding:6px}
+ #modalConferenciaPatrimonial .atlas-conf-modal{max-height:calc(100dvh - 12px);border-radius:10px}
+ #modalConferenciaPatrimonial .atlas-conf-modal-head{padding:10px 12px}
+ #modalConferenciaPatrimonial h2{font-size:15px}
+ #modalConferenciaPatrimonial .atlas-conf-icone{display:none}
+ #modalConferenciaPatrimonial .atlas-conf-conteudo{grid-template-columns:1fr;padding:10px 12px;gap:12px}
+ #modalConferenciaPatrimonial .atlas-conf-resumo{grid-template-columns:1fr 1fr;gap:6px}
+ #modalConferenciaPatrimonial .atlas-conf-acoes{display:flex;align-items:stretch;flex-direction:column;gap:6px;padding:9px 12px}
+ #modalConferenciaPatrimonial .atlas-conf-acoes>span{display:block;max-width:none;font-size:10px}
+ #modalConferenciaPatrimonial .atlas-conf-acoes>div{width:100%}
+ #modalConferenciaPatrimonial .atlas-conf-acoes button{width:100%}
+ #modalConferenciaPatrimonial #canvasAssinaturaConferencia{height:145px!important}
+}
+
+#modalConferenciaPatrimonial .atlas-conf-erro{margin:0;padding:7px 18px;color:#a4161a;background:#fff1f2;border-top:1px solid #fecdd3;font-size:11px;line-height:1.35;flex:none;max-height:80px;overflow:auto}
+
+/* Documento assinado: a visualização acompanha a distribuição fixa da impressão.
+   Estas regras se aplicam exclusivamente à tela; o PDF conserva seu CSS original. */
+@media screen{
+  html:has(body.atlas-termo-aberto),body.atlas-termo-aberto{overflow:hidden!important}
+  #atlasTermoAssinadoViewer .atlas-termo-toolbar{flex:none;padding:12px 18px}
+  #atlasTermoAssinadoViewer .atlas-termo-toolbar-titulo{min-width:0}
+  #atlasTermoAssinadoViewer .atlas-termo-icone{flex:none}
+  #atlasTermoAssinadoViewer .atlas-termo-acoes{flex:none}
+  #atlasTermoAssinadoViewer .atlas-termo-fechar{
+    display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;
+    min-width:32px;min-height:32px;padding:0;border:1px solid #e2e8f0;
+    border-radius:9px;background:#fff;color:#b91c1c;cursor:pointer;
+    font:700 21px/1 Arial,sans-serif;
+  }
+  #atlasTermoAssinadoViewer .atlas-termo-fechar:hover{background:#fff1f2;border-color:#fecdd3;color:#991b1b}
+  #atlasTermoAssinadoViewer .atlas-termo-fechar:focus-visible{outline:2px solid #a4161a;outline-offset:2px}
+  #atlasTermoAssinadoViewer .atlas-termo-scroll{overscroll-behavior:contain}
+  #atlasTermoAssinadoViewer .atlas-termo-documento{width:100%;padding:30px}
+  #atlasTermoAssinadoViewer .atlas-termo-doc-topo{padding-bottom:10px}
+  #atlasTermoAssinadoViewer .atlas-termo-metadados{padding:10px 14px;gap:9px 16px;background:#fff}
+  #atlasTermoAssinadoViewer .atlas-termo-secao{margin:17px 0 9px}
+  #atlasTermoAssinadoViewer .atlas-termo-tabela-wrap{max-width:100%;overflow-x:auto;border:0;border-radius:0}
+  /* Mesma distribuição de colunas iguais do PDF. A largura mínima assegura
+     espaço para os valores e os códigos; a tabela rola apenas em telas pequenas. */
+  #atlasTermoAssinadoViewer .atlas-termo-tabela{table-layout:fixed;width:100%;min-width:960px;margin:0;font-size:10px;line-height:1.35}
+  #atlasTermoAssinadoViewer .atlas-termo-tabela:not(:has(th:nth-child(9))){min-width:840px}
+  #atlasTermoAssinadoViewer .atlas-termo-tabela th{width:auto;padding:7px 5px;background:#fff;border-bottom:2px solid #cbd5e1}
+  #atlasTermoAssinadoViewer .atlas-termo-tabela td{padding:6px 5px;overflow-wrap:break-word;word-break:normal;border-bottom:1px solid #e2e8f0}
+  #atlasTermoAssinadoViewer .atlas-termo-tabela tbody tr:nth-child(even){background:#fff}
+  #atlasTermoAssinadoViewer .atlas-termo-tabela td:first-child,
+  #atlasTermoAssinadoViewer .atlas-termo-tabela td:nth-child(9){white-space:nowrap;font-variant-numeric:tabular-nums}
+  #atlasTermoAssinadoViewer .atlas-termo-tabela td:first-child{color:#172538}
+  #atlasTermoAssinadoViewer .atlas-termo-declaracao{background:#fff}
+  #atlasTermoAssinadoViewer .atlas-termo-assinatura-area{margin-top:20px}
+  #atlasTermoAssinadoViewer .atlas-termo-rodape{margin-top:20px}
+}
+@media screen and (max-width:700px){
+  #atlasTermoAssinadoViewer .atlas-termo-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px}
+  #atlasTermoAssinadoViewer .atlas-termo-toolbar-titulo{grid-row:1;grid-column:1}
+  #atlasTermoAssinadoViewer .atlas-termo-acoes{display:contents}
+  #atlasTermoAssinadoViewer .atlas-termo-fechar{grid-row:1;grid-column:2;align-self:start}
+  #atlasTermoAssinadoViewer .atlas-termo-imprimir{grid-row:2;grid-column:1/-1;justify-self:end}
+  #atlasTermoAssinadoViewer .atlas-termo-documento{padding:20px 16px}
 }
