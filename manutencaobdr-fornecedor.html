@@ -9,144 +9,127 @@
   <link rel="stylesheet" href="./CSS/atlasManutencaoFornecedor.css">
 </head>
 <body>
-  <div class="forn-shell">
-    <header class="forn-head">
+  <header class="forn-head">
+    <div class="forn-head-inner">
       <div class="forn-brand">
         <img src="./imagens/logo.png" alt="BDR">
-        <div>
-          <h1>BDR CONSTRUART</h1>
-          <p>Portal de orçamento de manutenção • Acesso exclusivo desta ordem</p>
-        </div>
+        <span>Portal do fornecedor</span>
       </div>
-      <div class="forn-order">
-        <small>Ordem</small>
-        <strong id="ordemCodigo">Carregando...</strong>
-      </div>
-    </header>
-
-    <div id="portalLoading" class="forn-card forn-state">
-      <div class="forn-state-icon">🔧</div>
-      <h2>Carregando ordem de manutenção...</h2>
-      <p>Aguarde um instante.</p>
+      <span class="secure"><span aria-hidden="true">●</span> Acesso exclusivo</span>
     </div>
+  </header>
 
-    <div id="portalErro" class="forn-card forn-state forn-error" hidden>
-      <div class="forn-state-icon">⚠️</div>
-      <h2>Não foi possível abrir esta ordem</h2>
-      <p id="portalErroTexto"></p>
-    </div>
-
-    <div id="portalSucesso" class="forn-card forn-state forn-success" hidden>
-      <div class="forn-state-icon">✅</div>
-      <h2>Orçamento enviado com sucesso</h2>
-      <p>A BDR recebeu automaticamente as informações. Total informado: <b id="sucessoTotal"></b>.</p>
-      <p>Você pode fechar esta página.</p>
-    </div>
-
-    <main id="portalConteudo" hidden>
-      <section id="loteNavegacao" class="forn-card forn-lote-nav" hidden>
-        <div><small>Lote de manutenção</small><strong id="loteCodigo">-</strong><span id="loteProgresso">0 de 0 preenchidos</span></div>
-      </section>
-      <section class="forn-card">
-        <h2 class="forn-section-title">🔧 Patrimônio enviado para manutenção</h2>
-        <div class="forn-pat-grid">
-          <div><small>Patrimônio</small><strong id="patCodigo">-</strong></div>
-          <div><small>Item</small><strong id="patNome">-</strong></div>
-          <div><small>Marca / modelo</small><strong id="patMarcaModelo">-</strong></div>
-          <div><small>Nº de série</small><strong id="patSerie">-</strong></div>
-          <div><small>Origem</small><strong id="patLocal">-</strong></div>
-        </div>
-        <div class="forn-defeito"><b>Defeito informado pela BDR:</b> <span id="defeitoInformado">-</span></div>
-      </section>
-
-      <section class="forn-card">
-        <h2 class="forn-section-title">1. Diagnóstico e serviço recomendado</h2>
-        <div class="forn-grid">
-          <label class="wide">Empresa / oficina *
-            <input id="fornecedorNome" type="text" autocomplete="organization" placeholder="Nome da empresa ou oficina">
-          </label>
-          <label class="wide">Diagnóstico encontrado *
-            <textarea id="diagnostico" placeholder="Descreva o defeito encontrado durante a avaliação."></textarea>
-          </label>
-          <label>Causa provável
-            <textarea id="causaProvavel" placeholder="Causa provável do problema."></textarea>
-          </label>
-          <label>Serviço recomendado *
-            <textarea id="servicoRecomendado" placeholder="Descreva o serviço necessário."></textarea>
-          </label>
-        </div>
-      </section>
-
-      <section class="forn-card">
-        <div class="forn-section-head">
-          <h2 class="forn-section-title">2. Peças e materiais</h2>
-          <button id="btnAdicionarItem" class="forn-add" type="button"><span>＋</span>Adicionar peça / material</button>
-        </div>
-
-        <div class="forn-items-table">
-          <div class="forn-items-head" aria-hidden="true">
-            <span>Descrição</span><span>Referência</span><span>Qtd.</span><span>Valor unitário (R$)</span><span>Total (R$)</span><span>Ações</span>
-          </div>
-          <div id="itensOrcamento"></div>
-          <div class="forn-items-summary"><span>Total peças</span><strong id="totalPecasTabela">R$ 0,00</strong></div>
-        </div>
-
-        <div class="forn-labor-box">
-          <label>Descrição da mão de obra
-            <textarea id="maoObraDescricao" placeholder="Ex.: desmontagem, limpeza, troca da peça, montagem e testes finais."></textarea>
-          </label>
-
-          <div class="forn-values">
-            <label>Mão de obra (R$)<input id="maoObra" class="forn-money" type="text" inputmode="numeric" autocomplete="off" data-moeda-brl value="0,00"></label>
-            <label>Frete (R$)<input id="frete" class="forn-money" type="text" inputmode="numeric" autocomplete="off" data-moeda-brl value="0,00"></label>
-            <label>Outros custos (R$)<input id="outrosCustos" class="forn-money" type="text" inputmode="numeric" autocomplete="off" data-moeda-brl value="0,00"></label>
-            <label>Desconto (R$)<input id="desconto" class="forn-money" type="text" inputmode="numeric" autocomplete="off" data-moeda-brl value="0,00"></label>
-          </div>
-        </div>
-
-        <div class="forn-totals">
-          <div><small>Total peças</small><strong id="totalPecas">R$ 0,00</strong></div>
-          <div class="grand"><small>Total do orçamento</small><strong id="totalOrcamento">R$ 0,00</strong></div>
-        </div>
-      </section>
-
-      <section class="forn-card">
-        <h2 class="forn-section-title">3. Prazo, garantia e observações</h2>
-        <div class="forn-grid">
-          <label>Prazo estimado (dias)<input id="prazoDias" type="number" min="0" step="1"></label>
-          <label>Garantia do serviço (dias)<input id="garantiaDias" type="number" min="0" step="1"></label>
-          <label class="wide">Link do orçamento / laudo (opcional)
-            <input id="urlOrcamento" type="url" placeholder="https://... PDF, Drive ou documento da oficina">
-          </label>
-          <label class="wide">Observações
-            <textarea id="observacoes" placeholder="Condições do orçamento, validade, peças sob encomenda, outras informações..."></textarea>
-          </label>
-        </div>
-      </section>
-
-      <section id="loteAcoesRodape" class="forn-lote-bottom" hidden>
-        <button id="btnLoteAnterior" type="button">← Anterior</button>
-        <button id="btnSalvarProximo" type="button">Salvar e próximo →</button>
-      </section>
-
-      <section id="loteRevisao" class="forn-card forn-review" hidden>
-        <div class="forn-section-head">
-          <div>
-            <h2 class="forn-section-title">4. Revisão do lote</h2>
-            <p class="forn-review-help">Confira os patrimônios preenchidos antes do envio definitivo para a BDR.</p>
-          </div>
-        </div>
-        <div id="loteRevisaoItens" class="forn-review-list"></div>
-      </section>
-
-      <section class="forn-submit">
-        <p id="textoEnvio">Ao enviar, o orçamento será registrado automaticamente no Atlas e a equipe responsável da BDR será avisada.</p>
-        <button id="btnEnviarOrcamento" type="button">Enviar orçamento para a BDR</button>
-      </section>
-      <div id="portalAviso" class="forn-aviso" role="status" aria-live="polite" hidden></div>
-    </main>
+  <div class="forn-card forn-state" id="portalLoading">
+    <span class="spinner" aria-hidden="true"></span>
+    <h2>Carregando manutenção</h2><p>Aguarde um instante.</p>
+  </div>
+  <div id="portalErro" class="forn-card forn-state forn-error" hidden>
+    <div class="state-icon" aria-hidden="true">!</div>
+    <h2>Não foi possível abrir esta ordem</h2><p id="portalErroTexto"></p>
+  </div>
+  <div id="portalSucesso" class="forn-card forn-state forn-success" hidden>
+    <div class="state-icon" aria-hidden="true">✓</div>
+    <h2>Orçamento enviado com sucesso</h2>
+    <p>A BDR recebeu as informações. Total informado: <b id="sucessoTotal"></b>.</p>
+    <p>Você pode fechar esta página.</p>
   </div>
 
+  <main id="portalConteudo" hidden>
+    <div class="page-intro">
+      <div><h1>Enviar orçamento</h1><p>Preencha as informações da manutenção.</p></div>
+      <section id="loteNavegacao" class="lote-bar" hidden aria-label="Progresso do lote">
+        <div class="lote-code"><span>Lote</span> <strong id="loteCodigo">-</strong></div>
+        <div class="lote-progress"><span id="loteProgresso"></span><progress id="loteBarra" value="0" max="1" aria-label="Patrimônios preenchidos"></progress></div>
+      </section>
+    </div>
+    <div class="portal-layout">
+      <aside class="context-col" aria-label="Dados do equipamento">
+        <section class="forn-card asset-card">
+          <div class="asset-top">Equipamento</div>
+          <div class="asset-ident">
+            <h2 id="patNome">-</h2>
+            <span class="asset-code" id="patCodigo">-</span>
+          </div>
+          <dl class="asset-details" id="assetDetails">
+            <div><dt>Marca / modelo</dt><dd id="patMarcaModelo">-</dd></div>
+            <div><dt>Nº de série</dt><dd id="patSerie">-</dd></div>
+            <div><dt>Origem</dt><dd id="patLocal">-</dd></div>
+            <div><dt>Ordem</dt><dd id="ordemCodigo">Carregando...</dd></div>
+          </dl>
+          <div class="forn-defeito" id="assetDefeito"><strong>Defeito informado</strong><p id="defeitoInformado">-</p></div>
+          <button class="asset-toggle" id="btnDetalhesEquipamento" type="button" aria-expanded="false" aria-controls="assetDetails assetDefeito">Ver detalhes do equipamento <span aria-hidden="true">⌄</span></button>
+        </section>
+        <section class="forn-card estimate-card" aria-label="Resumo de valores">
+          <span>Valor do orçamento</span>
+          <div class="estimate-total" id="totalOrcamento" aria-live="polite">R$ 0,00</div>
+          <div class="estimate-line" id="resumoMaoObraLinha" data-empty="true"><span>Mão de obra</span><strong id="resumoMaoObra">R$ 0,00</strong></div>
+          <div class="estimate-line" id="resumoPecasLinha" data-empty="true"><span>Peças e materiais</span><strong id="totalPecas">R$ 0,00</strong></div>
+          <div id="resumoExtras" hidden class="estimate-line"><span>Outros custos líquidos</span><strong id="resumoExtrasValor">R$ 0,00</strong></div>
+        </section>
+      </aside>
+      <div class="work-col">
+        <nav class="steps" aria-label="Etapas do orçamento">
+          <div class="step active" data-indicador="0" aria-current="step"><span class="step-num">1</span><span>Diagnóstico</span></div>
+          <div class="step" data-indicador="1"><span class="step-num">2</span><span>Valores</span></div>
+          <div class="step" data-indicador="2"><span class="step-num">3</span><span>Prazo</span></div>
+          <div class="step" data-indicador="3"><span class="step-num">4</span><span>Revisão</span></div>
+        </nav>
+        <section class="forn-card step-panel" data-etapa="0" aria-labelledby="tituloDiagnostico">
+          <div class="section-header"><h2 id="tituloDiagnostico" tabindex="-1">Qual foi o problema encontrado?</h2></div>
+          <div class="forn-grid">
+            <label>Empresa / oficina <span class="required">*</span><input id="fornecedorNome" type="text" autocomplete="organization" placeholder="Nome da oficina" required></label>
+            <label>Diagnóstico <span class="required">*</span><textarea id="diagnostico" placeholder="Descreva o problema encontrado" required></textarea></label>
+            <label>Serviço recomendado <span class="required">*</span><textarea id="servicoRecomendado" placeholder="Descreva o serviço recomendado" required></textarea></label>
+            <details class="optional cause"><summary>Causa provável <span>(opcional)</span></summary><label class="sr-label" for="causaProvavel">Causa provável</label><textarea id="causaProvavel" placeholder="Descreva a causa provável do problema."></textarea></details>
+          </div>
+        </section>
+        <section class="forn-card step-panel" data-etapa="1" aria-labelledby="tituloValores" hidden>
+          <div class="section-header"><h2 id="tituloValores" tabindex="-1">Quanto vai custar?</h2><p>Inclua o valor do serviço e as peças necessárias.</p></div>
+          <div class="labor">
+            <label class="money-main">Mão de obra (R$)<input id="maoObra" class="forn-money" type="text" inputmode="numeric" autocomplete="off" data-moeda-brl value="0,00"></label>
+            <label>Descrição da mão de obra <span class="optional-label">Opcional</span><textarea id="maoObraDescricao" placeholder="Ex.: desmontagem, substituição e testes."></textarea></label>
+          </div>
+          <div class="parts-block">
+            <div class="parts-title"><h3>Peças e materiais</h3><button id="btnAdicionarItem" class="btn-add" type="button">＋ Adicionar peça</button></div>
+            <p id="itensVazios" class="empty-parts">Nenhuma peça adicionada. Se for apenas mão de obra, continue normalmente.</p>
+            <div id="itensOrcamento"></div>
+            <div class="parts-total"><span>Subtotal de peças</span><strong id="totalPecasTabela">R$ 0,00</strong></div>
+          </div>
+          <details class="optional" id="custosExtras"><summary>Frete, outros custos e desconto <span>Opcional</span></summary>
+            <div class="forn-values">
+              <label>Frete (R$)<input id="frete" class="forn-money" inputmode="numeric" autocomplete="off" data-moeda-brl value="0,00"></label>
+              <label>Outros custos (R$)<input id="outrosCustos" class="forn-money" inputmode="numeric" autocomplete="off" data-moeda-brl value="0,00"></label>
+              <label>Desconto (R$)<input id="desconto" class="forn-money" inputmode="numeric" autocomplete="off" data-moeda-brl value="0,00"></label>
+            </div>
+          </details>
+        </section>
+        <section class="forn-card step-panel" data-etapa="2" aria-labelledby="tituloPrazo" hidden>
+          <div class="section-header"><h2 id="tituloPrazo" tabindex="-1">Qual é o prazo do serviço?</h2><p>Se souber, informe o prazo estimado e a garantia.</p></div>
+          <div class="forn-grid two">
+            <label>Prazo estimado (dias)<input id="prazoDias" type="number" min="0" step="1" placeholder="Ex.: 5"></label>
+            <label>Garantia do serviço (dias)<input id="garantiaDias" type="number" min="0" step="1" placeholder="Ex.: 90"></label>
+            <label class="wide">Observações <span class="optional-label">Opcional</span><textarea id="observacoes" placeholder="Condições, validade, peças sob encomenda..."></textarea></label>
+            <details class="optional wide"><summary>Adicionar link de orçamento ou laudo <span>Opcional</span></summary><label class="sr-label" for="urlOrcamento">Link do orçamento / laudo</label><input id="urlOrcamento" type="url" placeholder="https://..."></details>
+          </div>
+        </section>
+        <section class="forn-card step-panel" data-etapa="3" aria-labelledby="tituloRevisao" hidden>
+          <div class="section-header"><h2 id="tituloRevisao" tabindex="-1">Confira antes de enviar</h2><p id="textoEnvio">Revise os dados do orçamento antes de enviar para a BDR.</p></div>
+          <div id="revisaoIndividual"></div>
+          <div id="loteRevisao" hidden><div id="loteRevisaoItens" class="forn-review-list"></div><div class="review-grand"><span>Total do lote</span><strong id="totalLote">R$ 0,00</strong></div></div>
+        </section>
+        <div id="portalAviso" class="forn-aviso" role="status" aria-live="polite" hidden></div>
+        <div class="actions" id="wizardActions">
+          <div class="actions-meta"><span id="etapaLegenda">Etapa 1 de 4</span><span class="total-mobile-label">Total do orçamento</span><strong id="totalRodape">R$ 0,00</strong></div>
+          <div class="action-buttons">
+            <button id="btnVoltarEtapa" type="button" class="btn-secondary btn-back" aria-label="Voltar etapa" hidden><span class="back-arrow" aria-hidden="true">‹</span><span class="back-label">Voltar</span></button>
+            <button id="btnLoteAnterior" type="button" class="btn-secondary btn-back" aria-label="Patrimônio anterior" hidden><span class="back-arrow" aria-hidden="true">‹</span><span class="back-label">Anterior</span></button>
+            <button id="btnSalvarProximo" type="button" class="btn-primary">Continuar <span aria-hidden="true">→</span></button>
+            <button id="btnEnviarOrcamento" type="button" class="btn-primary" hidden>Enviar orçamento</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
   <script src="./JS/supabaseClient.js"></script>
   <script src="./JS/atlasManutencaoFornecedor.js"></script>
