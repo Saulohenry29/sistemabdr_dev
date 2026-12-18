@@ -64,7 +64,7 @@
     el.setAttribute('aria-hidden',aberto?'false':'true');
     if(!el.classList.contains('atlas-remessa-modal-bg')) el.style.display=aberto?'flex':'none';
   }
-  function aviso(msg){ if(typeof window.atlasAvisoPatrimonio==='function') window.atlasAvisoPatrimonio('Atlas Patrimônio',msg); else alert(msg); }
+  function aviso(msg,tipo='offline'){ if(typeof window.atlasAvisoPatrimonio==='function') window.atlasAvisoPatrimonio('Atlas Patrimônio',msg,tipo); else alert(msg); }
 
   async function schemaOk(){
     if(state.schemaDisponivel !== null) return state.schemaDisponivel;
@@ -570,7 +570,7 @@
     modal('atlasRemessaTransporteModal',false);
     modal('atlasNovaRemessaModal',false);
     cancelarSelecao(false);
-    aviso(`Transferência ${codigo} criada. Patrimônio(s) reservado(s) para Análise Fiscal.`);
+    aviso(`Transferência ${codigo} criada. Patrimônio(s) reservado(s) para Análise Fiscal.`,'sucesso');
     const tarefas=await Promise.allSettled([
       Promise.resolve().then(()=>api().recarregar?.()),
       carregarRemessas(false)
@@ -672,7 +672,7 @@
       await api().recarregar?.();
       aviso(decisao.divergencia
         ? 'Divergência registrada. A origem foi notificada e o patrimônio não foi transferido para o destino.'
-        : `Recebimento confirmado. ${Number(data||0)} patrimônio(s) transferido(s) para o destino.`);
+        : `Recebimento confirmado. ${Number(data||0)} patrimônio(s) transferido(s) para o destino.`,decisao.divergencia?'offline':'sucesso');
     }catch(e){
       console.error('Atlas Remessas: falha no recebimento',e);
       alert('Não foi possível concluir o recebimento: '+(e.message||e));

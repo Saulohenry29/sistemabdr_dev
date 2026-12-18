@@ -1,0 +1,19 @@
+[Unit]
+Description=BDR Gestao - Agendador de Relatorios
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=saulo
+WorkingDirectory=/home/saulo/Atlas/bdr-relatorios
+EnvironmentFile=/etc/bdr-relatorios.env
+ExecStart=/usr/bin/node /home/saulo/Atlas/bdr-relatorios/agendador.cjs
+Restart=always
+RestartSec=15
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

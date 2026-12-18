@@ -2414,7 +2414,7 @@ let conferenciaFechando=false;
 let conferenciaAposSelecionarObra=false;
 const DECLARACAO_ENTREGA_PATRIMONIAL="Confirmo a entrega dos bens relacionados neste termo e autorizo o uso da minha assinatura pessoal neste registro.";
 const FUNCAO_RESPONSAVEL_TERMO="Responsável pela guarda e controle patrimonial";
-const DECLARACAO_RESPONSABILIDADE_PATRIMONIAL="Confirmo que conferi a relação dos patrimônios vinculados à obra/setor indicada, considerando as situações registradas, e assumo a responsabilidade pela guarda e controle dos bens relacionados.";
+const DECLARACAO_RESPONSABILIDADE_PATRIMONIAL="Confirmo que conferi a relação dos patrimônios vinculados à obra/setor indicada, considerando as situações registradas, e assumo a responsabilidade pela guarda e controle dos bens relacionados. Autorizo a reprodução da minha assinatura como visto nas páginas anteriores à última deste mesmo registro.";
 
 function codigoPatrimonioConferencia(p){
   return String(p?.codigo_qr || p?.codigo_bem || p?.etiqueta || p?.codigo_antigo || p?.id || "");
@@ -2461,10 +2461,12 @@ function redimensionarCanvasAssinatura(){
   const canvas=document.getElementById("canvasAssinaturaConferencia");
   if(!canvas)return;
   finalizarAssinaturaConferencia();
-  canvas.width=760;
-  canvas.height=260;
+  const ret=canvas.getBoundingClientRect();
+  const densidade=Math.min(3,Math.max(2,window.devicePixelRatio||1));
+  canvas.width=Math.round((ret.width||380)*densidade);
+  canvas.height=Math.round((ret.height||130)*densidade);
   assinaturaContexto=canvas.getContext("2d");
-  assinaturaContexto.lineWidth=3;
+  assinaturaContexto.lineWidth=1.8*densidade;
   assinaturaContexto.lineCap="round";
   assinaturaContexto.lineJoin="round";
   assinaturaContexto.strokeStyle="#111827";
@@ -2862,11 +2864,23 @@ function exibirRelatorioAssinado(c,imprimir=false){
     const dinheiro=valor===null?"-":valor.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
     return `<tr><td>${i+1}</td><td>${esc(item.codigo||item.codigo_antigo||item.id||"-")}</td><td>${esc(item.nome||"-")}</td><td>${esc(String(item.tipo||"-").replaceAll("_"," "))}</td><td>${esc(String(item.status||"-").replaceAll("_"," "))}</td><td>${esc(modelo)}</td><td>${esc(item.numero_serie||"-")}</td><td>${esc(item.cadastrado_por||"-")}</td>${permitidoValor?`<td>${esc(dinheiro)}</td>`:""}</tr>`;
   }).join("");
+  const blocoAssinatura=({imagem,nome,cargo,papel,funcao})=>`
+    <div class="atlas-termo-assinatura-imagem">
+      <div class="atlas-termo-assinatura-quadro">${imagem?`<img src="${imagem}" alt="Assinatura de ${esc(papel.toLowerCase())}">`:'<span>Assinatura não disponível</span>'}</div>
+      <div class="atlas-termo-linha-assinatura" aria-hidden="true"></div>
+      <strong>${esc(nome||"-")}</strong>
+      <p>${esc(papel)}</p>
+      <p class="atlas-termo-assinatura-opcional">${esc(cargo||"")}</p>
+      <p class="atlas-termo-assinatura-opcional">${esc(funcao||"")}</p>
+    </div>`;
+  const entrega=itens[0]?.assinatura_entrega;
+  const pngEntrega=/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(entrega?.png||"")?entrega.png:"";
   const anterior=document.getElementById("atlasTermoAssinadoViewer");
   if(anterior)fecharVisualizadorTermoAssinado();
   const viewer=document.createElement("div");
   viewer.id="atlasTermoAssinadoViewer";
   viewer.className="atlas-termo-overlay";
+  viewer.dataset.autorizaVisto=String(itens[0]?.declaracao_responsabilidade?.includes("Autorizo a reprodução da minha assinatura como visto")===true);
   viewer.setAttribute("role","dialog");
   viewer.setAttribute("aria-modal","true");
   viewer.setAttribute("aria-label",`Documento assinado ${c.codigo_conferencia||""}`);
@@ -2887,11 +2901,14 @@ function exibirRelatorioAssinado(c,imprimir=false){
           <div class="atlas-termo-secao"><h3>01 <span>Relação dos bens conferidos</span></h3><p>Os bens abaixo representam a fotografia preservada no registro da conferência.</p></div>
           <div class="atlas-termo-tabela-wrap"><table class="atlas-termo-tabela"><thead><tr><th>Nº</th><th>Identificação</th><th>Patrimônio</th><th>Tipo</th><th>Status</th><th>Marca / modelo</th><th>Série / placa</th><th>Cadastrado por</th>${permitidoValor?"<th>Valor</th>":""}</tr></thead><tbody>${linhas}</tbody></table></div>
           <div class="atlas-termo-secao"><h3>02 <span>Confirmação e responsabilidade</span></h3></div>
-          ${termo?`<p class="atlas-termo-declaracao">${esc(itens[0]?.declaracao_responsabilidade||DECLARACAO_RESPONSABILIDADE_PATRIMONIAL)}</p>`:""}
+          ${termo?`<p class="atlas-termo-declaracao">${esc(itens[0]?.declaracao_responsabilidade||"Confirmo que conferi a relação dos patrimônios vinculados à obra/setor indicada, considerando as situações registradas, e assumo a responsabilidade pela guarda e controle dos bens relacionados.")}</p>`:""}
           ${itens[0]?.assinatura_entrega?.aceite?`<p class="atlas-termo-declaracao"><strong>Quem entrega:</strong> ${esc(itens[0].assinatura_entrega.aceite)}</p>`:""}
           ${c.observacao?`<div class="atlas-termo-observacao"><strong>Observações</strong><p>${esc(c.observacao)}</p></div>`:""}
-          <div class="atlas-termo-assinatura-area">${itens[0]?.assinatura_entrega?`<div class="atlas-termo-assinatura-imagem">${/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(itens[0].assinatura_entrega.png||"")?`<img src="${itens[0].assinatura_entrega.png}" alt="Assinatura de quem entrega">`:""}<div class="atlas-termo-linha-assinatura"></div><strong>${esc(c.criado_por_nome||"-")}</strong>${itens[0].assinatura_entrega.cargo?`<p>${esc(itens[0].assinatura_entrega.cargo)}</p>`:""}<p>Quem entrega</p><small>${esc(dataEmissao)}</small></div>`:""}<div class="atlas-termo-assinatura-imagem">${assinaturaSegura?`<img src="${assinaturaSegura}" alt="Assinatura de quem recebe">`:'<span>Assinatura não disponível</span>'}<div class="atlas-termo-linha-assinatura"></div><strong>${esc(c.responsavel_nome||"-")}</strong><p>${esc(c.responsavel_cargo||"-")}</p><p>Quem recebe</p>${c.responsavel_funcao&&c.responsavel_funcao!==FUNCAO_RESPONSAVEL_TERMO?`<p>${esc(c.responsavel_funcao)}</p>`:""}<small>${esc(dataEmissao)}</small></div></div>
-          <div class="atlas-termo-rodape">BDR Gestão · Atlas | Registro ${esc(c.codigo_conferencia||"-")} | Documento recuperado do histórico de conferências patrimoniais</div>
+          <div class="atlas-termo-assinatura-area">
+            ${entrega?blocoAssinatura({imagem:pngEntrega,nome:c.criado_por_nome,cargo:entrega.cargo,papel:"Responsável pela entrega"}):""}
+            ${blocoAssinatura({imagem:assinaturaSegura,nome:c.responsavel_nome,cargo:c.responsavel_cargo||"-",papel:"Responsável pelo recebimento",funcao:c.responsavel_funcao&&c.responsavel_funcao!==FUNCAO_RESPONSAVEL_TERMO?c.responsavel_funcao:""})}
+          </div>
+          <div class="atlas-termo-rodape">BDR Gestão | Registro ${esc(c.codigo_conferencia||"-")} | Documento recuperado do histórico de conferências patrimoniais</div>
         </article>
       </div>
     </div>`;
@@ -2913,24 +2930,64 @@ function fecharVisualizadorTermoAssinado(){
   document.body.classList.remove("atlas-termo-aberto","atlas-termo-imprimindo");
   document.removeEventListener("keydown",teclaVisualizadorTermoAssinado);
 }
-function imprimirTermoAssinado(){
+async function imprimirTermoAssinado(){
   if(!exigirPermissaoRelatoriosBDR("RELATORIOS_EXPORTAR","Você não tem permissão para imprimir/exportar relatórios."))return;
   const viewer=document.getElementById("atlasTermoAssinadoViewer");
-  if(!viewer)return;
+  const origem=viewer?.querySelector(".atlas-termo-documento");
+  if(!origem || document.getElementById("bdrTermoPaginado"))return;
+  const codigo=origem.querySelector(".atlas-termo-codigo strong")?.textContent||"-";
+  const data=origem.querySelector(".atlas-termo-codigo small")?.textContent||"";
+  const visto=origem.querySelector(".atlas-termo-assinatura-area > :last-child img");
+  const raiz=document.createElement("div"); raiz.id="bdrTermoPaginado";
+  document.body.append(raiz);
   const titulo=document.title;
-  const codigo=viewer.querySelector(".atlas-termo-codigo strong")?.textContent?.replace(/[^a-zA-Z0-9_-]/g,"")||"BDR";
-  document.title=`BDR_Termo_Assinado_${codigo}`;
-  document.body.classList.add("atlas-termo-imprimindo");
-  let concluido=false;
-  const restaurar=()=>{
-    if(concluido)return;concluido=true;
-    document.title=titulo;
-    document.body.classList.remove("atlas-termo-imprimindo");
-    window.removeEventListener("afterprint",restaurar);
-  };
-  window.addEventListener("afterprint",restaurar);
-  window.print();
-  setTimeout(restaurar,1800);
+  const limpar=()=>{raiz.remove();document.title=titulo;document.body.classList.remove("bdr-termo-paginado");window.removeEventListener("afterprint",limpar);};
+  try{
+    await document.fonts?.ready;
+    const filhos=[...origem.children];
+    const tabela=origem.querySelector(".atlas-termo-tabela-wrap");
+    const indice=filhos.indexOf(tabela);
+    if(indice<0)throw new Error("Tabela do termo não localizada.");
+    const paginas=[];
+    const nova=()=>{
+      const folha=document.createElement("section");folha.className="bdr-termo-folha";
+      const corpo=document.createElement("div");corpo.className="bdr-termo-corpo";
+      const rodape=document.createElement("footer");rodape.className="bdr-termo-pagina-rodape";
+      folha.append(corpo,rodape);raiz.append(folha);paginas.push({folha,corpo,rodape});return corpo;
+    };
+    const cabe=(corpo)=>{
+      const limite=corpo.getBoundingClientRect().bottom-12;
+      const elementos=[...corpo.children,...corpo.querySelectorAll("tbody > tr")];
+      return corpo.scrollHeight<=corpo.clientHeight && elementos.every(el=>el.getBoundingClientRect().bottom<=limite);
+    };
+    let corpo=nova();
+    filhos.slice(0,indice).forEach(el=>corpo.append(el.cloneNode(true)));
+    const criarTabela=()=>{const t=tabela.cloneNode(true);t.querySelector("tbody").replaceChildren();corpo.append(t);return t.querySelector("tbody");};
+    let tbody=criarTabela();
+    for(const linha of tabela.querySelectorAll("tbody > tr")){
+      const copia=linha.cloneNode(true);tbody.append(copia);
+      if(!cabe(corpo)){copia.remove();if(!tbody.children.length)tbody.closest(".atlas-termo-tabela-wrap").remove();corpo=nova();tbody=criarTabela();tbody.append(copia);if(!cabe(corpo))throw new Error("Uma linha excede a altura útil da página.");}
+    }
+    const final=document.createElement("div");final.className="bdr-termo-final";
+    filhos.slice(indice+1).filter(el=>!el.classList.contains("atlas-termo-rodape")).forEach(el=>final.append(el.cloneNode(true)));
+    corpo.append(final);
+    if(!cabe(corpo)){final.remove();corpo=nova();corpo.append(final);if(!cabe(corpo))throw new Error("O bloco de confirmação excede uma página.");}
+    paginas.forEach(({rodape},i)=>{
+      const info=document.createElement("span");info.textContent=`BDR Gestão | Registro ${codigo} | ${data}`;
+      const numero=document.createElement("strong");numero.textContent=`Página ${i+1} de ${paginas.length}`;
+      const direita=document.createElement("div");direita.className="bdr-termo-rodape-direita";
+      rodape.append(info,direita);
+      if(i<paginas.length-1 && visto && viewer.dataset.autorizaVisto==="true"){
+        const img=visto.cloneNode(true);img.className="bdr-termo-visto";img.alt="";direita.append(img);
+      }
+      direita.append(numero);
+    });
+    await Promise.all([...raiz.querySelectorAll("img")].map(img=>img.decode().catch(()=>{})));
+    if(paginas.some(p=>!cabe(p.corpo)))throw new Error("O conteúdo mudou de tamanho durante a preparação.");
+    document.title=`BDR_Termo_Assinado_${codigo.replace(/[^a-zA-Z0-9_-]/g,"")}`;
+    document.body.classList.add("bdr-termo-paginado");
+    window.addEventListener("afterprint",limpar,{once:true});window.print();
+  }catch(e){limpar();alert("Não foi possível paginar o termo: "+e.message);}
 }
 
 function formatarDataConferencia(v){
@@ -2981,7 +3038,7 @@ function aplicarConferenciaNaImpressao(c,forcarHistorico=false){
   document.getElementById("relatorioRecebedorLegenda").hidden=!termo;
   const declaracao=document.getElementById("relatorioDeclaracaoResponsabilidade");
   declaracao.hidden=!termo;
-  declaracao.textContent=termo?(c.patrimonios_json[0].declaracao_responsabilidade||DECLARACAO_RESPONSABILIDADE_PATRIMONIAL):"";
+  declaracao.textContent=termo?(c.patrimonios_json[0].declaracao_responsabilidade||"Confirmo que conferi a relação dos patrimônios vinculados à obra/setor indicada, considerando as situações registradas, e assumo a responsabilidade pela guarda e controle dos bens relacionados."):"";
   document.getElementById("relatorioTituloConferencia").textContent=termo?"REGISTRO DE RECEBIMENTO E RESPONSABILIDADE":"CONFERÊNCIA PATRIMONIAL";
   document.getElementById("relatorioAssinaturaNomeFinal").textContent=c.responsavel_nome || "-";
   document.getElementById("relatorioAssinaturaCargo").textContent=c.responsavel_cargo || "-";

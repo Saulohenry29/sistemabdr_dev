@@ -1,5 +1,5 @@
 /* BDR ERP - Service Worker V4 SAFE OFFLINE */
-const BDR_CACHE_VERSION = "bdr-erp-v4.0.67-empresas-mapas";
+const BDR_CACHE_VERSION = "bdr-erp-v4.0.73-fiscal-fluxo";
 
 const BDR_ASSETS = [
   "./",
@@ -66,11 +66,12 @@ const BDR_ASSETS = [
   "./JS/triagem.js",
   "./JS/estoque.js",
   "./JS/expedicao.js",
-  "./JS/expedicao/expedicaoBoot.js?v=20261209-central-integrada",
+  "./JS/expedicao/expedicaoBoot.js?v=20261218-fiscal-fluxo-r5",
   "./JS/expedicao/expedicaoCore.js?v=20261209-central-integrada",
   "./JS/patrimonioService.js",
   "./JS/patrimonio/patrimonio.js",
-  "./JS/patrimonio/patrimonio.js?v=20261213-ncm-coluna",
+  "./JS/patrimonio/patrimonio.js?v=20261218-fiscal-fluxo-r2",
+  "./JS/patrimonio/patrimonio-remessas.js?v=20261218-fiscal-fluxo-r2",
   "./JS/atlasConsultasPublicas.js?v=20261213-ncm-coluna",
   "./JS/movimentacao.js",
   "./JS/usuarios.js"
@@ -143,6 +144,8 @@ self.addEventListener("fetch", event => {
   if(req.method !== "GET") return;
 
   const url = new URL(req.url);
+  // Documentos fiscais autenticados nunca entram no cache do PWA.
+  if(url.hostname==="arquivos.sathtech.com.br" && url.pathname.startsWith("/api/fiscal/rp/")) return;
   if(url.hostname.includes("supabase.co") || url.hostname === "brasilapi.com.br" ||
      url.hostname === "viacep.com.br" || url.hostname === "tile.openstreetmap.org" ||
      url.hostname === "api.geoapify.com" || url.hostname === "nominatim.openstreetmap.org" ||
@@ -253,5 +256,6 @@ self.addEventListener("notificationclick",event=>{
 
 self.addEventListener("message", event => {
   if(event.data?.type === "SKIP_WAITING") event.waitUntil(self.skipWaiting());
+  if(event.data?.type === "BDR_FISCAL_CACHE_SEGURO" && event.ports?.[0]) event.ports[0].postMessage({fiscalCacheSeguro:true});
   if(event.data?.type === "BDR_GET_VERSION" && event.ports?.[0]) event.ports[0].postMessage({version:BDR_CACHE_VERSION});
 });
