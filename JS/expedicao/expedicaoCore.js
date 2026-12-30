@@ -419,37 +419,44 @@ function atlasCarregarRemessasPatrimoniais(){
   return atlasRPFilaCarga;
 }
 async function atlasCarregarRemessasPatrimoniaisInterno(){
-  atlasRemessasPatrimoniais = [];
-  atlasFiscalRemessasIds = new Set();
-  atlasRPReceberIds = new Set();
-  atlasRemessasErro = "";
+  let remessas = [], fiscalIds = new Set(), receberIds = new Set(), erroCarga = "";
   try{
     const resultado = await db().from("atlas_patrimonio_remessas")
       .select("*")
       .order("enviado_em", {ascending:false})
       .limit(200);
     if(resultado.error) throw resultado.error;
-    atlasRemessasPatrimoniais = resultado.data || [];
+    remessas = resultado.data || [];
     try{
-      await atlasAtualizarRecebimentosRP();
+      const {data,error}=await db().rpc('atlas_rp_recebimentos_autorizados');
+      if(error)throw error;
+      if(!Array.isArray(data))throw new Error('Autorização de recebimento indisponível.');
+      receberIds=new Set(data.map(Number));
       // A fila de recebimento não depende das 200 remessas mais recentes.
-      const mapa=new Map(atlasRemessasPatrimoniais.map(r=>[Number(r.id),r]));
-      const faltantes=[...atlasRPReceberIds].filter(id=>!mapa.has(id));
+      const mapa=new Map(remessas.map(r=>[Number(r.id),r]));
+      const faltantes=[...receberIds].filter(id=>!mapa.has(id));
       for(let i=0;i<faltantes.length;i+=100){
         const res=await db().from("atlas_patrimonio_remessas").select("*").in("id",faltantes.slice(i,i+100));
         if(res.error)throw res.error;
         (res.data||[]).forEach(r=>mapa.set(Number(r.id),r));
       }
-      atlasRemessasPatrimoniais=[...mapa.values()];
-    }catch(e){atlasRemessasErro=String(e.message||e);console.warn('Atlas: recebimentos autorizados indisponíveis',e.message||e);}
+      remessas=[...mapa.values()];
+    }catch(e){erroCarga=String(e.message||e);console.warn('Atlas: recebimentos autorizados indisponíveis',e.message||e);}
     const fiscal=await db().rpc('atlas_rp_fiscal_pendentes');
     if(!fiscal.error&&Array.isArray(fiscal.data)){
-      atlasFiscalRemessasIds=new Set(fiscal.data.map(r=>Number(r.id)));
-      const mapa=new Map(atlasRemessasPatrimoniais.map(r=>[Number(r.id),r]));
+      fiscalIds=new Set(fiscal.data.map(r=>Number(r.id)));
+      const mapa=new Map(remessas.map(r=>[Number(r.id),r]));
       fiscal.data.forEach(r=>mapa.set(Number(r.id),{...mapa.get(Number(r.id)),...r}));
-      atlasRemessasPatrimoniais=[...mapa.values()];
+      remessas=[...mapa.values()];
     }else if(fiscal.error)console.warn('Atlas: fila fiscal indisponível',fiscal.error.message);
+    atlasRemessasPatrimoniais=remessas;
+    atlasFiscalRemessasIds=fiscalIds;
+    atlasRPReceberIds=receberIds;
+    atlasRemessasErro=erroCarga;
   }catch(erro){
+    atlasRemessasPatrimoniais=[];
+    atlasFiscalRemessasIds=new Set();
+    atlasRPReceberIds=new Set();
     atlasRemessasErro = String(erro?.message || erro);
     console.error("Atlas Expedição — consulta de remessas patrimoniais:", erro);
   }
