@@ -2541,6 +2541,7 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
         margin-top:4px;
         word-break:break-word;
       }
+      [data-remessa-patrimonial] .atlas-pedido-row{grid-template-columns:72px minmax(0,1fr) 130px 96px;gap:10px;padding:7px 12px}[data-remessa-patrimonial] .atlas-pedido-meta{margin-top:2px}[data-remessa-patrimonial] .atlas-btn-abrir{padding:7px 10px!important}[data-remessa-patrimonial] .atlas-pedido-destino span{color:#64748b;margin:0 4px}@media(max-width:760px){[data-remessa-patrimonial] .atlas-pedido-row{grid-template-columns:55px minmax(0,1fr) auto;gap:5px;padding:7px}[data-remessa-patrimonial] .atlas-pedido-main{grid-column:2/4}[data-remessa-patrimonial] .atlas-pedido-status{grid-column:2;text-align:left}[data-remessa-patrimonial] .atlas-pedido-actions{grid-column:3}[data-remessa-patrimonial] .atlas-pedido-destino{white-space:normal;overflow-wrap:anywhere}}
       .atlas-pedido-main{min-width:0;}
       .atlas-pedido-destino{
         font-size:13px;
@@ -3755,9 +3756,8 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
           <div class="atlas-pedido-numero">RP-${Number(r.id)}</div>
         </div>
         <div class="atlas-pedido-main">
-          <div class="atlas-pedido-destino">${esc(destino)}</div>
-          <div class="atlas-pedido-meta">${esc(r.enviado_por_nome || "-")} • ${esc(origem)} → ${esc(destino)}</div>
-          <div class="atlas-pedido-itens-resumo">Transferência direta de patrimônio</div>
+          <div class="atlas-pedido-destino" title="${esc(origem)} → ${esc(destino)}">${esc(origem)} <span aria-hidden="true">→</span> ${esc(destino)}</div>
+          <div class="atlas-pedido-meta">${esc(r.enviado_por_nome || "-")} • Transferência patrimonial</div>
         </div>
         <div class="atlas-pedido-status">
           <span class="badge-status ${statusClass(r.status)}">${esc(status)}</span>
