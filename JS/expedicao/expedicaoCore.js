@@ -2541,7 +2541,7 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
         margin-top:4px;
         word-break:break-word;
       }
-      [data-remessa-patrimonial] .atlas-pedido-row{grid-template-columns:72px minmax(0,1fr) 130px 96px;gap:10px;padding:7px 12px}[data-remessa-patrimonial] .atlas-pedido-meta{margin-top:2px}[data-remessa-patrimonial] .atlas-btn-abrir{padding:7px 10px!important}[data-remessa-patrimonial] .atlas-pedido-destino span{color:#64748b;margin:0 4px}@media(max-width:760px){[data-remessa-patrimonial] .atlas-pedido-row{grid-template-columns:55px minmax(0,1fr) auto;gap:5px;padding:7px}[data-remessa-patrimonial] .atlas-pedido-main{grid-column:2/4}[data-remessa-patrimonial] .atlas-pedido-status{grid-column:2;text-align:left}[data-remessa-patrimonial] .atlas-pedido-actions{grid-column:3}[data-remessa-patrimonial] .atlas-pedido-destino{white-space:normal;overflow-wrap:anywhere}}
+      [data-remessa-patrimonial]{cursor:pointer}[data-remessa-patrimonial]:hover{background:#f8fafc}[data-remessa-patrimonial] .atlas-pedido-row{grid-template-columns:72px minmax(0,1fr) 130px 96px;gap:10px;padding:7px 12px}[data-remessa-patrimonial] .atlas-pedido-meta{margin-top:2px}[data-remessa-patrimonial] .atlas-btn-abrir{padding:7px 10px!important}[data-remessa-patrimonial] .atlas-pedido-destino span{color:#64748b;margin:0 4px}@media(max-width:760px){[data-remessa-patrimonial] .atlas-pedido-row{grid-template-columns:55px minmax(0,1fr) auto;gap:5px;padding:7px}[data-remessa-patrimonial] .atlas-pedido-main{grid-column:2/4}[data-remessa-patrimonial] .atlas-pedido-status{grid-column:2;text-align:left}[data-remessa-patrimonial] .atlas-pedido-actions{grid-column:3}[data-remessa-patrimonial] .atlas-pedido-destino{white-space:normal;overflow-wrap:anywhere}}
       .atlas-pedido-main{min-width:0;}
       .atlas-pedido-destino{
         font-size:13px;
@@ -3750,7 +3750,7 @@ window.quantidadeItemAtlas = window.quantidadeItemAtlas || quantidadeItemAtlasGl
     const status = ({"ESTOQUE":"ESTOQUE","EM_USO":"EM USO","ANALISE_FISCAL":"ANÁLISE FISCAL","AGUARDANDO_NFE":"AGUARDANDO NF-E","AGUARDANDO_EXPEDICAO":"LIBERADO","EM_TRANSITO":"EM TRÂNSITO","MANUTENCAO":"MANUTENÇÃO","BAIXADO":"BAIXADO","RESERVADO":"RESERVADO"})[rawStatus] || rawStatus.replaceAll("_"," ");
     const pendenteFiscal=["ANALISE_FISCAL","AGUARDANDO_NFE","AGUARDANDO_EXPEDICAO"].includes(rawStatus);
     const quantidade = Number(r.total_itens || 0);
-    return `<div class="pedido-card atlas-pedido-compacto" data-atlas-ordem-fila="${painel==='listaHistorico'?atlasTempoFila(r.recebido_em,r.enviado_em):atlasTempoFila(r.enviado_em)}" data-atlas-id-fila="${Number(r.id)||0}" data-remessa-patrimonial="${Number(r.id)}">
+    return `<div class="pedido-card atlas-pedido-compacto" data-atlas-ordem-fila="${painel==='listaHistorico'?atlasTempoFila(r.recebido_em,r.enviado_em):atlasTempoFila(r.enviado_em)}" data-atlas-id-fila="${Number(r.id)||0}" data-remessa-patrimonial="${Number(r.id)}" onclick="if(!event.target.closest('button,a,input,select,textarea')) ${pendenteFiscal?'atlasAbrirRomaneioPatrimonial':'atlasAbrirRemessaPatrimonial'}(${Number(r.id)})">
       <div class="atlas-pedido-row">
         <div>
           <div class="atlas-pedido-numero">RP-${Number(r.id)}</div>
