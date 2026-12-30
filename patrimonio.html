@@ -399,7 +399,14 @@ button.pat-status.atlas-status-lote-botao:disabled{cursor:wait;opacity:.65}
  #camposFiscais { grid-template-columns:repeat(3,minmax(0,1fr))!important; }
 }
 </style>
-</head>
+<style>
+#modalEdicaoBg{box-sizing:border-box;padding:12px;align-items:center;justify-content:center;overflow:hidden}
+#modalEdicaoBg > .modal{box-sizing:border-box;width:min(850px,100%)!important;max-height:calc(100dvh - 24px)!important;height:auto!important;margin:0!important;padding:0!important;display:flex;flex-direction:column;overflow:hidden!important}
+#modalEdicaoBg .atlas-edicao-head{position:relative;flex:none;padding:14px 18px;border-bottom:1px solid #e5e7eb}
+#modalEdicaoBg .atlas-edicao-head h2{margin:0;padding-right:40px;font-size:18px}
+#modalEdicaoBg .atlas-edicao-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 18px}
+#modalEdicaoBg .atlas-edicao-footer{flex:none;padding:10px 18px;border-top:1px solid #e5e7eb;background:white}
+</style></head>
 <body>
 <!-- ===================================== -->
 <!-- BLOQUEIO DE LOGIN                     -->
@@ -846,8 +853,8 @@ button.pat-status.atlas-status-lote-botao:disabled{cursor:wait;opacity:.65}
 </div>
 <div class="modal-bg" id="modalEdicaoBg">
 <div class="modal">
-<button class="fechar" onclick="fecharEdicao()">X</button>
-<h2>✏️ Correção Cadastral Completa</h2>
+<div class="atlas-edicao-head"><button class="fechar" onclick="fecharEdicao()">X</button>
+<h2>✏️ Correção Cadastral Completa</h2></div><div class="atlas-edicao-body">
 <div class="grid">
 <input type="search" name="bdr_asset_edit_search" autocomplete="off" aria-label="Descrição do patrimônio" id="edit_nome_bem" oninput="atlasNcmNomeDigitado('edit_')" placeholder="Nome do patrimônio"/>
 <select id="edit_tipo_item" onchange="montarCamposEdicaoPorTipo()">
@@ -898,11 +905,11 @@ button.pat-status.atlas-status-lote-botao:disabled{cursor:wait;opacity:.65}
 <textarea id="edit_observacao" placeholder="Observação do patrimônio"></textarea>
 <br/><br/>
 <textarea id="motivo_correcao" placeholder="Motivo obrigatório da correção cadastral"></textarea>
-<br/><br/>
+</div><div class="atlas-edicao-footer">
 <button class="btn-ok" onclick="salvarEdicaoPatrimonio()">
       💾 Salvar Correção
     </button>
-</div>
+</div></div>
 </div>
 <div class="modal-bg" id="modalManutencaoBg">
 <div class="modal">
@@ -1011,7 +1018,7 @@ button.pat-status.atlas-status-lote-botao:disabled{cursor:wait;opacity:.65}
 <script src="./JS/atlasWorkflow.js"></script>
 <script src="./JS/componentes/atlasGaleria.js?v=20261201-carga-paralela"></script>
 <script src="./JS/atlasConsultasPublicas.js?v=20261213-ncm-coluna"></script>
-<script src="./JS/patrimonio/patrimonio.js?v=20261218-fiscal-fluxo"></script>
+<script src="./JS/patrimonio/patrimonio.js?v=20261230-obra-modal-r1"></script>
 <script src="./JS/patrimonio/patrimonio-status-lote.js?v=20261204-multiobra"></script>
 <script src="./JS/patrimonio/patrimonio-remessas.js?v=20261218-fiscal-fluxo"></script>
 <script src="./JS/patrimonio/patrimonio-etiqueta-individual.js?v=20261116-b1-referencia-git07"></script>
