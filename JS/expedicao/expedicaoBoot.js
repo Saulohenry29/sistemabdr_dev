@@ -22,7 +22,7 @@
       './JS/atlasWorkflow.js',
       './JS/AtlasLogistica.js',
       './JS/AtlasFiscal.js',
-      './JS/AtlasRomaneio.js?v=20261218-fiscal-fluxo-r5'
+      './JS/AtlasRomaneio.js?v=20261230-fiscal-fluxo-r6'
     ],
     scanner:[
       'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js',
@@ -30,7 +30,7 @@
       './JS/atlasWorkflow.js',
       './JS/AtlasLogistica.js',
       './JS/AtlasFiscal.js',
-      './JS/AtlasRomaneio.js?v=20261218-fiscal-fluxo-r5',
+      './JS/AtlasRomaneio.js?v=20261230-fiscal-fluxo-r6',
       './JS/AtlasSeparacaoQR.js?v=20261130-audio-opcional'
     ],
     visual:[
