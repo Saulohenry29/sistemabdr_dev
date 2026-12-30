@@ -22,7 +22,7 @@
       './JS/atlasWorkflow.js',
       './JS/AtlasLogistica.js',
       './JS/AtlasFiscal.js',
-      './JS/AtlasRomaneio.js?v=20261230-fiscal-fluxo-r6'
+      './JS/AtlasRomaneio.js?v=20261230-fiscal-fluxo-r7'
     ],
     scanner:[
       'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js',
@@ -30,7 +30,7 @@
       './JS/atlasWorkflow.js',
       './JS/AtlasLogistica.js',
       './JS/AtlasFiscal.js',
-      './JS/AtlasRomaneio.js?v=20261230-fiscal-fluxo-r6',
+      './JS/AtlasRomaneio.js?v=20261230-fiscal-fluxo-r7',
       './JS/AtlasSeparacaoQR.js?v=20261130-audio-opcional'
     ],
     visual:[
@@ -227,7 +227,7 @@
         carregarScript('./JS/expedicao/expedicaoImagens.js'),
         carregarScript('./JS/componentes/atlasGaleria.js?v=20261130-galeria')
       ]);
-      await carregarScript('./JS/expedicao/expedicaoCore.js?v=20261209-central-integrada');
+      await carregarScript('./JS/expedicao/expedicaoCore.js?v=20261230-rp-r7');
 
       instalarAbaLazy();
       instalarAcoesLazy();
