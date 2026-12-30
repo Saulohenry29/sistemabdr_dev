@@ -719,6 +719,12 @@ function atlasOrdenarObrasPorCodigo(lista){
   );
 }
 
+function atlasNomeObraPatrimonio(p){
+  const id=p?.obra_id;
+  const obra=id==null?null:(obras||[]).find(o=>String(o.id)===String(id));
+  return obra?atlasTextoObra(obra):(id==null?"Sem obra":"Obra ID "+id+" (não disponível)");
+}
+
 function atlasTextoObra(obra){
   return `${obra?.codigo_obra || "-"} - ${obra?.nome || "-"}`;
 }
@@ -2386,7 +2392,7 @@ function bdrMesmoValor(a, b){
 
 function bdrResumoPatrimonioDuplicado(p){
   return `${p.codigo_qr || "SEM CÓDIGO"} — ${p.nome_bem || "-"}\n` +
-    `Obra: ${p.localizacao || p.obra_nome || p.obra_id || "-"}\n` +
+    `Obra: ${atlasNomeObraPatrimonio(p)}\n` +
     `Placa: ${p.placa || "-"} | RENAVAM: ${p.renavam || "-"} | Chassi: ${p.chassi || "-"}`;
 }
 
@@ -3859,8 +3865,8 @@ function renderizarListaPatrimonios(resultado=null){
           ${infoExtra ? `<br><small style="color:#6b7280;font-weight:700;">${infoExtra}</small>` : ""}
         </div>
 
-        <div class="pat-local" title="${p.__atlas_remessa ? ((p.__atlas_remessa.obra_origem_nome || p.localizacao || "Origem") + " → " + (p.__atlas_remessa.obra_destino_nome || "Destino")) : (p.localizacao || "SEM OBRA")}">
-          ${p.__atlas_remessa ? `<strong>${atlasEscaparHtml(p.__atlas_remessa.obra_origem_nome || p.localizacao || "Origem")}</strong> <b class="atlas-rota-seta">→</b> <strong>${atlasEscaparHtml(p.__atlas_remessa.obra_destino_nome || "Destino")}</strong>` : (p.localizacao || "SEM OBRA")}
+        <div class="pat-local" title="${p.__atlas_remessa ? ((p.__atlas_remessa.obra_origem_nome || atlasNomeObraPatrimonio(p)) + " → " + (p.__atlas_remessa.obra_destino_nome || "Destino")) : atlasEscaparHtml(atlasNomeObraPatrimonio(p))}">
+          ${p.__atlas_remessa ? `<strong>${atlasEscaparHtml(p.__atlas_remessa.obra_origem_nome || atlasNomeObraPatrimonio(p))}</strong> <b class="atlas-rota-seta">→</b> <strong>${atlasEscaparHtml(p.__atlas_remessa.obra_destino_nome || "Destino")}</strong>` : atlasEscaparHtml(atlasNomeObraPatrimonio(p))}
         </div>
 
         <div class="pat-tipo">
@@ -4534,7 +4540,7 @@ async function abrirModal(id){
     ${bdrLinhaInfo("Origem", p.origem_cadastro)}
     ${bdrLinhaInfo("Cadastrado por", p.usuario_cadastro)}
     ${bdrLinhaInfo("Status", p.status)}
-    ${bdrLinhaInfo("Obra", p.localizacao)}
+    ${bdrLinhaInfo("Obra", atlasNomeObraPatrimonio(p))}
     ${bdrLinhaInfo("Tipo", bdrLabelTipo(p.tipo_item, p.tipo_outro))}
     ${bdrLinhasTipoPatrimonio(p)}
     ${bdrLinhaInfo("Valor", formatarMoeda(p.valor_bem))}
@@ -4634,7 +4640,7 @@ async function atlasBuscarMovimentacaoExclusao(patrimonioId){
 
 async function atlasMontarBlocoExclusao(patrimonio){
   const mov = await atlasBuscarMovimentacaoExclusao(patrimonio?.id);
-  const obraSetor = patrimonio?.localizacao || patrimonio?.obra_nome || patrimonio?.setor || "-";
+  const obraSetor = atlasNomeObraPatrimonio(patrimonio);
   const usuario = mov?.usuario || "-";
   const dataHora = atlasFormatarDataHora(mov?.data_movimentacao || mov?.created_at);
   const motivo = mov?.observacao || "-";
@@ -5339,7 +5345,7 @@ Esta ação removerá o patrimônio das consultas do sistema.`);
   const statusAnterior = patrimonioSelecionado.status || null;
   const patrimonioExcluido = { ...patrimonioSelecionado };
   const usuarioNome = usuario?.nome || usuario?.usuario || usuario?.email || "Usuário não identificado";
-  const obraSetor = patrimonioExcluido.localizacao || patrimonioExcluido.obra_nome || patrimonioExcluido.setor || "-";
+  const obraSetor = atlasNomeObraPatrimonio(patrimonioExcluido);
   const agoraIso = new Date().toISOString();
   const dataHora = new Date().toLocaleString("pt-BR", {
     timeZone:"America/Cuiaba",
@@ -5479,7 +5485,7 @@ Ele voltará ao status ESTOQUE e ficará disponível nas consultas do sistema.`)
 
   const patrimonioReativado = { ...patrimonioSelecionado };
   const usuarioNome = usuario?.nome || usuario?.usuario || usuario?.email || "Usuário não identificado";
-  const obraSetor = patrimonioReativado.localizacao || patrimonioReativado.obra_nome || patrimonioReativado.setor || "-";
+  const obraSetor = atlasNomeObraPatrimonio(patrimonioReativado);
   const dataHora = new Date().toLocaleString("pt-BR", {
     timeZone:"America/Cuiaba",
     day:"2-digit", month:"2-digit", year:"numeric",
